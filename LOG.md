@@ -134,3 +134,10 @@ Criterio: INSTRUCTIONS · 09/12 «El viaje». El túnel gira siempre solo (casi 
 Fps (mismo script, en tramos del viaje): ordenador, peor tramo 42–43 (antes, 38–43); móvil, 49 (antes, 49).
 Aprendido: la sensación de tirones venía de la cámara, que pasaba de golpe de 45 a 123 unidades por pantalla al entrar en el túnel; un giro más rápido solo se ve fluido si el avance también lo es.
 Cambios: [3e45612](https://github.com/elisavajoan/Projecte-Personal/commit/3e45612) · [PR #10](https://github.com/elisavajoan/Projecte-Personal/pull/10)
+
+## 09/12 · La portada es la pantalla del final del viaje
+Petición: «quiero que la pantalla del inicio sea la pantalla del final del viaje». Se entendió como la portada de la web (lo que sale al pulsar «Entra a la web»).
+Criterio: INSTRUCTIONS · 09/12 «La portada, igual que el final del viaje». La portada es ahora la misma pantalla en la que acaba el viaje: el cartel «La Importància Del Temps» hecho de caracteres al fondo del túnel, el polvo, la frase «El resultat es veu en un segon. Arribar-hi costa 6.486 hores.» y el marcador completo (DIA 270/270, HORA 6486/6486, FI). Donde estaba «Entra a la web» va la pista «Investigació · Contextualització · Conceptualització ↓». Al pulsar el botón desde el final, la cámara se asienta en el cartel y la pantalla se queda igual: solo se va el botón y aparece la pista. Al bajar hacia Investigació, la cámara atraviesa el cartel. Salen de la portada el título grande en blanco y el reloj de arena grande; el reloj pequeño de arriba a la izquierda se ve siempre. 2 vueltas (con «reducir movimiento», el final del viaje se quedaba un poco antes del cartel y al entrar el cartel daba un salto; ahora se queda en el cartel).
+Fps (mismo script): la portada, 54 en el ordenador y en el móvil.
+Aprendido: para que dos pantallas parezcan la misma, el texto tiene que ocupar exactamente lo mismo: la pista tiene el mismo alto que el botón, así la frase no se mueve.
+Cambios: [dbe7355](https://github.com/elisavajoan/Projecte-Personal/commit/dbe7355) · PR #11

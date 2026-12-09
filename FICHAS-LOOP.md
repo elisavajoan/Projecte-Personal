@@ -16,7 +16,7 @@
 | # | Scroll | Ficha | Vueltas | Estado |
 |---|---|---|---|---|
 | 0 | Entrada (`#entrada`) | 1 | 6 | ✅ |
-| 1 | Portada (`#portada`) | 2 | 6 | ✅ |
+| 1 | Portada (`#portada`) | 2 | 8 | 🔄 PR #11: la misma pantalla del final del viaje |
 | 2 | Manifiesto (`#proceso`) | — | — | Desde el 09/12 es `#investigacio`, en la web después del viaje |
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
@@ -56,10 +56,10 @@
 
 ## Ficha 2 · Scroll 1 · Portada
 
-**Qué es:** el título grande, el reloj de arena grande a la derecha y los enlaces a los 5 referentes.
+**Qué es:** desde el 09/12, la misma pantalla del final del viaje: el cartel «La Importància Del Temps» hecho de caracteres al fondo del túnel, la frase del final, el marcador completo y la pista de las tres secciones. Antes (vueltas 1 a 6): el título grande, el reloj de arena grande a la derecha y los enlaces a los 5 referentes.
 
 **Pedido (en tus palabras):** «En el títol m'agradaria posar l'importància del Temps en gran», «el titulo en cursiva bold i que ocupe de lado a lado», «fer més petit el títol» y «el rellotge de sorra a la dreta de la home».
-**Criterio:** INSTRUCTIONS · 21/11 «Título en Bold Oblique, de lado a lado» y 24/11 «Título más pequeño y reloj de arena a la derecha».
+**Criterio:** INSTRUCTIONS · 21/11 «Título en Bold Oblique, de lado a lado» y 24/11 «Título más pequeño y reloj de arena a la derecha». Desde el 09/12, «quiero que la pantalla del inicio sea la pantalla del final del viaje» (INSTRUCTIONS · 09/12 «La portada, igual que el final del viaje»).
 
 **El loop**
 | Vuelta | Qué hizo la IA | Qué se vio | Decisión |
@@ -68,18 +68,21 @@
 | 3 · 21/11 | Título «La Importància / Del Temps» ([916fcb4](https://github.com/elisavajoan/Projecte-Personal/commit/916fcb4), PR #3) | En dos líneas, grande | ✅ Merge |
 | 4 · 21/11 | Bold Oblique de lado a lado, medido según la tinta real de las letras ([785bc6c](https://github.com/elisavajoan/Projecte-Personal/commit/785bc6c), PR #4) | En 1440 px, de 190 a 248 px de alto | ✅ Merge |
 | 5–6 · 24/11 | Título al 56 % del ancho y reloj grande a la derecha. En la tableta el dibujo tenía huecos y se corrigió ([a6c8fb0](https://github.com/elisavajoan/Projecte-Personal/commit/a6c8fb0), PR #7) | 58 fps (antes 60). No hay dos relojes a la vez | ✅ |
+| 7 · 09/12 | La portada es la pantalla del final del viaje; al pulsar «Entra a la web» desde el final, la pantalla se queda igual y solo cambia el botón por la pista ([dbe7355](https://github.com/elisavajoan/Projecte-Personal/commit/dbe7355)) | Con «reducir movimiento», el cartel daba un salto al entrar | Se corrige: el final se queda en el cartel |
+| 8 · 09/12 | Medida y capturas | 54 fps en el ordenador y en el móvil; sin errores; igual en 1440 px, en el iPhone 13 y con «reducir movimiento» | 🔄 PR #11 |
 
 **Dónde decides tú**
 - El texto del título («La Importància Del Temps»).
 - La cursiva bold y que ocupe de lado a lado.
 - Hacerlo más pequeño y poner el reloj a la derecha.
-- El Merge de las PR #3, #4 y #7.
+- El Merge de las PR #3, #4 y #7, y de la PR #11.
+- Que «la pantalla del inicio» sea la portada de la web (es como lo entendió Claude).
 
 **Quién verifica**
 - Claude: lo prueba en 1440 px, en 1920 px, en la tableta, en el móvil y al cambiar el tamaño de la ventana, y mide los fps de la portada. Adjunta capturas.
 - Joan: que el título se lea como quiere y que el reloj no tape nada en la web publicada.
 
-**Aprendido:** el tamaño se calcula midiendo la tinta real de las letras, y el de los caracteres del reloj según su caja, no según el ancho de la ventana.
+**Aprendido:** el tamaño se calcula midiendo la tinta real de las letras, y el de los caracteres del reloj según su caja, no según el ancho de la ventana. Para que dos pantallas parezcan la misma, el texto tiene que ocupar exactamente lo mismo.
 
 ---
 
