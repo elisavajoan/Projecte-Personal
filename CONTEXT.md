@@ -73,12 +73,12 @@ Una imagen: «un reloj de arena hecho de código: el tiempo que no se ve, cayend
      - El cartel «La Importància / Del Temps» y el botón «Entra a la web».
      Abajo a la derecha (arriba en el móvil), un marcador: DIA, HORA, una barra y el programa. Al ir deprisa los caracteres se cifran; el ratón los aparta y los descifra. Con «reducir movimiento», la cámara salta de parada en parada.
   4. La web (`#web`), con toda la información. Se llega con «Entra a la web», con «Salta el viatge» o con un enlace a una de sus secciones:
-     - `#portada`: el título «La Importància / Del Temps» en Bold Oblique, con el reloj de arena grande a la derecha.
+     - `#portada`: desde el 09/12, la misma pantalla del final del viaje: el cartel «La Importància Del Temps» hecho de caracteres al fondo del túnel (que sigue girando), la frase «El resultat es veu en un segon. Arribar-hi costa 6.486 hores.», el marcador completo y «Investigació · Contextualització · Conceptualització ↓». Al bajar, la cámara atraviesa el cartel.
      - `#investigacio`: la pregunta («I tu, de què treballaràs?…») y el total, 6.486,48 h en 270 días seguidos.
      - `#contextualitzacio`: los siete programas con sus horas, la sesión media, la barra y la ficha desplegable (patrón de sesión, picos y tendencia).
      - `#conceptualitzacio`: «Cada caràcter, una hora.», la explicación del túnel, las cifras (6.486 caracteres, 270 anillos, 7 tramos), una imagen fija del túnel y «Torna a fer el viatge ↺».
   5. `#pie`: el pie al estilo de aino con «Les Hores En El Disseny · BCN · Elisava · Investigació, contextualització i conceptualització · 2026», los enlaces a las tres secciones y «Torna a fer el viatge».
-  - Un reloj de arena pequeño, fijo arriba a la izquierda, gira y se vacía con el scroll. Se esconde mientras se ve el grande de la portada.
+  - Un reloj de arena pequeño, fijo arriba a la izquierda, gira y se vacía con el scroll. Se ve siempre (desde el 09/12 ya no hay reloj grande en la portada).
 
 ### Tona · Figma y memoria (diseño)
 - **Entrega:** el prototipo web en Figma y la memoria del proyecto.
@@ -125,6 +125,7 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 - 09/12 · La web cuenta el concepto como una historia con el scroll: **cada carácter es una hora** (6.486 en pantalla) y los mismos caracteres forman «fàcil», «6.486 h», las barras de los programas, los días y el cartel. Motivo: Joan pidió una experiencia visual fluida con narrativa, con el estilo de código y cifrado.
 - 09/12 · Los referentes y el proceso del concepto salen de la web y van a la memoria. Motivo: son dos entregas, y la memoria es la que lleva los referentes (lo dijo Joan).
 - 09/12 · La web empieza con un viaje por un túnel hecho con las horas (cada carácter, una hora; cada anillo, un día), como el viaje de Mesh 3D, y al final se entra en la web con toda la información. Motivo: lo pidió Joan («que la web sea un viaje como este referente»). Sustituye la historia de caracteres que cambian de forma, que no llegó a fusionarse.
+- 09/12 · La portada de la web es la misma pantalla del final del viaje: al pulsar «Entra a la web» desde el final, la pantalla se queda igual y solo el botón cambia por la pista de las secciones. Motivo: lo pidió Joan («quiero que la pantalla del inicio sea la pantalla del final del viaje»).
 - 09/12 · Los botones de la cabecera llevan a las secciones de la web: Investigació → la pregunta y el total, Contextualització → los programas, Conceptualització → el concepto. Durante el viaje, la cabecera solo tiene «Salta el viatge».
 - 24/11 · Los documentos del proyecto siguen las plantillas de clase (CONTEXT, SOUL, INSTRUCTIONS y LOG), con lo que había en CONTEXTO, PERSONALIDAD y MEMORIA fusionado dentro. Cada cambio de la web se apunta en LOG.md. Motivo: lo pidió Joan.
 
@@ -147,11 +148,12 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 - 21–23/11 · El fondo de manchas desenfocadas del Figma: la web no lo usa.
 - 09/12 · En la web: el torbellino y las cinco pantallas de referentes. Los referentes pasan a la memoria. (La pregunta, el total y las fichas de los programas siguen en la web, después del viaje.)
 - 09/12 · La historia «Cada caràcter, una hora» (los mismos caracteres formando «fàcil», barras, días y el cartel): se cambió por el viaje antes de fusionarse.
+- 09/12 · En la portada, el título grande en blanco y el reloj de arena grande: la portada pasa a ser la pantalla del final del viaje.
 
 ## Estado
 | Clase | Entrega | Estado |
 |---|---|---|
-| Daniel | Web publicada | ✅ Publicada (PR #1 a #9). Desde el 09/12, con el viaje y la web nueva. En la PR #10, el espiral gira más y va más fluido. Faltan por revisar los textos de las paradas. |
+| Daniel | Web publicada | ✅ Publicada y al día (PR #1 a #10). Desde el 09/12, con el viaje y la web nueva; el espiral gira más y va más fluido (PR #10). En la PR #11, la portada es la pantalla del final del viaje. Faltan por revisar los textos de las paradas. |
 | Tona | Prototipo en Figma (WEB 1) | ✅ Secciones integradas y animadas, en Bricolage Grotesque. Hay que revisar los textos. |
 | Tona | Memoria | 🟡 Estructura propuesta. Falta el borrador y saber qué formato pide Tona. |
 | Iván | 1 · Datos (Shrub situation) | ✅ Hecha. No se toca. |

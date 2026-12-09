@@ -220,7 +220,6 @@
 
   // Si la tipografía llega tarde, se vuelven a medir las letras
   function remedirTodo() {
-    ajustarTitulo();
     fijarAnchos($$('.let'));
     medirMosaicos(mosaicos.filter(m => m.medido));
   }
@@ -1053,11 +1052,15 @@
       const objetivo = progreso();
       pR = Math.abs(objetivo - pR) < 0.00002 ? objetivo : lerp(pR, objetivo, 1 - Math.exp(-dt * 4));
       let z = m.camara(pR);
-      // Al entrar en la web, la cámara se lanza hacia delante a través del cartel
-      if (salida) {
+      // Al entrar en la web desde el final, la cámara se asienta en el cartel (la portada es esta misma
+      // pantalla). Si se salta el viaje a medias, la cámara se lanza hacia delante y la escena se funde.
+      if (salida && salida.final) {
+        const u = Math.min(1, (ahora - salida.t0) / 650);
+        pR = salida.desde + (1 - salida.desde) * (1 - Math.pow(1 - u, 3));
+        z = m.camara(pR);
+      } else if (salida) {
         const u = Math.min(1, (ahora - salida.t0) / 950);
         z += 9 * u * u * u;
-        if (u >= 1 && !salida.hecha) { salida.hecha = true; salida.fin(); }
       }
       avance = lerp(avance, (z - zPrevia) / dt, 1 - Math.exp(-dt * 6));   // con signo: hacia atrás es negativo
       velocidad = Math.abs(avance);
@@ -1071,6 +1074,10 @@
       par.y = lerp(par.y, conRaton ? (raton.y / window.innerHeight - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
       vista.pintar({ z, ahora, vuelta, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad, quieto: false });
       if (!salida) { mostrarParadas(pR); marcador(z); }
+      else if (!salida.hecha && ahora - salida.t0 >= (salida.final ? 650 : 950)) {
+        salida.hecha = true;
+        salida.fin(salida.final ? { vuelta, giro, par: { x: par.x, y: par.y } } : null);
+      }
       requestAnimationFrame(cuadro);
     }
     function arrancar() {
@@ -1087,7 +1094,7 @@
       const p = progreso();
       let q = paradas[0];
       for (const x of paradas) if (x.de <= p && x.de >= q.de) q = x;
-      const ancla = q.de < 0 ? 0 : Math.min(1, (q.de + Math.min(1, q.a)) / 2);
+      const ancla = q.de < 0 ? 0 : q.a > 1 ? 1 : (q.de + q.a) / 2;   // el final, en el cartel: igual que la portada
       mostrarParadas(ancla);
       if (q === quietaPrevia) return;
       quietaPrevia = q;
@@ -1114,13 +1121,95 @@
     }
 
     viaje = {
-      // Salida hacia la web: la cámara atraviesa el cartel y la escena se funde a negro
+      // Salida hacia la web. Desde el final: la cámara se asienta en el cartel y se pasa a la portada,
+      // que es la misma pantalla. Si se salta a medias: la cámara atraviesa el túnel y se funde a negro.
       salir(fin) {
-        if (sinMovimiento || !corriendo) { terminado = true; fin(); return; }
-        seccion.classList.add('saliendo');
-        salida = { t0: performance.now(), fin: () => { terminado = true; fin(); }, hecha: false };
+        if (sinMovimiento || !corriendo) { terminado = true; fin(null); return; }
+        const final = paradas.some(q => q.el.dataset.parada === 'final' && q.visible);
+        seccion.classList.add(final ? 'asentando' : 'saliendo');
+        salida = { t0: performance.now(), final, desde: pR, fin: estado => { terminado = true; fin(estado); }, hecha: false };
       },
     };
+  }
+
+  // ---- La portada de la web: la misma pantalla del final del viaje
+  // La cámara está donde acaba el viaje, delante del cartel. El túnel sigue girando, el polvo cae y
+  // los caracteres se apartan del ratón. Al bajar hacia Investigació, la cámara atraviesa el cartel.
+  // desde = { vuelta, giro, par } si se viene del final del viaje: sigue igual, sin corte.
+  let portadaIniciada = false;
+  function iniciarPortada(desde) {
+    const seccion = $('#portada');
+    const lienzo = seccion && $('.portada__lienzo', seccion);
+    if (!lienzo || !programas.length || portadaIniciada) return;
+    portadaIniciada = true;
+    const vista = crearVista(lienzo);
+    const z0 = vista.mundo.camara(1);
+    const quieta = { z: z0, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true };
+
+    if (sinMovimiento) {
+      new ResizeObserver(() => { if (vista.medir()) vista.pintar(quieta); }).observe(seccion);
+      return;
+    }
+
+    const raton = { x: -1e4, y: -1e4, t: -1e4 };
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      raton.x = e.clientX; raton.y = e.clientY; raton.t = performance.now();
+    }, { passive: true });
+
+    const par = desde ? desde.par : { x: 0, y: 0 };
+    let vuelta = desde ? desde.vuelta : 0, giro = desde ? desde.giro : GIRO_QUIETO;
+    let paso = 0, pasoPrevio = 0, avance = 0;
+    let enPantalla = true, corriendo = false, previo = 0;
+
+    // Cuánto se ha bajado desde la portada (0 arriba, 1 cuando ya no se ve)
+    const bajada = () => Math.min(1, Math.max(0, window.scrollY / Math.max(1, seccion.offsetHeight)));
+
+    function cuadro(ahora) {
+      if (!enPantalla) { corriendo = false; return; }
+      const dt = Math.min(0.05, Math.max(0.001, (ahora - previo) / 1000));
+      previo = ahora;
+      paso = lerp(paso, bajada(), 1 - Math.exp(-dt * 6));
+      const z = z0 + 3.2 * paso * paso;
+      avance = lerp(avance, (z - pasoPrevio) / dt, 1 - Math.exp(-dt * 6));
+      pasoPrevio = z;
+      const giroObjetivo = Math.max(-GIRO_MAX, Math.min(GIRO_MAX, GIRO_QUIETO + avance * GIRO_SCROLL));
+      giro = lerp(giro, giroObjetivo, 1 - Math.exp(-dt * 2.5));
+      vuelta += giro * dt;
+      const conRaton = ahora - raton.t < 3000;
+      const arriba = lienzo.getBoundingClientRect().top;
+      par.x = lerp(par.x, conRaton ? (raton.x / window.innerWidth - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
+      par.y = lerp(par.y, conRaton ? (raton.y / window.innerHeight - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
+      vista.pintar({
+        z, ahora, vuelta, par, velocidad: Math.abs(avance), quieto: false,
+        px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y - arriba : -1e4,
+      });
+      requestAnimationFrame(cuadro);
+    }
+    function arrancar() {
+      if (corriendo) return;
+      corriendo = true;
+      previo = performance.now();
+      requestAnimationFrame(cuadro);
+    }
+
+    new ResizeObserver(() => { if (vista.medir() && !corriendo) arrancar(); }).observe(seccion);
+    new IntersectionObserver(([e]) => {
+      enPantalla = e.isIntersecting;
+      if (enPantalla) arrancar();
+    }).observe(seccion);
+
+    // Se pinta ya, en este mismo fotograma: así no hay ni un fotograma negro al pasar del viaje
+    vista.medir();
+    pasoPrevio = z0 + 3.2 * Math.pow(bajada(), 2);
+    paso = bajada();
+    vista.pintar({ z: pasoPrevio, ahora: performance.now(), vuelta, par, velocidad: 0, quieto: false, px: -1e4, py: -1e4 });
+    arrancar();
+  }
+
+  // Muestra un texto decodificado de golpe, sin animación (la frase del final, que ya estaba en pantalla)
+  function mostrarYa(el) {
+    $$('.let', el).forEach(s => { verLetra(s, true); s._listo = true; s._glitch = false; });
   }
 
   // ---- La imagen fija del túnel en la web (sección Conceptualització)
@@ -1381,158 +1470,6 @@
     }
     requestAnimationFrame(cuadro);
     lienzo.classList.add('visible');
-  }
-
-  /* ---------- 3g. Reloj de arena grande de la portada ----------
-     El mismo reloj de arena, en grande, a la derecha del título. Como en la entrada, el ratón manda
-     (a la derecha gira más rápido, arriba y abajo se inclina) y los caracteres se alborotan cerca del
-     puntero. Con el scroll se acelera, y la arena es la misma que la del reloj pequeño: la parte de la
-     página recorrida. Mientras se ve, el reloj pequeño se esconde; al bajar, el reloj se queda de logo.
-     Solo se dibuja mientras está en pantalla. */
-
-  function iniciarRelojPortada() {
-    const caja = $('.portada__reloj');
-    if (!caja) return;
-    const lienzo = $('canvas', caja);
-    const ctx = lienzo.getContext('2d');
-    const pequeno = $('.reloj-scroll');
-    let reloj = null, puntos = '';
-    let rejilla = null, atlas = null, dpr = 1;
-    let x0 = 0, y0 = 0;                                   // la rejilla va centrada dentro de la caja
-    let cajaX = 0, cajaY = 0;                             // posición de la caja en la página
-
-    function medir() {
-      const r = caja.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1) return false;
-      cajaX = r.left + window.scrollX; cajaY = r.top + window.scrollY;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      // Unas 56 filas de caracteres de alto, sea cual sea la pantalla (entre 7 y 13 px)
-      const tam = Math.max(7, Math.min(13, r.height / 73));
-      ctx.font = `500 ${tam}px ${FUENTE_MOSAICO}`;
-      const cw = ctx.measureText('M').width + tam * 0.045;
-      const ch = tam * 1.3;
-      const cols = Math.floor(r.width / cw), filas = Math.floor(r.height / ch);
-      x0 = (r.width - cols * cw) / 2; y0 = (r.height - filas * ch) / 2;
-      lienzo.width = Math.round(r.width * dpr); lienzo.height = Math.round(r.height * dpr);
-      rejilla = {
-        cols, filas, cw, ch, zoom: 0.9,
-        celdas: new Uint16Array(cols * filas), prof: new Float32Array(cols * filas), arena: new Uint8Array(cols * filas),
-      };
-      // Los puntos de la superficie, según el tamaño de la rejilla: los justos para que no queden huecos
-      const nth = Math.round(Math.min(400, Math.max(200, cols * 3.6)));
-      const nt = Math.round(Math.min(180, Math.max(100, filas * 2.6)));
-      if (puntos !== nt + '·' + nth) { puntos = nt + '·' + nth; reloj = crearRelojArena(nt, nth, Math.round(nt / 5)); }
-      const w = Math.max(1, Math.round(cw * dpr)), h = Math.max(1, Math.round(ch * dpr));
-      atlas = crearAtlas(w, h, (c, x, y, cod) => {
-        c.fillStyle = '#fff';
-        c.font = `500 ${tam * dpr}px ${FUENTE_MOSAICO}`;
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(String.fromCharCode(cod), x + w / 2, y + h / 2 + h * 0.04);
-      });
-      return true;
-    }
-
-    // Puntero: en la ventana (de 0 a 1, para el giro) y en la página (para alborotar los caracteres)
-    const raton = { x: 0.5, y: 0.5, px: -1e4, py: -1e4 };
-    function pintar(forma, giro, inclina, arena) {
-      if (!rejilla) return;
-      reloj.dibujar(rejilla, forma, giro, inclina, arena);
-      const { cols, filas, cw, ch, celdas } = rejilla;
-      // Caracteres que se alborotan cerca del puntero
-      const rc = (raton.px - cajaX - x0) / cw, rf = (raton.py - cajaY - y0) / ch;
-      const R = 6;
-      if (rc > -R * 2 && rc < cols + R * 2 && rf > -R && rf < filas + R) {
-        for (let f = Math.max(0, Math.floor(rf - R)); f <= Math.min(filas - 1, Math.ceil(rf + R)); f++) {
-          for (let c = Math.max(0, Math.floor(rc - R * 1.8)); c <= Math.min(cols - 1, Math.ceil(rc + R * 1.8)); c++) {
-            const k = f * cols + c;
-            if (!celdas[k]) continue;
-            const dx = (c - rc) / 1.8, dy = f - rf;
-            if (dx * dx + dy * dy < R * R && Math.random() < 0.4) {
-              celdas[k] = RAMPA.charCodeAt(Math.floor(Math.random() * RAMPA.length));
-            }
-          }
-        }
-      }
-      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-      for (let f = 0; f < filas; f++) {
-        for (let c = 0; c < cols; c++) {
-          const cod = celdas[f * cols + c];
-          if (!cod || cod === 32) continue;
-          const [sx, sy] = atlas.hueco(cod, cod);
-          ctx.drawImage(atlas.lienzo, sx, sy, atlas.w, atlas.h,
-            Math.round((x0 + c * cw) * dpr), Math.round((y0 + f * ch) * dpr), atlas.w, atlas.h);
-        }
-      }
-    }
-
-    // ¿Se ve? Si se ve bien (más de un 30 %), el reloj pequeño le cede el sitio
-    let enPantalla = false;
-    const r0 = caja.getBoundingClientRect();
-    if (pequeno && r0.bottom > window.innerHeight * 0.3 && r0.top < window.innerHeight) pequeno.classList.add('cedido');
-    new IntersectionObserver(([e]) => {
-      if (pequeno) pequeno.classList.toggle('cedido', e.intersectionRatio > 0.3);
-      const antes = enPantalla;
-      enPantalla = e.isIntersecting;
-      if (enPantalla && !antes && !sinMovimiento) arrancar();
-    }, { threshold: [0, 0.3] }).observe(caja);
-
-    let pendiente = false;
-    const repintarQuieto = () => { pendiente = false; pintar(1, 0.6, 0.45, arenaCaida()); };
-    new ResizeObserver(() => {
-      if (medir() && sinMovimiento) repintarQuieto();
-    }).observe(caja);
-    medir();
-
-    if (sinMovimiento) {
-      // Sin movimiento: el reloj no gira ni se alborota; solo cambia la arena al hacer scroll
-      window.addEventListener('scroll', () => {
-        if (enPantalla && !pendiente) { pendiente = true; requestAnimationFrame(repintarQuieto); }
-      }, { passive: true });
-      repintarQuieto();
-      caja.classList.add('visible');
-      return;
-    }
-
-    window.addEventListener('pointermove', e => {
-      raton.x = e.clientX / window.innerWidth; raton.y = e.clientY / window.innerHeight;
-      raton.px = e.pageX; raton.py = e.pageY;
-    }, { passive: true });
-    // Con el dedo no hay puntero que siga: al soltar, el reloj vuelve a girar solo
-    window.addEventListener('pointerup', e => {
-      if (e.pointerType !== 'mouse') { raton.x = 0.5; raton.y = 0.5; raton.px = raton.py = -1e4; }
-    }, { passive: true });
-
-    // Se abre como en la entrada (de una línea de caracteres a la figura) cuando llega la cascada
-    const inicio = performance.now() + retardoCascada(caja) + 150;
-    const abrir = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-    let giro = 0.6, giroVel = 0.3, inclina = 0.28, arena = arenaCaida();
-    let previo = 0, yPrevio = 0, velocidad = 0, corriendo = false;
-
-    function arrancar() {
-      if (corriendo) return;
-      corriendo = true;
-      previo = performance.now(); yPrevio = window.scrollY; velocidad = 0;
-      requestAnimationFrame(cuadro);
-    }
-
-    function cuadro(ahora) {
-      if (!enPantalla) { corriendo = false; return; }
-      const dt = Math.min(0.05, Math.max(0.001, (ahora - previo) / 1000));
-      previo = ahora;
-      const y = window.scrollY;
-      velocidad = lerp(velocidad, (y - yPrevio) / dt, 1 - Math.exp(-dt * 10));
-      yPrevio = y;
-      const v = Math.max(-1, Math.min(1, velocidad / 2500));
-      // El ratón manda (como en la entrada) y el scroll lo acelera, o lo hace girar al revés si subes
-      giroVel = lerp(giroVel, 0.3 + (raton.x - 0.5) * 2.4 + v * 7, 1 - Math.exp(-dt * 2.5));
-      giro += giroVel * dt;
-      inclina = lerp(inclina, 0.08 + raton.y * 0.4 + v * 0.3, 1 - Math.exp(-dt * 3));
-      arena = lerp(arena, arenaCaida(), 1 - Math.exp(-dt * 3));
-      pintar(0.02 + 0.98 * abrir((ahora - inicio) / 1600), giro, inclina, arena);
-      requestAnimationFrame(cuadro);
-    }
-    caja.classList.add('visible');
   }
 
   const TEXTO_BOTON = 'CLICA PER COMENÇAR';
@@ -1861,38 +1798,6 @@
     });
   }
 
-  /* ---------- 3f. Título de la portada ajustado al ancho ----------
-     El tamaño se calcula para que la línea más larga ocupe su parte del ancho (--titulo-ancho en
-     style.css: todo en el móvil y algo más de la mitad en pantalla ancha, con el reloj a la derecha).
-     Se mide la tinta real de las letras (cursiva y tracking incluidos), así funciona con la
-     tipografía que tenga cada ordenador. */
-
-  function ajustarTitulo() {
-    const h1 = $('.portada h1');
-    if (!h1) return;
-    const lineas = $$('.linea', h1);
-    if (!lineas.length) return;
-    h1.style.fontSize = '';
-    const cs = getComputedStyle(h1);
-    const fs = parseFloat(cs.fontSize);
-    const tracking = parseFloat(cs.letterSpacing) || 0;
-    const medidor = document.createElement('canvas').getContext('2d');
-    medidor.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-    if ('fontKerning' in medidor) medidor.fontKerning = 'none';          // las letras van sueltas, sin kerning
-    // Hasta dónde llega la tinta de cada línea, contando desde el inicio del texto
-    const tinta = Math.max(...lineas.map(l => {
-      const texto = l.textContent.replace(/\s+/g, ' ').trim();
-      const m = medidor.measureText(texto);
-      return m.actualBoundingBoxRight + (texto.length - 1) * tracking;
-    }));
-    const izquierda = h1.getBoundingClientRect().left;
-    const parte = parseFloat(cs.getPropertyValue('--titulo-ancho')) || 1;
-    const objetivo = (document.documentElement.clientWidth - 2 * izquierda) * parte;
-    if (!(tinta > 0) || objetivo <= 0) return;
-    // En vw, para que siga llenando el ancho si cambia la ventana antes de volver a medir
-    h1.style.fontSize = (fs * objetivo / tinta / window.innerWidth * 100).toFixed(3) + 'vw';
-  }
-
   /* ---------- 4. Arranque ---------- */
 
   const raizHtml = document.documentElement;
@@ -1901,7 +1806,7 @@
 
   // La web (portada, datos, concepto y pie): sus textos y sus relojes empiezan cuando se ve
   let webEmpezada = false;
-  function empezarWeb() {
+  function empezarWeb(desde) {
     if (webEmpezada) return;
     webEmpezada = true;
     // Lo que estaba escondido durante el viaje se mide ahora que ya se ve
@@ -1909,35 +1814,35 @@
     const dentroDeWeb = el => !el.closest('.viatge') && !el.closest('.cabecera__menu--viatge');
     $$('[data-decode]').filter(el => !el.hasAttribute('data-manual') && dentroDeWeb(el)).forEach(el => observador.observe(el));
     $$('[data-reveal]').forEach(el => observador.observe(el));
-    iniciarRelojPortada();
+    // La frase del final: si se viene del final del viaje ya estaba en pantalla y se queda; si no, se decodifica
+    const frase = $('.portada__final [data-manual]');
+    if (frase && !sinMovimiento) { if (desde) mostrarYa(frase); else observador.observe(frase); }
+    iniciarPortada(desde);
     iniciarTunelQuieto();
   }
 
   // Del viaje a la web: al acabar el viaje (o al saltarlo) se cambia de modo y se sube arriba
   function entrarWeb() {
     if (enWeb()) return;
-    const cambiar = () => {
+    const cambiar = desde => {
       raizHtml.classList.remove('en-viatge');
       raizHtml.classList.add('en-web');
       window.scrollTo(0, 0);
       history.replaceState(null, '', '#web');
-      empezarWeb();
+      empezarWeb(desde);
       const titulo = $('.portada h1');
       if (titulo) titulo.focus({ preventScroll: true });
     };
-    if (viaje) viaje.salir(cambiar); else cambiar();
+    if (viaje) viaje.salir(cambiar); else cambiar(null);
   }
 
   function iniciar() {
-    // El título de la portada se ajusta al ancho antes de partirlo en letras
-    ajustarTitulo();
-    window.addEventListener('resize', ajustarTitulo);
-
     // Los números se calculan con los datos (data-horas de cada programa)
     const N = Math.round(totalHoras);
     $$('[data-total]').forEach(el => { el.textContent = formato(totalHoras); });
     $$('[data-total-enter]').forEach(el => { el.textContent = formato(N, 0); });
     $$('[data-dias]').forEach(el => { el.textContent = Math.floor(N / 24); });
+    $$('[data-horas-n]').forEach(el => { el.textContent = String(N); });
     const nota = $('[data-nota-dias]');
     if (nota) {
       const cuantos = NUMEROS[programas.length] || programas.length;

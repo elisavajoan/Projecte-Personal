@@ -161,6 +161,21 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 09/12 · La portada, igual que el final del viaje
+
+QUIERO: «que la pantalla del inicio sea la pantalla del final del viaje» (la portada de la web, lo que sale al pulsar «Entra a la web»).
+
+SERÁ BUENO SI:
+- La portada es la misma pantalla en la que acaba el viaje: el cartel de caracteres, la frase del final y el marcador, en el mismo sitio.
+- Al pulsar «Entra a la web» no hay corte: solo se va el botón y aparece la pista de las secciones.
+- Si se llega a la web de otra forma («Salta el viatge» o un enlace), la portada es la misma.
+
+NO SIRVE SI:
+- La frase o el cartel saltan de sitio o de tamaño al entrar en la web.
+- Con «reducir movimiento» o en el móvil no se ve igual.
+
+LO SABRÉ PORQUE: hago el viaje hasta el final, pulso «Entra a la web» y comparo las capturas de antes y después, en el ordenador, en el móvil y con «reducir movimiento».
+
 ## 09/12 · El viaje
 
 QUIERO: «que la web sea un viaje como este referente» (https://mesh3d.gallery/the-state-of-the-gallery) y que el viaje sea «en un mundo codificado» donde «vaya apareciendo información con el estilo que estamos usando». Al llegar al final, al pulsar, entrar en la web, donde sale la información completa, como una landing page.

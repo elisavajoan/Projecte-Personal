@@ -181,8 +181,6 @@ body {
   transition: opacity .5s ease;
 }
 .reloj-scroll.visible { opacity: 1; }
-/* Cede el sitio mientras se ve el reloj grande de la portada: al bajar, el reloj se queda de logo */
-.reloj-scroll.visible.cedido { opacity: 0; }
 html.cargando .reloj-scroll { opacity: 0; }
 @media (min-width: 1000px) {
   .reloj-scroll { top: .9vw; left: 1.345vw; }     /* el mismo margen que el título del Figma */
@@ -223,68 +221,41 @@ html.cargando .reloj-scroll { opacity: 0; }
 .let.oc { -webkit-text-fill-color: transparent; }
 
 /* =========================================================
-   PANTALLA 1 · Portada (igual que el Figma, marco de 1710 × 950)
-   Todas las medidas salen de ese marco y se escalan con el ancho: 1vw = 17,1 px.
+   PANTALLA 1 · Portada: la misma pantalla del final del viaje
+   El lienzo (el túnel y el cartel de caracteres) ocupa toda la pantalla, como la escena del viaje;
+   la frase y la pista van donde estaban la frase del final y «Entra a la web», y el marcador, igual.
    ========================================================= */
 
 .portada {
-  --titulo-ancho: 1;                  /* parte del ancho que llena el título (la lee script.js) */
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 3rem;
-  padding: 7.78vw 0 2.79vw 1.345vw;   /* 133 px arriba · 48 px abajo · 23 px a la izquierda */
+  height: 100vh;
+  height: 100svh;
+  padding: 0;
 }
-
-/* Título en Bold Oblique: script.js ajusta el tamaño para que la línea más larga llene su parte
-   del ancho. Este tamaño es solo el de partida (y el que queda si no hay JavaScript). */
-.portada h1 {
-  margin: 0;
-  font-size: 17vw;
-  font-style: italic;
-  line-height: .796;
-  letter-spacing: -0.05em;
+.portada__lienzo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.portada .linea { display: block; white-space: nowrap; }
-
-/* El reloj de arena grande. En el móvil ocupa el hueco entre el título y la pista;
-   en pantalla ancha va a la derecha, del alto del título hasta la pista. */
-.portada__reloj {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 14rem;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .6s ease;
+.portada__final {
+  position: absolute;
+  left: var(--margen);
+  bottom: var(--margen);
+  width: min(36rem, 46vw);
+  text-shadow: 0 0 18px #000, 0 0 4px #000;
 }
-.portada__reloj.visible { opacity: 1; }
-.portada__reloj canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portada__final .parada__titol { font-size: clamp(1.7rem, 2.8vw, 2.8rem); }
 
-/* Pantalla ancha: el título se queda en la parte izquierda (el 56 % del ancho) y el reloj, a la derecha */
-@media (min-width: 1000px) {
-  .portada { --titulo-ancho: .56; }
-  .portada h1 { font-size: 9.5vw; }
-  .portada__reloj {
-    position: absolute;
-    top: 7.78vw;
-    bottom: 2.79vw;
-    right: 1.345vw;
-    width: 38vw;
-    min-height: 0;
-  }
-}
-
-/* Abajo a la izquierda: la pista de lo que viene, en Bold Oblique (donde estaban los referentes) */
+/* La pista ocupa lo mismo que el botón «Entra a la web», así la frase no se mueve al entrar */
 .portada__pista {
-  margin: 0;
-  padding-left: 1.345vw;
-  font-size: clamp(.8rem, 1.5vw, 1rem);
+  margin: 1.6rem 0 0;
+  padding: .8em 0;
+  border: 1px solid transparent;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
   font-style: italic;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-@media (min-width: 1000px) {
-  .portada__pista { font-size: max(.8rem, .936vw); }    /* 16 px, como los enlaces del Figma */
+  line-height: 1.3;
+  letter-spacing: var(--t-s);
 }
 
 /* =========================================================
@@ -322,6 +293,8 @@ html.cargando .reloj-scroll { opacity: 0; }
   transition: opacity .7s ease .25s;
 }
 .viatge.saliendo .viatge__escena { opacity: 0; }
+/* Al entrar desde el final, solo se va el botón: lo demás sigue igual en la portada */
+.viatge.asentando .viatge__entrar { opacity: 0; transition: opacity .4s ease; }
 
 .viatge__lienzo {
   position: absolute;
@@ -433,6 +406,7 @@ html.cargando .reloj-scroll { opacity: 0; }
   padding: .8em 1.5em;
   font: inherit;
   font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.3;
   letter-spacing: var(--t-s);
   color: var(--negro);
   background: var(--blanco);
@@ -721,7 +695,8 @@ html.cargando .reloj-scroll { opacity: 0; }
 
 @media (max-width: 720px) {
   .viatge { height: 1300vh; }
-  .parada { left: var(--margen); right: var(--margen); width: auto; }
+  .parada,
+  .portada__final { left: var(--margen); right: var(--margen); width: auto; }
   .parada__titol { font-size: clamp(1.55rem, 7vw, 2.3rem); }
   .parada__nom { font-size: clamp(2.6rem, 14vw, 4rem); }
   .viatge__ombra {
@@ -764,9 +739,6 @@ html.cargando .reloj-scroll { opacity: 0; }
   /* Los tres botones de la cabecera caben en una fila */
   .cabecera__menu { gap: .9rem; padding-top: 1.25rem; }
 
-  /* Portada: el título de lado a lado y la pista abajo */
-  .portada { padding: calc(var(--cabecera) + 1.5rem) var(--margen) var(--margen); gap: 1.5rem; }
-  .portada__pista { padding-left: 0; }
 }
 
 /* =========================================================

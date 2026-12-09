@@ -16,12 +16,12 @@
 | # | Scroll | Ficha | Vueltas | Estado |
 |---|---|---|---|---|
 | 0 | Entrada (`#entrada`) | 1 | 6 | ✅ |
-| 1 | Portada (`#portada`) | 2 | 6 | ✅ |
+| 1 | Portada (`#portada`) | 2 | 8 | 🔄 PR #11: la misma pantalla del final del viaje |
 | 2 | Manifiesto (`#proceso`) | — | — | Desde el 09/12 es `#investigacio`, en la web después del viaje |
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 7 | 🔄 PR #10: el espiral gira más y va más fluido |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 7 | ✅ Publicado (PR #10) |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 4 | ✅ |
 
@@ -56,10 +56,10 @@
 
 ## Ficha 2 · Scroll 1 · Portada
 
-**Qué es:** el título grande, el reloj de arena grande a la derecha y los enlaces a los 5 referentes.
+**Qué es:** desde el 09/12, la misma pantalla del final del viaje: el cartel «La Importància Del Temps» hecho de caracteres al fondo del túnel, la frase del final, el marcador completo y la pista de las tres secciones. Antes (vueltas 1 a 6): el título grande, el reloj de arena grande a la derecha y los enlaces a los 5 referentes.
 
 **Pedido (en tus palabras):** «En el títol m'agradaria posar l'importància del Temps en gran», «el titulo en cursiva bold i que ocupe de lado a lado», «fer més petit el títol» y «el rellotge de sorra a la dreta de la home».
-**Criterio:** INSTRUCTIONS · 21/11 «Título en Bold Oblique, de lado a lado» y 24/11 «Título más pequeño y reloj de arena a la derecha».
+**Criterio:** INSTRUCTIONS · 21/11 «Título en Bold Oblique, de lado a lado» y 24/11 «Título más pequeño y reloj de arena a la derecha». Desde el 09/12, «quiero que la pantalla del inicio sea la pantalla del final del viaje» (INSTRUCTIONS · 09/12 «La portada, igual que el final del viaje»).
 
 **El loop**
 | Vuelta | Qué hizo la IA | Qué se vio | Decisión |
@@ -68,18 +68,21 @@
 | 3 · 21/11 | Título «La Importància / Del Temps» ([916fcb4](https://github.com/elisavajoan/Projecte-Personal/commit/916fcb4), PR #3) | En dos líneas, grande | ✅ Merge |
 | 4 · 21/11 | Bold Oblique de lado a lado, medido según la tinta real de las letras ([785bc6c](https://github.com/elisavajoan/Projecte-Personal/commit/785bc6c), PR #4) | En 1440 px, de 190 a 248 px de alto | ✅ Merge |
 | 5–6 · 24/11 | Título al 56 % del ancho y reloj grande a la derecha. En la tableta el dibujo tenía huecos y se corrigió ([a6c8fb0](https://github.com/elisavajoan/Projecte-Personal/commit/a6c8fb0), PR #7) | 58 fps (antes 60). No hay dos relojes a la vez | ✅ |
+| 7 · 09/12 | La portada es la pantalla del final del viaje; al pulsar «Entra a la web» desde el final, la pantalla se queda igual y solo cambia el botón por la pista ([dbe7355](https://github.com/elisavajoan/Projecte-Personal/commit/dbe7355)) | Con «reducir movimiento», el cartel daba un salto al entrar | Se corrige: el final se queda en el cartel |
+| 8 · 09/12 | Medida y capturas | 54 fps en el ordenador y en el móvil; sin errores; igual en 1440 px, en el iPhone 13 y con «reducir movimiento» | 🔄 PR #11 |
 
 **Dónde decides tú**
 - El texto del título («La Importància Del Temps»).
 - La cursiva bold y que ocupe de lado a lado.
 - Hacerlo más pequeño y poner el reloj a la derecha.
-- El Merge de las PR #3, #4 y #7.
+- El Merge de las PR #3, #4 y #7, y de la PR #11.
+- Que «la pantalla del inicio» sea la portada de la web (es como lo entendió Claude).
 
 **Quién verifica**
 - Claude: lo prueba en 1440 px, en 1920 px, en la tableta, en el móvil y al cambiar el tamaño de la ventana, y mide los fps de la portada. Adjunta capturas.
 - Joan: que el título se lea como quiere y que el reloj no tape nada en la web publicada.
 
-**Aprendido:** el tamaño se calcula midiendo la tinta real de las letras, y el de los caracteres del reloj según su caja, no según el ancho de la ventana.
+**Aprendido:** el tamaño se calcula midiendo la tinta real de las letras, y el de los caracteres del reloj según su caja, no según el ancho de la ventana. Para que dos pantallas parezcan la misma, el texto tiene que ocupar exactamente lo mismo.
 
 ---
 
@@ -230,7 +233,7 @@
 | 4 · 09/12 | Joan pide un viaje como el de Mesh 3D. El túnel de horas, las paradas, el marcador y la web al final ([93378ec](https://github.com/elisavajoan/Projecte-Personal/commit/93378ec)) | Las palabras del camino se cruzaban con el título del principio | Se corrige: aparecen al acercarse |
 | 5 · 09/12 | Cada programa se presenta cuando su tramo empieza a verse delante | Antes salía cuando ya estabas dentro del tramo y no se veía | ✅ |
 | 6 · 09/12 | Medida de fps | Viaje: peor tramo 45 en el ordenador y 50 en el móvil (la web actual, 23 y 39). Web nueva: 41 y 55 | ✅ [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9) |
-| 7 · 09/12 | Joan pide que el espiral gire mucho más y sea más fluido. Giro continuo que acelera con el scroll y se invierte al volver, y cámara con una curva suave ([3e45612](https://github.com/elisavajoan/Projecte-Personal/commit/3e45612)) | Con más torsión, el espiral se volvía una red sin brazos; con torsión baja y giro alto, se ven los brazos girando. Fps: 42–43 en el ordenador y 49 en el móvil (antes, 38–43 y 49) | 🔄 PR #10 |
+| 7 · 09/12 | Joan pide que el espiral gire mucho más y sea más fluido. Giro continuo que acelera con el scroll y se invierte al volver, y cámara con una curva suave ([3e45612](https://github.com/elisavajoan/Projecte-Personal/commit/3e45612)) | Con más torsión, el espiral se volvía una red sin brazos; con torsión baja y giro alto, se ven los brazos girando. Fps: 42–43 en el ordenador y 49 en el móvil (antes, 38–43 y 49) | ✅ [PR #10](https://github.com/elisavajoan/Projecte-Personal/pull/10) |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
