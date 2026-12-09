@@ -1,8 +1,7 @@
 /* =========================================================
    LES HORES EN EL DISSENY · style.css
-   Negro y blanco. Cuatro pantallas que se alternan:
-   portada (negro) · proceso (blanco) · torbellino (negro) · datos (blanco)
-   y, al final, cinco pantallas negras con los referentes del proyecto.
+   Negro y blanco. La portada, la historia (una escena fija con 6.486
+   caracteres, uno por hora, y los pasos de texto que suben por encima) y el pie.
    ========================================================= */
 
 /* Bricolage Grotesque (variable: peso 200–800, ancho 75–100 %, tamaño óptico 12–96).
@@ -44,14 +43,12 @@
   --fuente: "Bricolage Grotesque", Helvetica, Arial, sans-serif;
   --peso: 700;
   /* Bricolage Grotesque ya es estrecha en los tamaños grandes: el tracking es más suave que con Helvetica */
-  --t-xxl: -0.045em;                  /* títulos de los referentes */
+  --t-xxl: -0.045em;                  /* los textos más grandes */
   --t-xl: -0.035em;                   /* titulares */
   --t-l: -0.025em;                    /* textos grandes */
   --t-m: -0.012em;                    /* texto normal */
   --t-s: -0.005em;                    /* texto pequeño */
 
-  --texto-ref: #f4f4f4;               /* gris claro del Figma para los textos de los referentes */
-  --peso-lectura: var(--peso);        /* peso de los párrafos de los referentes (400 = Regular, como en el Figma) */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -111,8 +108,8 @@ body {
   padding-top: 1.5rem;
   pointer-events: auto;
 }
-.cabecera__menu button {
-  appearance: none;
+.cabecera__menu a {
+  display: inline-block;
   margin: 0;
   padding: 0;
   font: inherit;
@@ -125,11 +122,11 @@ body {
   color: inherit;
   background: none;
   border: 0;
-  cursor: pointer;
+  text-decoration: none;
 }
 /* Al pasar el ratón: pasa a oblicua (mismo ancho, no se mueve nada) */
-.cabecera__menu button:hover,
-.cabecera__menu button:focus-visible { font-style: italic; }
+.cabecera__menu a:hover,
+.cabecera__menu a:focus-visible { font-style: italic; }
 
 /* Pantalla ancha: la altura y el tamaño del Figma. Los botones van en fila, pegados a la derecha
    con el mismo margen que el título (así no se pisan, sea cual sea el ancho de la tipografía). */
@@ -142,7 +139,7 @@ body {
     padding: 0;
     gap: 1.6vw;
   }
-  .cabecera__menu button { font-size: max(.75rem, 1.27vw); }   /* 21,7 px */
+  .cabecera__menu a { font-size: max(.75rem, 1.27vw); }   /* 21,7 px */
 }
 
 /* ---------- Bandas (cada pantalla) ---------- */
@@ -249,8 +246,8 @@ html.cargando .reloj-scroll { opacity: 0; }
 }
 .portada .linea { display: block; white-space: nowrap; }
 
-/* El reloj de arena grande. En el móvil ocupa el hueco entre el título y los referentes;
-   en pantalla ancha va a la derecha, del alto del título hasta los referentes. */
+/* El reloj de arena grande. En el móvil ocupa el hueco entre el título y la pista;
+   en pantalla ancha va a la derecha, del alto del título hasta la pista. */
 .portada__reloj {
   position: relative;
   flex: 1 1 auto;
@@ -276,404 +273,149 @@ html.cargando .reloj-scroll { opacity: 0; }
   }
 }
 
-/* Enlaces a los referentes: abajo a la izquierda, en Bold Oblique */
-.referentes {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 1.75rem;
+/* Abajo a la izquierda: la pista de lo que viene, en Bold Oblique (donde estaban los referentes) */
+.portada__pista {
+  margin: 0;
   padding-left: 1.345vw;
   font-size: clamp(.8rem, 1.5vw, 1rem);
-}
-.referentes a {
-  white-space: nowrap;
   font-style: italic;
   letter-spacing: -0.02em;
   line-height: 1.15;
-  color: inherit;
-  text-decoration: none;
-  /* La raya va como borde (el subrayado normal no pasa por las letras sueltas del efecto) */
-  padding-bottom: .04em;
-  border-bottom: .07em solid transparent;
-  transition: border-color .25s ease;
 }
-.referentes a:hover,
-.referentes a:focus-visible { border-bottom-color: currentColor; }
-
-/* Pantalla ancha: cada enlace en su sitio exacto del Figma */
 @media (min-width: 1000px) {
-  .referentes {
-    position: relative;
-    display: block;
-    height: 1.15em;
-    padding-left: 0;
-    font-size: max(.8rem, .936vw);    /* 16 px */
-  }
-  .referentes a { position: absolute; top: 0; }
-  .referentes a:nth-child(1) { left: 1.345vw; }   /* 46 px, contando los 23 px de margen del título */
-  .referentes a:nth-child(2) { left: 6.845vw; }   /* 140 px */
-  .referentes a:nth-child(3) { left: 14.035vw; }  /* 263 px */
-  .referentes a:nth-child(4) { left: 21.755vw; }  /* 395 px */
-  .referentes a:nth-child(5) { left: 27.195vw; }  /* 488 px */
+  .portada__pista { font-size: max(.8rem, .936vw); }    /* 16 px, como los enlaces del Figma */
 }
 
 /* =========================================================
-   PANTALLA 2 · Lo que no se ve
+   LA HISTÒRIA · Cada caràcter és una hora
+   La escena (canvas) se queda fija mientras los pasos de texto suben por encima.
+   En pantalla ancha las formas van a la derecha y el texto a la izquierda;
+   en vertical, las formas arriba y el texto abajo (script.js usa el mismo corte).
    ========================================================= */
 
-.manifiesto {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 4rem;
-}
-
-.declaracion {
-  margin: 0;
-  max-width: 24em;
-  font-size: clamp(1.9rem, 4.4vw, 4.6rem);
-  line-height: 1.02;
-  letter-spacing: var(--t-l);
-}
-
-.total { display: grid; gap: 2rem; }
-
-.total__cifra {
-  margin: 0;
-  font-size: clamp(4.5rem, 17vw, 19rem);
-  line-height: .85;
-  letter-spacing: -0.02em;            /* algo más abierto que los titulares: con más, los dígitos grandes se pisan */
-  font-variant-numeric: tabular-nums;
-}
-.total__unidad { font-size: .38em; letter-spacing: 0; }
-
-.total__nota {
-  margin: 0;
-  max-width: 32rem;
-  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
-  letter-spacing: var(--t-m);
-}
-
-/* =========================================================
-   PANTALLA 3 · El torbellino
-   ========================================================= */
-
-.torbellino { padding: 0; }
-
-.torbellino canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.torbellino__titulo,
-.torbellino__leyenda {
-  position: absolute;
-  left: var(--margen);
-  margin: 0;
-  z-index: 1;
-}
-
-.torbellino__titulo {
-  top: calc(var(--margen) + var(--cabecera));
-  max-width: 7em;
-  font-size: clamp(2.2rem, 5.6vw, 6rem);
-  line-height: .92;
-  letter-spacing: var(--t-xl);
-}
-
-.torbellino__leyenda {
-  bottom: var(--margen);
-  max-width: 22rem;
-  color: var(--gris);
-  font-size: 1rem;
-  letter-spacing: var(--t-s);
-}
-
-/* =========================================================
-   PANTALLA 4 · Los datos
-   ========================================================= */
-
-.datos {
-  display: flex;
-  flex-direction: column;
-}
-
-.datos__titulo {
-  margin: 0 0 clamp(2rem, 6vw, 5rem);
-  max-width: 12em;
-  font-size: clamp(2rem, 5vw, 5rem);
-  line-height: .92;
-  letter-spacing: var(--t-xl);
-}
-
-.programas {
-  list-style: none;
-  margin: 0 calc(var(--margen) * -1);     /* las líneas llegan hasta los bordes */
-  padding: 0;
-  border-top: 1px solid var(--linea);
-}
-
-.programa {
+.historia {
   position: relative;
-  border-bottom: 1px solid var(--linea);
-  transition: background-color .3s ease, color .3s ease;
-}
-
-@media (hover: hover) {
-  .programa:hover {
-    background: var(--negro);
-    color: var(--blanco);
-    --gris: var(--gris-sobre-negro);
-    --linea: rgba(255, 255, 255, .22);
-  }
-}
-
-.programa__cabecera {
-  appearance: none;
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto 1.75rem;
-  grid-template-areas: "nombre horas sesion icono";
-  align-items: center;
-  column-gap: clamp(1rem, 3vw, 3rem);
-  padding: clamp(.9rem, 2vh, 1.6rem) var(--margen);
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-  text-align: left;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-.programa__nombre {
-  grid-area: nombre;
-  font-size: clamp(2.2rem, 5.6vw, 5.5rem);
-  line-height: .92;
-  letter-spacing: var(--t-xl);
-}
-
-.programa__horas {
-  grid-area: horas;
-  font-size: clamp(1.4rem, 3.2vw, 3.2rem);
-  letter-spacing: var(--t-l);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  min-width: 9em;          /* columnas de la misma anchura en todas las filas */
-  text-align: right;
-}
-
-.programa__sesion {
-  grid-area: sesion;
-  min-width: 11rem;
-  color: var(--gris);
-  font-size: 1rem;
-  letter-spacing: var(--t-s);
-  white-space: nowrap;
-}
-
-.programa__icono {
-  grid-area: icono;
-  position: relative;
-  width: 1.25rem;
-  height: 1.25rem;
-  justify-self: end;
-}
-.programa__icono::before,
-.programa__icono::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 50%;
-  height: 2px;
-  margin-top: -1px;
-  background: currentColor;
-  transition: transform .45s var(--ease-in-out);
-}
-.programa__icono::after { transform: rotate(90deg); }
-.programa.abierto .programa__icono::after { transform: rotate(0deg); }
-
-/* Detalle desplegable (se anima la altura con grid) */
-.js .programa__cuerpo {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition: grid-template-rows .55s var(--ease-in-out), visibility 0s .55s;
-}
-.js .programa.abierto .programa__cuerpo {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition-delay: 0s;
-}
-
-.programa__interior {
-  min-height: 0;
-  overflow: hidden;
-  padding-inline: var(--margen);
-}
-
-.programa__interior dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1.5rem 3rem;
-  max-width: 64rem;
-  margin: 0;
-  padding: .5rem 0 2.25rem;
-}
-.programa__interior dt {
-  margin-bottom: .35rem;
-  font-size: .95rem;
-  letter-spacing: var(--t-s);
-  color: var(--gris);
-}
-.programa__interior dd {
-  margin: 0;
-  max-width: 44ch;
-  font-size: clamp(1rem, 1.25vw, 1.2rem);
-  line-height: 1.4;
-  letter-spacing: var(--t-m);
-}
-
-/* Barra: su largo es la parte de horas respecto al programa con más horas */
-.programa__barra {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  height: 3px;
-  width: calc(var(--parte, 0) * 100%);
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 1.4s var(--ease-out) .25s;
-}
-.programa.in .programa__barra { transform: scaleX(1); }
-
-.cierre {
-  margin: clamp(3rem, 8vw, 7rem) 0 0;
-  max-width: 20em;
-  font-size: clamp(1.6rem, 3.6vw, 3.4rem);
-  line-height: 1.02;
-  letter-spacing: var(--t-l);
-}
-
-/* =========================================================
-   PANTALLAS 5 a 9 · Los referentes
-   Captura grande pegada al borde (71 % del ancho) y el texto al lado (29 %),
-   como en el Figma. En ref--espejo va al revés. Imagen y texto entran
-   desde los lados cuando la pantalla llega (clase .activa, la pone el JS).
-   ========================================================= */
-
-.ref {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;          /* la captura queda pegada al borde de abajo */
-  padding: calc(var(--margen) + var(--cabecera)) 0 0;
-}
-
-.ref__escena {
-  display: grid;
-  grid-template-columns: minmax(0, 71fr) minmax(0, 29fr);
-  column-gap: clamp(.75rem, 1.2vw, 1.5rem);
-  align-items: start;
-}
-.ref--espejo .ref__escena { grid-template-columns: minmax(0, 29fr) minmax(0, 71fr); }
-.ref--espejo .ref__imagen { grid-column: 2; grid-row: 1; }
-.ref--espejo .ref__texto  { grid-column: 1; grid-row: 1; }
-
-.ref__imagen {
-  align-self: end;
-  margin: 0;                          /* quita el margen por defecto de <figure> */
-}
-.ref__imagen img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.ref__texto {
-  padding-right: var(--margen);
-  color: var(--texto-ref);
-}
-.ref--espejo .ref__texto {
-  padding-right: 0;
-  padding-left: var(--margen);
-  text-align: right;
-}
-
-.ref__titulo {
-  margin: 0 0 .45em;
-  font-size: clamp(2rem, 3.27vw, 3.9rem);
-  line-height: 1.05;
-  letter-spacing: var(--t-xxl);
+  background: var(--negro);
   color: var(--blanco);
 }
 
-.ref__texto p {
-  margin: 0 0 1.4em;
-  font-size: clamp(1rem, 1.47vw, 1.5rem);
-  font-weight: var(--peso-lectura);
-  line-height: 1.4;
+.historia__escena {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.historia__lienzo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Leyenda, como la de un mapa */
+.historia__llegenda {
+  position: absolute;
+  right: var(--margen);
+  bottom: 1.4rem;
+  margin: 0;
+  font-size: clamp(.72rem, .9vw, .85rem);
+  font-weight: 400;
+  letter-spacing: var(--t-s);
+  color: var(--gris-sobre-negro);
+}
+
+/* Las etiquetas de las barras: script.js las coloca encima de cada barra y solo se ven con ellas */
+.programes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.js .programes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.js .programes li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: .6em;
+  align-items: baseline;
+  font-size: clamp(.72rem, .95vw, .95rem);
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .45s var(--ease-out);
+}
+.js .programes.visible li { opacity: 1; }
+.programes__hores {
+  font-weight: 400;
+  color: var(--gris-sobre-negro);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Los pasos: suben por encima de la escena, cada uno con su tarjeta negra */
+.historia__pasos {
+  position: relative;
+  z-index: 1;
+  margin-top: -100vh;
+  margin-top: -100svh;
+}
+.paso {
+  display: flex;
+  align-items: center;
+  min-height: 160vh;
+  padding: var(--cabecera) var(--margen);
+}
+.paso--final { min-height: 120vh; }
+.paso__tarja {
+  width: min(31vw, 31rem);
+  padding: 1.25rem 1.5rem 1.5rem 0;
+  background: var(--negro);
+}
+.paso__num {
+  margin: 0 0 1.1rem;
+  font-size: clamp(.75rem, .9vw, .85rem);
+  font-weight: 400;
+  letter-spacing: var(--t-s);
+  color: var(--gris-sobre-negro);
+}
+.paso__titol {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.9rem, 3.2vw, 3.3rem);
+  font-style: italic;
+  line-height: .98;
+  letter-spacing: var(--t-xl);
+}
+.paso__titol--tesi { margin: 0; }
+.paso__text {
+  margin: 0;
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
+  font-weight: 400;
+  line-height: 1.28;
   letter-spacing: var(--t-m);
 }
 
-.ref__enlace {
-  display: inline-block;
-  color: inherit;
-  text-decoration: none;
-  /* La raya va como borde (el subrayado normal no pasa por las letras sueltas del efecto) */
-  padding-bottom: .04em;
-  border-bottom: .07em solid currentColor;
-  line-height: 1.2;
+/* En vertical (móvil, tableta): las formas arriba y la tarjeta abajo, a todo el ancho */
+@media (max-width: 899px), (max-aspect-ratio: 21/20) {
+  /* La tarjeta entra por debajo cuando la forma ya está hecha y se va cuando empieza la siguiente */
+  .paso {
+    align-items: flex-start;
+    min-height: 150vh;
+    min-height: 150svh;
+    padding-top: 56svh;
+  }
+  .paso__tarja { width: 100%; padding: 1rem 0 .4rem; }
+  .paso__titol { font-size: clamp(1.5rem, 6.4vw, 2.3rem); }
+  .historia__llegenda { top: calc(var(--cabecera) + .1rem); right: auto; bottom: auto; left: var(--margen); }
 }
-
-/* Entrada al llegar a la pantalla (clase .activa):
-   la captura se descubre como una cortina desde su borde mientras la imagen se asienta (de un poco
-   de zoom a su tamaño), y el texto sube línea a línea, un instante después. */
-.js .ref__imagen {
-  overflow: hidden;
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 1.25s var(--ease-in-out);
-}
-.js .ref__imagen img {
-  transform-origin: 50% 100%;
-  transition: transform 1.8s var(--ease-out);
-}
-.js .ref__texto > * {
-  transition: transform 1.1s var(--ease-out), opacity .9s ease;
-  transition-delay: .45s;
-}
-.js .ref__texto > :nth-child(2) { transition-delay: .55s; }
-.js .ref__texto > :nth-child(3) { transition-delay: .65s; }
-
-.js .ref:not(.activa) .ref__imagen { clip-path: inset(0 100% 0 0); }
-.js .ref--espejo:not(.activa) .ref__imagen { clip-path: inset(0 0 0 100%); }
-.js .ref:not(.activa) .ref__imagen img { transform: scale(1.15); }
-.js .ref:not(.activa) .ref__texto > * { transform: translateY(1.6rem); opacity: 0; }
 
 /* =========================================================
    MÓVIL
    ========================================================= */
-
-@media (max-width: 900px) {
-  /* Referentes: la captura arriba a todo el ancho y el texto debajo */
-  .ref { justify-content: flex-start; }
-  .ref__escena,
-  .ref--espejo .ref__escena {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 1.75rem;
-  }
-  .ref__imagen,
-  .ref--espejo .ref__imagen { grid-column: 1; grid-row: 1; }
-  .ref__texto,
-  .ref--espejo .ref__texto {
-    grid-column: 1; grid-row: 2;
-    padding: 0 var(--margen) var(--margen);
-    text-align: left;
-  }
-  .ref__titulo { font-size: clamp(2rem, 9vw, 3.2rem); }
-  .ref__texto p { font-size: 1.05rem; }
-}
 
 @media (max-width: 720px) {
   :root { --cabecera: 4.25rem; }
@@ -681,42 +423,9 @@ html.cargando .reloj-scroll { opacity: 0; }
   /* Los tres botones de la cabecera caben en una fila */
   .cabecera__menu { gap: .9rem; padding-top: 1.25rem; }
 
-  /* Portada: el título más grande para llenar el ancho, y los cinco referentes repartidos de lado a lado */
+  /* Portada: el título de lado a lado y la pista abajo */
   .portada { padding: calc(var(--cabecera) + 1.5rem) var(--margen) var(--margen); gap: 1.5rem; }
-  .referentes { padding-left: 0; justify-content: space-between; gap: .5rem; }
-  .referentes a { font-size: clamp(.68rem, 3.3vw, 1rem); }
-
-  .programa__cabecera {
-    grid-template-columns: auto 1fr 1.75rem;
-    grid-template-areas:
-      "nombre nombre icono"
-      "horas  sesion sesion";
-    row-gap: .6rem;
-  }
-  .programa__horas { min-width: 0; text-align: left; }
-  .programa__sesion { min-width: 0; justify-self: start; }
-
-  .torbellino__titulo { max-width: 7em; }
-}
-
-/* =========================================================
-   SI LA PERSONA PREFIERE MENOS MOVIMIENTO
-   ========================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .programa__cuerpo,
-  .programa__icono::before,
-  .programa__icono::after,
-  .referentes a { transition: none; }
-
-  /* Los referentes se ven directamente, sin cortina ni movimiento */
-  .js .ref__imagen,
-  .js .ref__imagen img,
-  .js .ref__texto > * { transition: none; }
-  .js .ref:not(.activa) .ref__imagen { clip-path: none; }
-  .js .ref:not(.activa) .ref__imagen img,
-  .js .ref:not(.activa) .ref__texto > * { transform: none; opacity: 1; }
-  .programa__barra { transform: scaleX(1); transition: none; }
+  .portada__pista { padding-left: 0; }
 }
 
 /* =========================================================

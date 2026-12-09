@@ -5,9 +5,9 @@
    2. Texto "decodificado": cada letra se forma con muchos caracteres
       (como el wordmark de aino.agency), recortados con la forma exacta
       de la tipografía, hasta convertirse en la letra real
-   3. Torbellino de horas (canvas)
-   4. Arranque: totales, aparición al entrar en pantalla,
-      filas desplegables
+   3. La història: 6.486 caracteres, uno por hora, que cambian de forma
+      con el scroll (canvas)
+   4. Arranque: totales y aparición al entrar en pantalla
    ========================================================= */
 
 (() => {
@@ -33,16 +33,13 @@
     return decimales ? `${conPuntos},${resto}` : conPuntos;
   }
 
-  // Los datos viven en el HTML (data-horas). Aquí solo se leen.
-  const programas = $$('.programa').map(el => ({
+  // Los datos viven en el HTML (data-horas de la lista .programes). Aquí solo se leen.
+  const programas = $$('.programes [data-horas]').map(el => ({
     el,
     nombre: el.dataset.nombre,
     horas: parseFloat(el.dataset.horas),
   }));
   const totalHoras = programas.reduce((suma, p) => suma + p.horas, 0);
-  const maxHoras = Math.max(...programas.map(p => p.horas));
-
-  const NUMEROS = ['', 'un', 'dos', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou', 'deu'];
 
   /* ---------- 2. Texto decodificado ---------- */
 
@@ -659,230 +656,531 @@
     decodificarVarios(nuevos, retardoCascada);
   }, { threshold: 0.2 });
 
-  /* ---------- 3. Torbellino ---------- */
+  /* ---------- 3. La història: cada carácter es una hora ----------
+     Toda la parte central de la web es una sola escena fija (un canvas) con tantos caracteres
+     como horas hay en los datos: 6.486, uno por cada hora real. Al hacer scroll, los mismos
+     caracteres cambian de forma, capítulo a capítulo (data-forma de cada .paso):
+       0. caen desde arriba, como la arena del reloj de la portada
+       1. forman la palabra «fàcil», lo que siempre preguntan
+       2. «fàcil» se descifra y forman «6.486 h»
+       3. se reparten por toda la pantalla: todo lo que no se ve
+       4. se ordenan en siete barras, una por programa
+       5. se ordenan en 270 días de 24 horas (las de la noche, más tenues)
+       6. se juntan en un cartel macizo: el resultado. Con el ratón se ven las horas de debajo.
+     Cada carácter va de su sitio en una forma a su sitio en la siguiente con un retraso y una
+     curva propios, y mientras viaja cambia de símbolo: es el efecto de cifrado. */
 
-  function iniciarTorbellino() {
-    const lienzo = $('#lienzo');
-    if (!lienzo) return;
+  const FORMAS = 7;                                  // de la 0 a la 6
+  const LLUVIA = ':|!:.|';                           // la arena que cae
+  const DIGITOS = '0123456789';
+  const CARTEL = '#&@%$80';
 
-    const banda = lienzo.parentElement;
+  function iniciarHistoria() {
+    const seccion = $('#historia');
+    if (!seccion || !programas.length) return;
+    const escena = $('.historia__escena', seccion);
+    const lienzo = $('.historia__lienzo', escena);
     const ctx = lienzo.getContext('2d');
-    const fuente = getComputedStyle(document.body).fontFamily;
-    const admiteTracking = 'letterSpacing' in ctx;   // tracking apretado también en el canvas
-    // Cada programa aparece tantas veces como le corresponde por sus horas.
-    // En pantallas pequeñas hay menos cifras para que no se amontonen.
-    function crearParticulas(total) {
-      const lista = [];
-      let g = 0;
-      for (const p of programas) {
-        const n = Math.max(1, Math.round(p.horas / totalHoras * total));
-        for (let k = 0; k < n; k++, g++) {
-          lista.push({
-            nombre: p.nombre,
-            texto: formato(p.horas) + ' h',
-            peso: Math.sqrt(p.horas / maxHoras),    // 0..1, decide el tamaño
-            fase: (g * 0.618034) % 1,               // reparte los momentos de vida
-            periodo: 12 + (g % 5) * 1.3,            // segundos que tarda en subir
-            angulo0: (g * 2.399963) % TAU,          // reparte los ángulos
-            giro: 0.45 + (g % 4) * 0.12,            // velocidad de giro
-          });
+    const pasos = $$('.paso', seccion);
+    const lista = $('.programes', escena);
+    const etiquetas = $$('li', lista);
+    const N = Math.max(1, Math.round(totalHoras));   // un carácter por hora
+    const CIFRADO = RAMPA_ESCENA.slice(1);           // los símbolos del cifrado (sin el espacio)
+
+    // Lo que es propio de cada carácter y no cambia nunca
+    const retraso = new Float32Array(N), curva = new Float32Array(N), nivelBase = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      retraso[i] = Math.random();
+      curva[i] = Math.random() * 2 - 1;
+      nivelBase[i] = Math.random() < 0.22 ? 0 : Math.random() < 0.4 ? 1 : 2;
+    }
+    const cod = new Uint16Array(N);                  // el símbolo de paso (cifrado o parpadeo)
+    const ruido = new Uint8Array(N);                 // fotogramas que le quedan a un parpadeo
+    const ALFA = [0.34, 0.62, 1];                    // tres intensidades de blanco
+
+    let W = 0, H = 0, dpr = 1, formas = [], caja = null, inicios = [];
+    const fondo = { lienzo: document.createElement('canvas'), forma: -1 };   // la forma quieta, ya dibujada
+    const azar = s => s.charCodeAt(Math.floor(Math.random() * s.length));
+
+    // ---- Zona donde se dibujan las formas: a la derecha en pantalla ancha, arriba en vertical
+    const esAncha = () => W >= 900 && W / H > 1.05;
+    function zona() {
+      if (esAncha()) return { x: W * 0.4, y: H * 0.15, w: W * 0.56, h: H * 0.75 };
+      const arriba = Math.max(100, H * 0.12);         // debajo de la cabecera y la leyenda
+      return { x: W * 0.06, y: arriba, w: W * 0.88, h: H * 0.55 - arriba };
+    }
+
+    // ---- Una forma: la lista de sitios (uno por carácter), ordenada de izquierda a derecha,
+    //      para que cada carácter viaje a un sitio parecido de la forma siguiente.
+    function forma(puntos, tam, extra = {}) {
+      while (puntos.length < N) puntos.push(puntos[puntos.length % Math.max(1, puntos.length)] || { x: W / 2, y: H / 2, g: 48 });
+      puntos.length = N;
+      puntos.sort((a, b) => (a.x - b.x) || (a.y - b.y));
+      const f = {
+        tam, x: new Float32Array(N), y: new Float32Array(N), g: new Uint16Array(N),
+        n: new Uint8Array(N), hueco: new Uint8Array(N), nx: new Float32Array(N), ny: new Float32Array(N), ...extra,
+      };
+      const c = extra.caja || caja;
+      puntos.forEach((p, i) => {
+        f.x[i] = p.x; f.y[i] = p.y; f.g[i] = p.g;
+        f.n[i] = p.n != null ? p.n : nivelBase[i];
+        f.hueco[i] = p.hueco ? 1 : 0;
+        f.nx[i] = Math.min(1, Math.max(0, (p.x - c.x) / c.w));
+        f.ny[i] = Math.min(1, Math.max(0, (p.y - c.y) / c.h));
+      });
+      return f;
+    }
+
+    // ---- Sitios dentro de un texto: se dibuja en un lienzo aparte y se busca la rejilla más
+    //      grande que deja al menos un sitio por carácter dentro de las letras.
+    function dibujarTexto(lineas, w, h, margen, arriba) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+      const g = c.getContext('2d', { willReadFrequently: true });
+      const familia = getComputedStyle(document.body).fontFamily;
+      const medir = t => { g.font = `italic 800 ${t}px ${familia}`; return lineas.map(l => g.measureText(l)); };
+      const interlinea = 0.86;
+      let m = medir(100);
+      const ancho = Math.max(...m.map(x => x.actualBoundingBoxLeft + x.actualBoundingBoxRight));
+      const altoTinta = (lineas.length - 1) * interlinea + (m[0].actualBoundingBoxAscent + m[m.length - 1].actualBoundingBoxDescent) / 100;
+      const t = Math.min((c.width - 2 * margen) * 0.97 / ancho * 100, (c.height - 2 * margen) / altoTinta);
+      m = medir(t);
+      g.fillStyle = '#fff';
+      const total = (lineas.length - 1) * t * interlinea + m[0].actualBoundingBoxAscent + m[m.length - 1].actualBoundingBoxDescent;
+      let y = (arriba ? margen : (c.height - total) / 2) + m[0].actualBoundingBoxAscent;
+      lineas.forEach((l, k) => {
+        const a = m[k].actualBoundingBoxLeft + m[k].actualBoundingBoxRight;
+        const x = (arriba ? margen : (c.width - a) / 2) + m[k].actualBoundingBoxLeft;
+        g.fillText(l, x, y);
+        y += t * interlinea;
+      });
+      return { datos: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height };
+    }
+
+    function sitiosDeTexto(lineas, glifos) {
+      const lamina = dibujarTexto(lineas, caja.w, caja.h, 0, false);
+      const dentro = (x, y) => lamina.datos[(Math.floor(y) * lamina.w + Math.floor(x)) * 4 + 3] > 127;
+      const contar = (paso, guardar) => {
+        let n = 0;
+        for (let y = paso / 2; y < lamina.h; y += paso) {
+          for (let x = paso / 2; x < lamina.w; x += paso) {
+            if (dentro(x, y)) { n++; if (guardar) guardar.push(x, y); }
+          }
         }
+        return n;
+      };
+      let lo = 0.6, hi = 80;
+      for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (contar(m) >= N) lo = m; else hi = m; }
+      // Un paso de píxeles enteros: si no, el redondeo deja rayas en la rejilla
+      const entero = Math.floor(lo * dpr) / dpr;
+      if (entero > 0 && contar(entero) >= N) lo = entero;
+      const todos = []; const total = contar(lo, todos);
+      const puntos = [];
+      for (let i = 0; i < N; i++) {
+        const j = Math.floor(i * total / N) * 2;
+        // Las letras, más claras que el resto: tienen que leerse
+        puntos.push({ x: caja.x + todos[j], y: caja.y + todos[j + 1], g: azar(glifos), n: Math.random() < 0.8 ? 2 : 1 });
       }
-      return lista;
+      return forma(puntos, Math.min(18, Math.max(3, lo * 1.5)), { pw: lo, ph: lo });
     }
 
-    // --- El huracán de código: miles de caracteres que suben girando por un embudo doble ---
-    // Ancho arriba, fino en el centro y otra vez ancho abajo (un hiperboloide, como un huracán visto de lado).
-    const BRAZOS = 5;                                  // las corrientes en espiral que se ven en el huracán
-    const GIRO_ESPIRAL = 2.4;                          // cuánto se retuerce de un extremo al otro (radianes por unidad de altura)
-    const SIMBOLOS = '0123456789' + '0123456789' + '{}[]()<>;:=+-*/\\|&%$#@!?_~^' + 'abcdefnxuvtrsi';
-    let CELDA = 0;                                     // tamaño de cada carácter en el atlas (px reales)
-
-    // Todos los caracteres se dibujan una vez en una tira y después solo se copian a su tamaño.
-    // El atlas se hace del tamaño al que se van a ver los caracteres: así casi no hay que escalarlos,
-    // la copia es más rápida y se ven nítidos.
-    const atlas = document.createElement('canvas');
-    function pintarAtlas(celda) {
-      if (celda === CELDA) return;
-      CELDA = celda;
-      atlas.width = CELDA * SIMBOLOS.length;
-      atlas.height = CELDA;
-      const c = atlas.getContext('2d');
-      c.fillStyle = '#fff';
-      c.font = `500 ${CELDA * 0.8}px ${FUENTE_MOSAICO}`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      for (let i = 0; i < SIMBOLOS.length; i++) c.fillText(SIMBOLOS[i], CELDA * i + CELDA / 2, CELDA / 2 + CELDA * 0.04);
+    // Columnas × filas que dan exactamente N casillas, con la proporción más parecida a la pedida
+    function rejilla(proporcion) {
+      let mejor = null, error = Infinity;
+      for (let c = 1; c <= N; c++) {
+        if (N % c) continue;
+        const e = Math.abs(Math.log((c / (N / c)) / proporcion));
+        if (e < error) { error = e; mejor = [c, N / c]; }
+      }
+      if (error > 0.45) { const c = Math.max(1, Math.round(Math.sqrt(N * proporcion))); return [c, Math.ceil(N / c)]; }
+      return mejor;
     }
-    // Tamaño base de un carácter del código, en px de pantalla
-    const celdaBaseDe = ancho => 14.5 * 1.25 * Math.max(0.6, Math.min(1, ancho / 900)) * (ancho > 900 ? 1 : 1.35);
 
-    function crearCodigo(total) {
-      const lista = [];
-      for (let i = 0; i < total; i++) {
-        const interior = Math.random() < 0.16;          // algunos caracteres van por dentro y dan volumen
-        lista.push({
-          v0: Math.random(),
-          vel: 1 / (11 + Math.random() * 7),            // altura que sube por segundo
-          brazo: (i % BRAZOS) * TAU / BRAZOS + (Math.random() + Math.random() - 1) * 0.3,
-          radio: interior ? 0.3 + Math.random() * 0.5 : 0.93 + Math.random() * 0.15,
-          interior,
-          brillo: 0.5 + Math.random() * 0.5,
-          tam: 0.8 + Math.random() * 0.45,
-          ritmo: 0.4 + Math.random() * 1.6,             // veces por segundo que cambia de carácter
-          semilla: Math.floor(Math.random() * 65536),
+    function calcularFormas() {
+      caja = zona();
+      const ancha = esAncha();
+
+      // 1 · «fàcil»   2 · «6.486 h»
+      const f1 = sitiosDeTexto(['fàcil'], 'fàcil');
+      const f2 = sitiosDeTexto([formato(totalHoras, 0) + ' h'], '6486');
+
+      // 0 · cada carácter, encima de su sitio de «fàcil», cae desde arriba
+      const f0 = forma(Array.from({ length: N }, (_, i) => ({
+        x: f1.x[i] + (Math.random() - 0.5) * 6, y: -12 - Math.random() * H * 0.95, g: azar(LLUVIA),
+      })), f1.tam, { pw: f1.pw, ph: f1.ph });
+
+      // 3 · toda la pantalla, una casilla por hora
+      const [c3, r3] = rejilla(W / H);
+      const cw = W / c3, ch = H / r3;
+      const p3 = [];
+      for (let i = 0; i < N; i++) {
+        p3.push({ x: (i % c3 + 0.5) * cw, y: (Math.floor(i / c3) + 0.5) * ch, g: azar(DIGITOS) });
+      }
+      const f3 = forma(p3, Math.min(16, Math.min(cw, ch) * 0.95), { caja: { x: 0, y: 0, w: W, h: H }, pw: cw, ph: ch });
+
+      // 4 · siete barras, una por programa, tan largas como sus horas
+      const cuantos = programas.map(p => Math.floor(p.horas / totalHoras * N));
+      let falta = N - cuantos.reduce((a, b) => a + b, 0);
+      programas.map((p, i) => [p.horas / totalHoras * N - cuantos[i], i]).sort((a, b) => b[0] - a[0])
+        .forEach(([, i]) => { if (falta > 0) { cuantos[i]++; falta--; } });
+      const nP = programas.length, mayor = Math.max(...cuantos);
+      const alturaEtiqueta = ancha ? 26 : 20;
+      let s4 = 0, k4 = 2;
+      for (let k = 2; k <= 40; k++) {
+        const s = Math.min(caja.w / Math.ceil(mayor / k), (caja.h - nP * alturaEtiqueta - (nP - 1) * 10) / (nP * k));
+        if (s > s4) { s4 = s; k4 = k; }
+      }
+      const altoBarras = nP * (k4 * s4 + alturaEtiqueta) + (nP - 1) * 10;
+      let yb = caja.y + (caja.h - altoBarras) / 2;
+      const p4 = [], sitiosEtiqueta = [];
+      programas.forEach((p, i) => {
+        const letra = p.nombre.charCodeAt(0);
+        sitiosEtiqueta.push({ x: caja.x, y: yb });
+        const arriba = yb + alturaEtiqueta;
+        for (let j = 0; j < cuantos[i]; j++) {
+          p4.push({ x: caja.x + (Math.floor(j / k4) + 0.5) * s4, y: arriba + (j % k4 + 0.5) * s4, g: letra });
+        }
+        yb = arriba + k4 * s4 + 10;
+      });
+      const f4 = forma(p4, Math.min(16, s4 * 1.08), { etiquetas: sitiosEtiqueta, pw: s4, ph: s4 });
+
+      // 5 · 270 días de 24 horas: cada día, un bloque de 4 × 6 (las 7 primeras horas, más tenues)
+      const dias = Math.floor(N / 24), resto = N - dias * 24, bloques = dias + (resto ? 1 : 0);
+      let s5 = 0, d5 = 30;
+      for (const porFila of [30, 27, 18, 15, 10, 9, 6, 5]) {
+        const filas = Math.ceil(bloques / porFila);
+        const s = Math.min(caja.w / (porFila * 5 - 1), caja.h / (filas * 7 - 1));
+        if (s > s5) { s5 = s; d5 = porFila; }
+      }
+      const anchoCal = (d5 * 5 - 1) * s5, altoCal = (Math.ceil(bloques / d5) * 7 - 1) * s5;
+      const x5 = caja.x + (caja.w - anchoCal) / 2, y5 = caja.y + (caja.h - altoCal) / 2;
+      const p5 = [];
+      for (let i = 0; i < N; i++) {
+        const dia = Math.floor(i / 24), hora = i % 24;
+        const col = (dia % d5) * 5 + (hora % 4), fil = Math.floor(dia / d5) * 7 + Math.floor(hora / 4);
+        p5.push({ x: x5 + (col + 0.5) * s5, y: y5 + (fil + 0.5) * s5, g: azar(DIGITOS), n: hora < 7 ? 0 : hora < 9 || hora > 21 ? 1 : 2 });
+      }
+      const f5 = forma(p5, Math.min(16, s5 * 1.1), { pw: s5, ph: s5 });
+
+      // 6 · el cartel: una hoja vertical de N casillas con el título calado
+      const [c6, r6] = rejilla(1 / 1.414);
+      const s6 = Math.min(caja.w / c6, caja.h / r6);
+      const x6 = caja.x + (caja.w - c6 * s6) / 2, y6 = caja.y + (caja.h - r6 * s6) / 2;
+      const escalaTitulo = 8;
+      const titulo = dibujarTexto(['La', 'Importància', 'Del Temps'], c6 * escalaTitulo, r6 * escalaTitulo, 3 * escalaTitulo, true);
+      const p6 = [];
+      for (let i = 0; i < N; i++) {
+        const col = i % c6, fil = Math.floor(i / c6);
+        const px = Math.floor((col + 0.5) * escalaTitulo), py = Math.floor((fil + 0.5) * escalaTitulo);
+        p6.push({
+          x: x6 + (col + 0.5) * s6, y: y6 + (fil + 0.5) * s6, g: azar(CARTEL), n: 2,
+          hueco: titulo.datos[(py * titulo.w + px) * 4 + 3] > 127,
         });
       }
-      return lista;
+      const f6 = forma(p6, Math.min(16, s6 * 1.05), { celda: s6, caja: { x: x6, y: y6, w: c6 * s6, h: r6 * s6 }, pw: s6, ph: s6 });
+
+      formas = [f0, f1, f2, f3, f4, f5, f6];
     }
 
-    let particulas = [];
-    let codigo = [];
-    let totalActual = 0;
-    let W = 0, H = 0;
-    let tiempo = 3, reloj = 0, impulso = 0;
-    let corriendo = false, previo = 0;
-    let mediaCuadro = 16, cuadros = 0;      // si el equipo va justo, se reduce poco a poco el número de caracteres
-
-    function ajustar() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = banda.clientWidth;
-      H = banda.clientHeight;
-      const total = W > 900 ? 18 : 12;
-      if (total !== totalActual) {
-        totalActual = total;
-        particulas = crearParticulas(total);
-        codigo = crearCodigo(W > 900 ? 4200 : 2300);
+    // ---- Medidas: tamaño de la escena, formas, atlas de caracteres y posición de cada paso
+    function medir() {
+      W = escena.clientWidth; H = escena.clientHeight;
+      if (!W || !H) return false;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
+      calcularFormas();
+      // Un atlas por forma, con los caracteres ya a su tamaño: se copian sin escalar, que es lo más rápido
+      for (const f of formas) {
+        const A = Math.max(2, Math.round(f.tam * dpr));
+        f.A = A;
+        f.atlas = crearAtlas(A, A, (c, x, y, codigo, nivel) => {
+          c.globalAlpha = ALFA[nivel];
+          c.fillStyle = '#fff';
+          c.font = `500 ${A * 0.92}px ${FUENTE_MOSAICO}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(String.fromCharCode(codigo), x + A / 2, y + A / 2 + A * 0.04);
+        });
+        f.tabla = new Int32Array(256 * 3).fill(-1);    // dónde está cada carácter en el atlas
       }
-      lienzo.width = Math.round(W * dpr);
-      lienzo.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pintarAtlas(Math.max(12, Math.ceil(celdaBaseDe(W) * 1.2 * dpr)));
-      dibujar();
-    }
-
-    function dibujar() {
-      ctx.clearRect(0, 0, W, H);
-      const ancha = W > 900;
-      const cx = W * (ancha ? 0.7 : 0.5);
-      const yAbajo = H * 0.92, yArriba = H * 0.08;
-      const rMax = Math.min(W * (ancha ? 0.28 : 0.46), H * 0.5);
-      const rMin = rMax * 0.17;
-      const inclinacion = 0.22;
-      const escala = Math.max(0.6, Math.min(1, W / 900));     // todo más pequeño en móvil
-
-      // Forma del huracán: u = 0 abajo, 1 arriba
-      const radioEn = u => {
-        const x = 2 * u - 1;
-        return Math.sqrt(rMin * rMin + (rMax * rMax - rMin * rMin) * x * x);
-      };
-      const balanceo = u => Math.sin(reloj * 0.3 + (2 * u - 1) * 1.8) * rMax * 0.06;   // el eje se mece un poco
-      const giroBase = reloj * 0.55;
-
-      // --- Código ---
-      ctx.imageSmoothingQuality = 'low';                                // el atlas ya tiene el tamaño justo: no hace falta el filtro caro
-      const celdaBase = celdaBaseDe(W);                                 // en móvil el código va algo más grande para que se lea
-      for (const c of codigo) {
-        const u = (c.v0 + tiempo * c.vel) % 1;
-        const bordes = suave(0, 0.12, u) * (1 - suave(0.88, 1, u));     // los extremos se deshacen
-        if (bordes < 0.01) continue;
-        const x = 2 * u - 1;
-        const R = radioEn(u) * c.radio;
-        const ang = c.brazo + GIRO_ESPIRAL * x + giroBase;
-        const prof = Math.sin(ang);                                     // -1 detrás, 1 delante
-        const delante = (prof + 1) / 2;
-        const alfa = c.brillo * (0.12 + 0.88 * delante) * bordes * (c.interior ? 0.55 : 1);
-        if (alfa < 0.02) continue;
-        const px = cx + balanceo(u) + Math.cos(ang) * R;
-        const py = lerp(yAbajo, yArriba, u) + prof * R * inclinacion;
-        const lado = celdaBase * c.tam * (0.55 + 0.45 * (R / rMax)) * (0.8 + 0.35 * delante);
-        const k = Math.floor(tiempo * c.ritmo);
-        const g = ((c.semilla + k * 2654435761) >>> 0) % SIMBOLOS.length;   // el carácter cambia solo, como código en movimiento
-        ctx.globalAlpha = alfa;
-        ctx.drawImage(atlas, g * CELDA, 0, CELDA, CELDA, px - lado / 2, py - lado / 2, lado, lado);
-      }
-      ctx.globalAlpha = 1;
-
-      // --- Datos por encima del código: cada cifra sube girando por el mismo huracán ---
-      const items = particulas.map(p => {
-        const u = (tiempo / p.periodo + p.fase) % 1;
-        const R = radioEn(u);
-        const ang = p.angulo0 + reloj * p.giro + GIRO_ESPIRAL * (2 * u - 1);
-        const prof = Math.sin(ang);
-        return {
-          p, u, R, prof,
-          x: cx + balanceo(u) + Math.cos(ang) * R,
-          y: lerp(yAbajo, yArriba, u) + prof * R * inclinacion,
-        };
-      }).sort((a, b) => a.prof - b.prof);                      // primero las de atrás
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineJoin = 'round';
-
-      for (const { p, u, R, prof, x, y } of items) {
-        const delante = (prof + 1) / 2;
-        // Aparece al nacer, desaparece al llegar arriba; las de atrás se ven menos
-        const alfa = suave(0, 0.25, u) * (1 - suave(0.8, 1, u)) * (0.3 + 0.7 * delante);
-        if (alfa < 0.01) continue;
-
-        const tam = lerp(14, 54, p.peso) * escala * (0.5 + 0.5 * (R / rMax)) * (0.85 + 0.15 * delante);
-        const tamNombre = Math.max(10, tam * 0.26);
-
-        // Un borde negro separa las cifras del código que tienen detrás
-        ctx.strokeStyle = `rgba(0,0,0,${(alfa * 0.9).toFixed(3)})`;
-        ctx.fillStyle = `rgba(255,255,255,${alfa.toFixed(3)})`;
-
-        ctx.font = `700 ${tam.toFixed(1)}px ${fuente}`;
-        if (admiteTracking) ctx.letterSpacing = `${(-tam * 0.02).toFixed(2)}px`;
-        ctx.lineWidth = tam * 0.18;
-        ctx.strokeText(p.texto, x, y);
-        ctx.fillText(p.texto, x, y);
-
-        ctx.font = `700 ${tamNombre.toFixed(1)}px ${fuente}`;
-        if (admiteTracking) ctx.letterSpacing = `${(-tamNombre * 0.01).toFixed(2)}px`;
-        ctx.lineWidth = tamNombre * 0.28;
-        ctx.strokeText(p.nombre, x, y + tam * 0.62);
-        ctx.fillText(p.nombre, x, y + tam * 0.62);
-      }
-    }
-
-    function bucle(ahora) {
-      if (!corriendo) return;
-      const dt = Math.min(0.05, (ahora - previo) / 1000);
-      mediaCuadro = lerp(mediaCuadro, Math.min(ahora - previo, 100), 0.06);
-      if (++cuadros % 45 === 0 && mediaCuadro > 30 && codigo.length > 1400) codigo.length = Math.floor(codigo.length * 0.8);
-      previo = ahora;
-      impulso *= Math.exp(-dt * 1.6);
-      tiempo += dt * (1 + impulso * 0.6);
-      reloj += dt * (1 + impulso * 2);
-      dibujar();
-      requestAnimationFrame(bucle);
-    }
-
-    // Solo se anima mientras la pantalla está a la vista
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !sinMovimiento) {
-        if (!corriendo) {
-          corriendo = true;
-          previo = performance.now();
-          requestAnimationFrame(bucle);
-        }
-      } else {
-        corriendo = false;
-      }
-    }).observe(banda);
-
-    // El scroll acelera el torbellino un momento
-    let ultimoY = window.scrollY;
-    window.addEventListener('scroll', () => {
+      fondo.lienzo.width = lienzo.width; fondo.lienzo.height = lienzo.height; fondo.forma = -1;
       const y = window.scrollY;
-      impulso = Math.min(5, impulso + Math.abs(y - ultimoY) * 0.012);
-      ultimoY = y;
+      inicios = pasos.map(p => ({ top: p.getBoundingClientRect().top + y, forma: +p.dataset.forma || 0 }));
+      // Las etiquetas de las barras, cada una encima de su barra
+      formas[4].etiquetas.forEach((e, i) => {
+        if (etiquetas[i]) etiquetas[i].style.transform = `translate(${e.x.toFixed(1)}px, ${e.y.toFixed(1)}px)`;
+      });
+      return true;
+    }
+
+    // ---- En qué punto de la historia estamos: 0 antes del primer paso, 6 en el cartel.
+    //      Cada paso hace el cambio mientras sube del 90 % al 25 % de la pantalla.
+    function faseDelScroll() {
+      const y = window.scrollY, alto = window.innerHeight;
+      let fase = 0;
+      for (const p of inicios) {
+        const avance = (alto * 0.9 - (p.top - y)) / (alto * 0.65);
+        if (avance <= 0) break;
+        fase = Math.max(fase, p.forma - 1 + Math.min(1, avance));
+      }
+      return Math.min(FORMAS - 1, fase);
+    }
+
+    // ---- El ratón: aparta y descifra los caracteres cercanos; en el cartel, abre un agujero
+    const raton = { x: -1e4, y: -1e4, t: -1e4 };
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      raton.x = e.clientX; raton.y = e.clientY; raton.t = performance.now();
     }, { passive: true });
 
-    new ResizeObserver(ajustar).observe(banda);
-    ajustar();
+    // Dónde está el puntero (o, en el cartel y sin ratón, un escáner que lo recorre solo)
+    const puntero = { x: 0, y: 0, hay: false };
+    function situarPuntero(enCartel, ahora) {
+      const conRaton = !sinMovimiento && ahora - raton.t < 2500;
+      puntero.x = raton.x; puntero.y = raton.y - escena.getBoundingClientRect().top; puntero.hay = conRaton;
+      if (!conRaton && !sinMovimiento && enCartel) {
+        const c = formas[FORMAS - 1].caja;
+        puntero.x = c.x + c.w * (0.5 + 0.4 * Math.sin(ahora / 1900));
+        puntero.y = c.y + c.h * (0.5 + 0.42 * Math.sin(ahora / 2900 + 1));
+        puntero.hay = true;
+      }
+    }
+
+    // Dónde está un carácter en el atlas de una forma: se busca una vez y queda en su tabla
+    function sitio(f, c, nivel) {
+      const k = c * 3 + nivel;
+      let s = k < f.tabla.length ? f.tabla[k] : -1;
+      if (s < 0) {
+        const [sx, sy] = f.atlas.hueco(k, c, nivel);
+        s = sx | (sy << 16);
+        if (k < f.tabla.length) f.tabla[k] = s;
+      }
+      return s;
+    }
+    // Copia un carácter del atlas de la forma, sin escalar
+    function glifo(g, f, c, nivel, x, y) {
+      const s = sitio(f, c, nivel), T = f.A;
+      g.drawImage(f.atlas.lienzo, s & 0xffff, s >>> 16, T, T, Math.round(x * dpr - T / 2), Math.round(y * dpr - T / 2), T, T);
+    }
+    // La casilla de un carácter en el cartel, en píxeles del lienzo
+    function casilla(g, f, i) {
+      const m = f.celda * dpr;
+      const x0 = Math.floor(f.x[i] * dpr - m / 2), y0 = Math.floor(f.y[i] * dpr - m / 2);
+      g.fillRect(x0, y0, Math.floor(f.x[i] * dpr + m / 2) - x0, Math.floor(f.y[i] * dpr + m / 2) - y0);
+    }
+
+    // Unos cuantos caracteres parpadean (cambian de símbolo un momento): nunca está quieto del todo
+    function parpadear() {
+      if (sinMovimiento) return;
+      for (let n = 0; n < 26; n++) {
+        const i = Math.floor(Math.random() * N);
+        ruido[i] = 3 + Math.floor(Math.random() * 7);
+        cod[i] = azar(CIFRADO);
+      }
+    }
+
+    // ---- Una forma quieta (lo que pasa casi todo el rato, mientras se lee): todos sus caracteres
+    //      se dibujan una sola vez en un lienzo aparte, que después se copia entero en cada
+    //      fotograma. Encima solo se dibujan los que parpadean y los que están cerca del puntero.
+    function fondoDe(s) {
+      if (fondo.forma === s) return fondo.lienzo;
+      const f = formas[s], g = fondo.lienzo.getContext('2d');
+      g.clearRect(0, 0, fondo.lienzo.width, fondo.lienzo.height);
+      g.fillStyle = '#fff';
+      for (let i = 0; i < N; i++) {
+        if (s === FORMAS - 1) { if (!f.hueco[i]) casilla(g, f, i); continue; }
+        if (f.y[i] * dpr < -f.A || f.y[i] * dpr > lienzo.height + f.A) continue;
+        glifo(g, f, f.g[i], f.n[i], f.x[i], f.y[i]);
+      }
+      fondo.forma = s;
+      return fondo.lienzo;
+    }
+
+    function pintarQuieta(s, ahora) {
+      const f = formas[s], enCartel = s === FORMAS - 1;
+      situarPuntero(enCartel, ahora);
+      const { x: rx, y: ry, hay } = puntero;
+      const R = W < 720 ? 58 : 92, R2 = R * R;
+      const m = f.A / dpr;                              // lo que ocupa un carácter, en píxeles CSS
+      const Rc = R + 3 * m;                             // medio lado del cuadrado que se redibuja (un círculo dejaría un borde gris)
+
+      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      ctx.drawImage(fondoDe(s), 0, 0);
+
+      // Los que parpadean: se borra su casilla y se dibuja el símbolo de paso
+      const pw = Math.round(f.pw * dpr), ph = Math.round(f.ph * dpr);
+      ctx.fillStyle = '#000';
+      for (let i = 0; i < N; i++) {
+        if (!ruido[i]) continue;
+        ruido[i]--;
+        if (enCartel) continue;
+        const x = f.x[i], y = f.y[i];
+        if (hay && Math.abs(x - rx) < Rc + m && Math.abs(y - ry) < Rc + m) continue;   // ya lo dibuja el puntero
+        ctx.fillRect(Math.round(x * dpr - pw / 2), Math.round(y * dpr - ph / 2), pw, ph);
+        glifo(ctx, f, cod[i], f.n[i], x, y);
+      }
+
+      // Alrededor del puntero se borra un cuadrado y se vuelve a dibujar todo lo que cae dentro
+      if (hay) {
+        const x0 = Math.floor((rx - Rc) * dpr), y0 = Math.floor((ry - Rc) * dpr), lado = Math.ceil(2 * Rc * dpr);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x0, y0, lado, lado); ctx.clip();
+        ctx.fillStyle = '#000';
+        ctx.fillRect(x0, y0, lado, lado);
+        ctx.fillStyle = '#fff';
+        const Rv = Rc + m;                              // los caracteres que asoman dentro del cuadrado
+        for (let i = 0; i < N; i++) {
+          let x = f.x[i], y = f.y[i];
+          const dx = x - rx, dy = y - ry;
+          if (dx > Rv || dx < -Rv || dy > Rv || dy < -Rv) continue;
+          const d2 = dx * dx + dy * dy;
+          let c = ruido[i] ? cod[i] : f.g[i], nivel = f.n[i];
+          if (d2 < R2) {
+            if (!enCartel) {
+              const dist = Math.sqrt(d2) || 1, fuerza = 1 - dist / R;
+              x += dx / dist * fuerza * fuerza * R * 0.45;
+              y += dy / dist * fuerza * fuerza * R * 0.45;
+            }
+            if (Math.random() < 0.35) cod[i] = azar(CIFRADO);
+            c = cod[i] || c; nivel = 2;
+          } else if (enCartel) {
+            if (!f.hueco[i]) casilla(ctx, f, i);           // fuera del agujero, el cartel sigue macizo
+            continue;
+          }
+          glifo(ctx, f, c, nivel, x, y);
+        }
+        ctx.restore();
+      }
+    }
+
+    // ---- Entre dos formas: cada carácter se dibuja donde va en este momento
+    const suaveInOut = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+    let etiquetasVisibles = false;
+
+    function pintar(fase, ahora) {
+      parpadear();
+
+      // Las etiquetas de las barras solo se ven con las barras
+      const ver = Math.abs(fase - 4) < 0.35;
+      if (ver !== etiquetasVisibles) { etiquetasVisibles = ver; lista.classList.toggle('visible', ver); }
+
+      const entera = Math.round(fase);
+      if (Math.abs(fase - entera) < 1e-4) { pintarQuieta(entera, ahora); return; }
+
+      const k = Math.floor(fase), t = fase - k;
+      const a = formas[k], b = formas[k + 1];
+      const D = 0.45, alCartel = k + 1 === FORMAS - 1;
+      situarPuntero(alCartel && t > 0.6, ahora);
+      const { x: rx, y: ry, hay } = puntero;
+      const R = W < 720 ? 58 : 92, R2 = R * R;
+
+      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      ctx.fillStyle = '#fff';
+
+      for (let i = 0; i < N; i++) {
+        // Cuánto ha avanzado este carácter (cada uno sale con su retraso)
+        const d = k === 0 ? retraso[i] : alCartel ? 0.8 * b.ny[i] + 0.2 * retraso[i] : 0.6 * b.nx[i] + 0.4 * retraso[i];
+        let p = (t - d * D) / (1 - D);
+        p = p < 0 ? 0 : p > 1 ? 1 : p;
+        const e = k === 0 ? p * p : suaveInOut(p);
+        const ax = a.x[i], ay = a.y[i], bx = b.x[i], by = b.y[i];
+        let x = ax + (bx - ax) * e, y = ay + (by - ay) * e;
+        if (k > 0 && e > 0 && e < 1) {
+          const vx = bx - ax, vy = by - ay, l = Math.hypot(vx, vy) || 1;
+          const arco = Math.sin(e * Math.PI) * curva[i] * Math.min(150, l * 0.3);
+          x -= vy / l * arco; y += vx / l * arco;
+        }
+
+        // El símbolo: el de su forma si está quieto, cifrado si viaja o parpadea
+        let c, nivel;
+        if (e > 0 && e < 1) {
+          if (!cod[i] || Math.random() < 0.3) cod[i] = azar(CIFRADO);
+          c = cod[i]; nivel = 2;
+        } else {
+          const f = e >= 1 ? b : a;
+          c = f.g[i]; nivel = f.n[i];
+          if (ruido[i]) { ruido[i]--; c = cod[i]; }
+        }
+
+        // Cerca del puntero
+        let revelado = false;
+        if (hay) {
+          const dx = x - rx, dy = y - ry, d2 = dx * dx + dy * dy;
+          if (d2 < R2) {
+            revelado = true;
+            if (!(alCartel && e >= 1)) {
+              const dist = Math.sqrt(d2) || 1, fuerza = 1 - dist / R;
+              x += dx / dist * fuerza * fuerza * R * 0.45;
+              y += dy / dist * fuerza * fuerza * R * 0.45;
+            }
+            if (Math.random() < 0.35) cod[i] = azar(CIFRADO);
+            c = cod[i] || c; nivel = 2;
+          }
+        }
+
+        // En el cartel, ya en su sitio y sin puntero encima, el carácter es una casilla maciza
+        // (o el hueco del título). Con el puntero encima se ve la hora que hay debajo.
+        if (alCartel && e >= 1 && !revelado) {
+          if (!b.hueco[i]) casilla(ctx, b, i);
+          continue;
+        }
+
+        // El carácter, copiado del atlas de la forma más cercana
+        const f = e < 0.5 ? a : b;
+        if (y * dpr < -f.A || y * dpr > lienzo.height + f.A) continue;
+        glifo(ctx, f, c, nivel, x, y);
+      }
+    }
+
+    // ---- Bucle: solo mientras la historia está en pantalla
+    let enPantalla = false, corriendo = false, fase = 0, previo = 0;
+    function cuadro(ahora) {
+      if (!enPantalla) { corriendo = false; return; }
+      const dt = Math.min(0.05, Math.max(0.001, (ahora - previo) / 1000));
+      previo = ahora;
+      const objetivo = faseDelScroll();
+      fase = Math.abs(objetivo - fase) < 0.002 ? objetivo : lerp(fase, objetivo, 1 - Math.exp(-dt * 7));
+      pintar(fase, ahora);
+      requestAnimationFrame(cuadro);
+    }
+    function arrancar() {
+      if (corriendo || sinMovimiento) return;
+      corriendo = true;
+      previo = performance.now();
+      fase = faseDelScroll();
+      requestAnimationFrame(cuadro);
+    }
+
+    // Sin movimiento: las formas cambian de golpe, una por paso, y no hay ratón ni escáner
+    let faseQuieta = -1;
+    function repintarQuieto() {
+      const f = Math.round(faseDelScroll());
+      if (f === faseQuieta) return;
+      faseQuieta = f;
+      pintar(f, performance.now());
+    }
+
+    let pendiente = false;
+    new ResizeObserver(() => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        pendiente = false;
+        if (!medir()) return;
+        if (sinMovimiento) { faseQuieta = -1; repintarQuieto(); }
+      });
+    }).observe(seccion);
+
+    new IntersectionObserver(([e]) => {
+      enPantalla = e.isIntersecting;
+      if (enPantalla) arrancar();
+    }).observe(seccion);
+
+    if (!medir()) return;
+    if (sinMovimiento) {
+      window.addEventListener('scroll', () => requestAnimationFrame(repintarQuieto), { passive: true });
+      repintarQuieto();
+    }
   }
 
   /* ---------- 3b. Pantalla de entrada ----------
@@ -1648,32 +1946,18 @@
     ajustarTitulo();
     window.addEventListener('resize', ajustarTitulo);
 
-    // Total de horas y nota de días: se calculan con los datos
-    const cifraTotal = $('[data-total]');
-    if (cifraTotal) cifraTotal.textContent = formato(totalHoras);
-
-    const nota = $('[data-nota-dias]');
-    if (nota) {
-      const dias = Math.round(totalHoras / 24);
-      const cuantos = NUMEROS[programas.length] || programas.length;
-      nota.textContent = `hores en ${cuantos} programes de disseny. Són ${dias} dies seguits, de dia i de nit.`;
-    }
-
-    // Barra de cada programa: su largo es la parte de horas respecto al que más tiene
-    for (const p of programas) {
-      p.el.style.setProperty('--parte', (p.horas / maxHoras).toFixed(4));
-    }
+    // Total de horas y días seguidos: se calculan con los datos
+    $$('[data-total]').forEach(el => { el.textContent = formato(totalHoras); });
+    $$('[data-dias]').forEach(el => { el.textContent = Math.floor(totalHoras / 24); });
 
     // Textos decodificados
     const textos = $$('[data-decode]');
-    const detalles = $$('.programa__interior dt, .programa__interior dd');
     if (sinMovimiento) {
       textos.forEach(el => el.classList.add('dividido'));
     } else {
       textos.forEach(preparar);
-      detalles.forEach(preparar);
       // El efecto al pasar el ratón vale para cualquier texto de la página
-      [...textos, ...detalles].forEach(activarGlitch);
+      textos.forEach(activarGlitch);
       if (document.fonts && document.fonts.addEventListener) {
         document.fonts.addEventListener('loadingdone', remedirTodo);
       }
@@ -1682,50 +1966,14 @@
     // Los textos solo se animan cuando ya se ha entrado en la web (si hay pantalla de entrada)
     const empezar = () => {
       textos.filter(el => !el.hasAttribute('data-manual')).forEach(el => observador.observe(el));
-      $$('[data-reveal]').forEach(el => observador.observe(el));
       iniciarRelojPortada();
       iniciarRelojScroll();
+      iniciarHistoria();
     };
     iniciarReloj();
     iniciarScrollSuave();
     const entrada = iniciarEntrada();
     if (entrada) entrada.then(empezar); else empezar();
-
-    /* Filas desplegables */
-    $$('.programa__cabecera').forEach(cabecera => {
-      cabecera.addEventListener('click', () => {
-        const fila = cabecera.closest('.programa');
-        const abrir = !fila.classList.contains('abierto');
-        // Solo una fila abierta a la vez
-        $$('.programa.abierto').forEach(otra => {
-          otra.classList.remove('abierto');
-          $('.programa__cabecera', otra).setAttribute('aria-expanded', 'false');
-        });
-        fila.classList.toggle('abierto', abrir);
-        cabecera.setAttribute('aria-expanded', String(abrir));
-        // El detalle se decodifica al abrirse, un dato detrás de otro
-        if (abrir && !sinMovimiento) {
-          decodificarVarios($$('dt, dd', fila), (el, i) => i * 90);
-        }
-      });
-    });
-
-    /* Referentes: la captura y el texto entran por los lados al llegar a la pantalla */
-    const referentes = $$('.ref');
-    if (sinMovimiento) {
-      referentes.forEach(r => r.classList.add('activa'));
-    } else {
-      const observadorRef = new IntersectionObserver(entradas => {
-        for (const e of entradas) {
-          if (!e.isIntersecting) continue;
-          e.target.classList.add('activa');
-          observadorRef.unobserve(e.target);
-        }
-      }, { threshold: 0.35 });
-      referentes.forEach(r => observadorRef.observe(r));
-    }
-
-    iniciarTorbellino();
   }
 
   // Esperamos a la tipografía (máximo 2,5 s) para medir bien las letras
