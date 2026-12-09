@@ -17,11 +17,11 @@
 |---|---|---|---|---|
 | 0 | Entrada (`#entrada`) | 1 | 6 | ✅ |
 | 1 | Portada (`#portada`) | 2 | 6 | ✅ |
-| 2 | Manifiesto (`#proceso`) | — | — | Sustituido el 09/12 por la historia |
-| 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por la historia |
-| 4 | Datos (`#datos`) | 4 | 2 | Sustituido el 09/12 por la historia |
+| 2 | Manifiesto (`#proceso`) | — | — | Desde el 09/12 es `#investigacio`, en la web después del viaje |
+| 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
+| 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| 2–5 | La historia (`#historia`), desde el 09/12 | 8 | 3 | 🟡 Pendiente de Joan |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 6 | 🟡 Pendiente de Joan |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 4 | ✅ |
 
@@ -213,12 +213,12 @@
 
 ---
 
-## Ficha 8 · Scrolls 2–5 · La historia: «Cada caràcter, una hora»
+## Ficha 8 · El viaje (y antes, la historia «Cada caràcter, una hora»)
 
-**Qué es:** una escena fija con 6.486 caracteres, uno por hora de la telemetría, y seis capítulos de texto que suben por encima. Con el scroll, los mismos caracteres forman «fàcil», «6.486 h», toda la pantalla, siete barras (una por programa), 270 días de 24 horas y el cartel «La Importància Del Temps». Se cifran mientras viajan y el ratón los descifra.
+**Qué es:** el viaje con el que empieza la web: un túnel de 6.486 caracteres, uno por hora de la telemetría, que se recorre con el scroll. Cada anillo es un día de 24 horas y cada programa, un tramo hecho con las letras de su nombre. Por el camino aparecen la pregunta, el total y cada programa, y al final, el cartel y «Entra a la web». Antes (vueltas 0 a 3) era una escena fija con los mismos caracteres formando «fàcil», barras, días y el cartel.
 
-**Pedido (en tus palabras):** «la web de codigo debe ser una experiencia visual fluida i que tenga un concepto que sea interessante para hacer una narrativa», «seguir usando el estilo del codigo i cifrado pero que no sea una web tan estatic sino una web muy visual».
-**Criterio:** INSTRUCTIONS · 09/12 «Rediseño: “Cada caràcter, una hora”».
+**Pedido (en tus palabras):** «la web de codigo debe ser una experiencia visual fluida i que tenga un concepto que sea interessante para hacer una narrativa», «seguir usando el estilo del codigo i cifrado pero que no sea una web tan estatic sino una web muy visual». Y después: «quiero que la web sea un viaje como este referente i el viaje sea en un mundo codificado», «al pulsar entres en la web donde sale la información completa como una landing page».
+**Criterio:** INSTRUCTIONS · 09/12 «Rediseño: “Cada caràcter, una hora”» y 09/12 «El viaje».
 
 **El loop**
 | Vuelta | Qué hizo la IA | Qué se vio | Decisión |
@@ -226,17 +226,20 @@
 | 0 · 09/12 | Propuso tres conceptos: «Cada caràcter, una hora», «Rebobinar el resultat» y «Missatge xifrat» | — | Joan elige (Claude empieza por el recomendado) |
 | 1 · 09/12 | La escena con las siete formas y los seis capítulos | En el móvil, los textos quedaban debajo de la escena y la leyenda pisaba las barras | Se corrige |
 | 2 · 09/12 | Lo quieto se dibuja una sola vez y se copia | Peor tramo del scroll: de 27 a 41 fps en el ordenador (la web anterior, 20–26) y 41 en el móvil (la anterior, 41–42). Al leer, 59–60 | ✅ |
-| 3 · 09/12 | Rejilla de píxeles enteros en «fàcil» y «6.486 h» ([496d6c7](https://github.com/elisavajoan/Projecte-Personal/commit/496d6c7)) | El texto de caracteres tenía rayas; ya no | ✅ [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9) |
+| 3 · 09/12 | Rejilla de píxeles enteros en «fàcil» y «6.486 h» ([496d6c7](https://github.com/elisavajoan/Projecte-Personal/commit/496d6c7)) | El texto de caracteres tenía rayas; ya no | ✅ |
+| 4 · 09/12 | Joan pide un viaje como el de Mesh 3D. El túnel de horas, las paradas, el marcador y la web al final ([93378ec](https://github.com/elisavajoan/Projecte-Personal/commit/93378ec)) | Las palabras del camino se cruzaban con el título del principio | Se corrige: aparecen al acercarse |
+| 5 · 09/12 | Cada programa se presenta cuando su tramo empieza a verse delante | Antes salía cuando ya estabas dentro del tramo y no se veía | ✅ |
+| 6 · 09/12 | Medida de fps | Viaje: peor tramo 45 en el ordenador y 50 en el móvil (la web actual, 23 y 39). Web nueva: 41 y 55 | ✅ [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9) |
 
 **Dónde decides tú**
-- Cuál de los tres conceptos se queda.
-- Los textos de los seis capítulos (los escribió Claude).
-- Quitar de la web los referentes, el manifiesto, el torbellino y las fichas de datos.
+- Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
+- Los textos de las paradas y de Conceptualització (los escribió Claude).
+- Quitar de la web los referentes y el torbellino.
 - El Merge de la PR #9.
 
 **Quién verifica**
-- Claude: los fps de la web anterior y la nueva con el mismo script, por tramos de la página; capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento»; que no haya errores en la consola ni scroll horizontal.
-- Joan: que la historia se entienda de principio a fin en la web publicada, y que vaya fluida en su ordenador y en su móvil.
+- Claude: los fps de la web anterior y la nueva con el mismo script, por tramos de la página; capturas de cada parada del viaje y de cada sección de la web en 1440 px, en el iPhone 13 y con «reducir movimiento»; que «Entra a la web», «Salta el viatge» y los enlaces directos funcionen; que no haya errores en la consola ni scroll horizontal.
+- Joan: que el viaje se parezca a lo que quería del referente (Claude no lo puede abrir), que se entienda de principio a fin y que vaya fluido en su ordenador y en su móvil.
 
 **Aprendido:** lo que está quieto se dibuja una vez y se copia; encima solo se redibuja lo que cambia.
 

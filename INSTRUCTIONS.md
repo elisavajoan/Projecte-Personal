@@ -161,6 +161,24 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 09/12 · El viaje
+
+QUIERO: «que la web sea un viaje como este referente» (https://mesh3d.gallery/the-state-of-the-gallery) y que el viaje sea «en un mundo codificado» donde «vaya apareciendo información con el estilo que estamos usando». Al llegar al final, al pulsar, entrar en la web, donde sale la información completa, como una landing page.
+
+SERÁ BUENO SI:
+- El scroll hace avanzar por un espacio hecho de caracteres, en primera persona.
+- Por el camino aparece la información: la pregunta, el total de horas y cada programa con sus cifras.
+- El mundo está hecho con los datos (un carácter por hora) y no inventa ninguna cifra.
+- Al final hay un botón para entrar en la web, y la web tiene toda la información: la pregunta, el total, los siete programas con su detalle y el concepto.
+- Se puede saltar el viaje, y un enlace a una sección lleva directo a la web.
+- Va fluido: no peor que la web actual, medido con el mismo script.
+
+NO SIRVE SI:
+- Los textos se pisan con lo que se mueve detrás y no se leen.
+- En el móvil o con «reducir movimiento» no se puede llegar al final.
+
+LO SABRÉ PORQUE: hago el viaje entero en el ordenador, en el móvil y con «reducir movimiento», entro en la web con el botón y miro las capturas de cada parada; los fps se miden por tramos, antes y después.
+
 ## 21/11 · Figma · Los apartados que me faltan, con mi concepto (Tona)
 
 QUIERO: añadir a mi Figma los apartados que pide la entrega (como en el Figma del compañero), con mi concepto y mi diseño, y con animaciones para que no sea aburrido.
