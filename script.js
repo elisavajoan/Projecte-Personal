@@ -5,9 +5,9 @@
    2. Texto "decodificado": cada letra se forma con muchos caracteres
       (como el wordmark de aino.agency), recortados con la forma exacta
       de la tipografía, hasta convertirse en la letra real
-   3. Torbellino de horas (canvas)
-   4. Arranque: totales, aparición al entrar en pantalla,
-      filas desplegables
+   3. El viaje: un túnel de 6.486 caracteres, uno por hora, que se
+      recorre con el scroll (canvas), y al final, la entrada a la web
+   4. Arranque: datos, modo (viaje o web) y aparición al entrar en pantalla
    ========================================================= */
 
 (() => {
@@ -33,16 +33,14 @@
     return decimales ? `${conPuntos},${resto}` : conPuntos;
   }
 
-  // Los datos viven en el HTML (data-horas). Aquí solo se leen.
-  const programas = $$('.programa').map(el => ({
+  // Los datos viven en el HTML (data-horas de cada .programa de la web). Aquí solo se leen.
+  const programas = $$('.programa[data-horas]').map(el => ({
     el,
     nombre: el.dataset.nombre,
     horas: parseFloat(el.dataset.horas),
   }));
   const totalHoras = programas.reduce((suma, p) => suma + p.horas, 0);
   const maxHoras = Math.max(...programas.map(p => p.horas));
-
-  const NUMEROS = ['', 'un', 'dos', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou', 'deu'];
 
   /* ---------- 2. Texto decodificado ---------- */
 
@@ -659,230 +657,461 @@
     decodificarVarios(nuevos, retardoCascada);
   }, { threshold: 0.2 });
 
-  /* ---------- 3. Torbellino ---------- */
+  /* ---------- 3. El viaje ----------
+     Toda la primera parte de la web es un viaje en primera persona por un túnel hecho con las
+     horas de los datos: 6.486 caracteres, uno por hora real. Cada anillo del túnel es un día de
+     24 horas, colocadas como en un reloj (las de la noche, más oscuras), y los días van seguidos,
+     uno detrás de otro. El túnel tiene un tramo por programa, tan largo como sus horas, y cada
+     tramo está hecho con las letras de su nombre. Con el scroll la cámara avanza por dentro.
+     Por el camino flotan palabras hechas de caracteres («fàcil», «6.486 h», el nombre de cada
+     programa) y aparecen las paradas de texto. Al final, el cartel «La Importància Del Temps» y
+     el botón para entrar en la web. Mientras se avanza deprisa, los caracteres se cifran; el ratón
+     los aparta y los descifra. */
 
-  function iniciarTorbellino() {
-    const lienzo = $('#lienzo');
-    if (!lienzo) return;
+  const SEP = 0.25;                                  // distancia entre un día (anillo) y el siguiente; el radio del túnel es 1
+  const VISTA = 15;                                  // hasta dónde se ve
+  const CERCA = 0.14;                                // más cerca, el carácter ya ha pasado por el lado
+  const Z_INICIO = -9;                               // la cámara empieza fuera del túnel
+  const TAM_HORA = 0.07;                             // tamaño de un carácter del túnel
+  const LLUVIA = ':|!:.|';                           // el polvo que cae, como la arena del reloj
+  const TAMS = [10, 20, 40, 80, 160];                // tamaños de los atlas (px): se usa el más cercano
+  const ADELANTO = 2.5;                              // lo que se ve mejor es el tramo que tienes un poco por delante
 
-    const banda = lienzo.parentElement;
+  // El eje del túnel serpentea: así se nota que se avanza
+  const ejeX = z => 0.5 * Math.sin(z * 0.07) + 0.22 * Math.sin(z * 0.17 + 1.3);
+  const ejeY = z => 0.32 * Math.sin(z * 0.055 + 0.7);
+
+  // Horas enteras de cada programa, que suman exactamente N
+  function repartirHoras(N) {
+    const cuantos = programas.map(p => Math.floor(p.horas / totalHoras * N));
+    let falta = N - cuantos.reduce((a, b) => a + b, 0);
+    programas.map((p, i) => [p.horas / totalHoras * N - cuantos[i], i]).sort((a, b) => b[0] - a[0])
+      .forEach(([, i]) => { if (falta > 0) { cuantos[i]++; falta--; } });
+    return cuantos;
+  }
+
+  // Puntos dentro de un texto (Bricolage Bold Oblique): una rejilla con unos «objetivo» puntos.
+  // Devuelve x e y con el ancho del texto = 1 y el centro en 0.
+  function puntosDeTexto(lineas, objetivo) {
+    const familia = getComputedStyle(document.body).fontFamily;
+    const t = 160, interlinea = 0.86;
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d', { willReadFrequently: true });
+    const fuente = `italic 800 ${t}px ${familia}`;
+    g.font = fuente;
+    const ms = lineas.map(l => g.measureText(l));
+    const anchoDe = m => m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const ancho = Math.ceil(Math.max(...ms.map(anchoDe))) + 8;
+    const asc = ms[0].actualBoundingBoxAscent, desc = ms[ms.length - 1].actualBoundingBoxDescent;
+    const alto = Math.ceil(asc + desc + (lineas.length - 1) * t * interlinea) + 8;
+    c.width = ancho; c.height = alto;
+    g.font = fuente;
+    g.fillStyle = '#fff';
+    let y = 4 + asc;
+    lineas.forEach((l, k) => {
+      g.fillText(l, (ancho - anchoDe(ms[k])) / 2 + ms[k].actualBoundingBoxLeft, y);
+      y += t * interlinea;
+    });
+    const d = g.getImageData(0, 0, ancho, alto).data;
+    const contar = (paso, out) => {
+      let n = 0;
+      for (let yy = paso / 2; yy < alto; yy += paso) {
+        for (let xx = paso / 2; xx < ancho; xx += paso) {
+          if (d[(Math.floor(yy) * ancho + Math.floor(xx)) * 4 + 3] <= 127) continue;
+          n++;
+          if (out) out.push((xx - ancho / 2) / ancho, (yy - alto / 2) / ancho);
+        }
+      }
+      return n;
+    };
+    let lo = 1, hi = 60;
+    for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (contar(m) >= objetivo) lo = m; else hi = m; }
+    const pts = [];
+    contar(lo, pts);
+    return { pts: Float32Array.from(pts), n: pts.length / 2, paso: lo / ancho };
+  }
+
+  // ---- El mundo: se calcula una sola vez y lo comparten el viaje y la imagen fija de la web
+  let mundo = null;
+  function crearMundo() {
+    if (mundo) return mundo;
+    const N = Math.max(1, Math.round(totalHoras));
+    const dias = Math.ceil(N / 24), largo = dias * SEP;
+    const cuantos = repartirHoras(N);
+    const letra = new Uint16Array(N), brillo = new Float32Array(N);
+    const tramos = [];
+    let i = 0;
+    programas.forEach((p, k) => {
+      const letras = p.nombre.toUpperCase().replace(/[^A-Z]/g, '') || '?';
+      tramos.push({ k, nombre: p.nombre, z0: i / 24 * SEP, z1: (i + cuantos[k]) / 24 * SEP });
+      for (let j = 0; j < cuantos[k]; j++, i++) {
+        letra[i] = letras.charCodeAt(Math.floor(Math.random() * letras.length));
+        const h = i % 24;                            // hora del día: de 0 a 6 es de noche
+        brillo[i] = h < 7 ? 0.32 : (h < 9 || h > 21) ? 0.62 : 1;
+      }
+    });
+
+    // El recorrido: qué parte del scroll lleva a qué punto del túnel. Los tramos cortos (Bridge)
+    // reciben algo más de scroll del que les toca, para que se puedan leer.
+    const P_TUNEL = 0.2, P_FIN_TUNEL = 0.86, P_SALIDA = 0.93;
+    const cartelZ = largo + 10;
+    const nodos = [[0, Z_INICIO], [P_TUNEL, 0]];
+    const pesos = tramos.map(t => 0.35 / tramos.length + 0.65 * (t.z1 - t.z0) / (tramos[tramos.length - 1].z1 || 1));
+    let p = P_TUNEL;
+    tramos.forEach((t, k) => {
+      t.p0 = p;
+      p += pesos[k] * (P_FIN_TUNEL - P_TUNEL);
+      t.p1 = p;
+      nodos.push([p, t.z1]);
+    });
+    nodos.push([P_SALIDA, largo + 4], [1, cartelZ - 2.6]);
+    const enScroll = z => {
+      if (z <= nodos[0][1]) return nodos[0][0];
+      for (let k = 1; k < nodos.length; k++) {
+        const [p1, z1] = nodos[k], [p0, z0] = nodos[k - 1];
+        if (z <= z1) return p0 + (p1 - p0) * (z - z0) / (z1 - z0 || 1);
+      }
+      return 1;
+    };
+    const camara = q => {
+      if (q <= nodos[0][0]) return nodos[0][1];
+      for (let k = 1; k < nodos.length; k++) {
+        const [p1, z1] = nodos[k], [p0, z0] = nodos[k - 1];
+        if (q <= p1) return z0 + (z1 - z0) * (q - p0) / (p1 - p0 || 1);
+      }
+      return nodos[nodos.length - 1][1];
+    };
+
+    // Las palabras que flotan en el camino, hechas de caracteres
+    const palabras = [];
+    const palabra = (lineas, z, ancho, objetivo, glifos, grueso = 1.35) => {
+      const t = puntosDeTexto(lineas, objetivo);
+      const g = new Uint16Array(t.n);
+      for (let k = 0; k < t.n; k++) g[k] = glifos.charCodeAt(Math.floor(Math.random() * glifos.length));
+      palabras.push({ ...t, z, ancho, glifos: g, tam: t.paso * ancho * grueso });
+    };
+    palabra(['fàcil'], camara(0.125) + 0.5, 1.5, 700, 'FACIL');
+    palabra([formato(totalHoras, 0) + ' h'], camara(0.2) + 0.3, 1.45, 800, '0123456789');
+    tramos.forEach(t => {
+      palabra([t.nombre], t.z0 + Math.min(2, 0.55 * (t.z1 - t.z0)), t.nombre.length > 8 ? 1.6 : 1.25, 650,
+        t.nombre.toUpperCase().replace(/[^A-Z]/g, ''));
+    });
+    palabra(['La Importància', 'Del Temps'], cartelZ, 2.3, 4200, '#&@%$80', 1.6);
+    palabras.sort((a, b) => b.z - a.z);              // de lejos a cerca
+
+    // El polvo: caracteres sueltos alrededor del túnel, que caen despacio
+    const P = 1100, z0p = Z_INICIO - 2, z1p = cartelZ + 4;
+    const polvo = { n: P, x: new Float32Array(P), y: new Float32Array(P), z: new Float32Array(P), v: new Float32Array(P), g: new Uint16Array(P) };
+    const zs = Array.from({ length: P }, () => z0p + Math.random() * (z1p - z0p)).sort((a, b) => a - b);
+    for (let k = 0; k < P; k++) {
+      const ang = Math.random() * TAU, r = 1.35 + Math.random() * 2.6;
+      polvo.x[k] = Math.cos(ang) * r; polvo.y[k] = Math.sin(ang) * r * 0.8;
+      polvo.z[k] = zs[k];
+      polvo.v[k] = 0.05 + Math.random() * 0.12;
+      polvo.g[k] = LLUVIA.charCodeAt(Math.floor(Math.random() * LLUVIA.length));
+    }
+
+    mundo = { N, dias, largo, letra, brillo, tramos, palabras, polvo, camara, enScroll, cartelZ };
+    return mundo;
+  }
+
+  // ---- Una vista del mundo en un canvas: el viaje, o la imagen fija de la web
+  function crearVista(lienzo) {
     const ctx = lienzo.getContext('2d');
-    const fuente = getComputedStyle(document.body).fontFamily;
-    const admiteTracking = 'letterSpacing' in ctx;   // tracking apretado también en el canvas
-    // Cada programa aparece tantas veces como le corresponde por sus horas.
-    // En pantallas pequeñas hay menos cifras para que no se amontonen.
-    function crearParticulas(total) {
-      const lista = [];
-      let g = 0;
-      for (const p of programas) {
-        const n = Math.max(1, Math.round(p.horas / totalHoras * total));
-        for (let k = 0; k < n; k++, g++) {
-          lista.push({
-            nombre: p.nombre,
-            texto: formato(p.horas) + ' h',
-            peso: Math.sqrt(p.horas / maxHoras),    // 0..1, decide el tamaño
-            fase: (g * 0.618034) % 1,               // reparte los momentos de vida
-            periodo: 12 + (g % 5) * 1.3,            // segundos que tarda en subir
-            angulo0: (g * 2.399963) % TAU,          // reparte los ángulos
-            giro: 0.45 + (g % 4) * 0.12,            // velocidad de giro
-          });
+    const m = crearMundo();
+    const CIFRADO = RAMPA_ESCENA.slice(1);
+    const azar = s => s.charCodeAt(Math.floor(Math.random() * s.length));
+    const ruido = new Uint8Array(m.N), cod = new Uint16Array(m.N);   // parpadeo de cada hora
+    let W = 0, H = 0, dpr = 1, F = 1, atlas = [];
+
+    function medir() {
+      const r = lienzo.getBoundingClientRect();
+      W = r.width; H = r.height;
+      if (W < 1 || H < 1) return false;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
+      F = 0.9 * Math.min(W, H * 1.15);               // la distancia focal: el túnel llena la pantalla de cerca
+      atlas = TAMS.map(B => ({
+        B, tabla: new Int32Array(256).fill(-1),
+        atlas: crearAtlas(B, B, (c, x, y, codigo) => {
+          c.fillStyle = '#fff';
+          c.font = `500 ${B * 0.9}px ${FUENTE_MOSAICO}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(String.fromCharCode(codigo), x + B / 2, y + B / 2 + B * 0.04);
+        }),
+      }));
+      return true;
+    }
+
+    // Copia un carácter del atlas más parecido a su tamaño
+    let alfa = 1;
+    function glifo(c, X, Y, s, a) {
+      const T = s * dpr;
+      let b = 0;
+      while (b < TAMS.length - 1 && TAMS[b] < T) b++;
+      const at = atlas[b];
+      if (c > 255) c = 63;
+      let k = at.tabla[c];
+      if (k < 0) { const [sx, sy] = at.atlas.hueco(c, c); k = at.tabla[c] = sx | (sy << 16); }
+      a = Math.round(a * 24) / 24;
+      if (a !== alfa) { ctx.globalAlpha = a; alfa = a; }
+      ctx.drawImage(at.atlas.lienzo, k & 0xffff, k >>> 16, at.B, at.B, X * dpr - T / 2, Y * dpr - T / 2, T, T);
+    }
+
+    // e = { z, ahora, px, py (puntero, o -1e4), par: {x, y} (paralaje), velocidad, quieto }
+    function pintar(e) {
+      if (!W) return;
+      const cz = e.z, ahora = e.ahora;
+      const camX = ejeX(cz) + e.par.x * 0.22, camY = ejeY(cz) + e.par.y * 0.16;
+      // La cámara se inclina un poco en las curvas
+      const giro = Math.max(-0.2, Math.min(0.2, (ejeX(cz) - ejeX(cz + 2)) * 0.4)) + e.par.x * 0.03;
+      const cg = Math.cos(giro), sg = Math.sin(giro);
+      const W2 = W / 2, H2 = H / 2;
+      const cifra = e.quieto ? 0 : Math.min(0.55, e.velocidad * 0.045);   // deprisa, más cifrado
+      const R = W < 720 ? 70 : 110, R2 = R * R;
+      const px = e.px, py = e.py;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1; alfa = 1;
+      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+
+      // Proyecta un punto del mundo y lo dibuja (devuelve false si no se ve)
+      const dibujar = (x, y, z, tam, c, brillo, propio) => {
+        const dz = z - cz;
+        if (dz < CERCA || dz > VISTA) return;
+        if (brillo > 1) brillo = Math.min(1, (5.5 - dz) / 2);   // las palabras aparecen al acercarse
+        if (brillo <= 0) return;
+        const inv = F / dz;
+        const sx = (x - camX) * inv, sy = (y - camY) * inv;
+        let X = W2 + sx * cg - sy * sg, Y = H2 + sx * sg + sy * cg;
+        const s = Math.min(170, tam * inv);
+        if (s < 1 || X < -s || X > W + s || Y < -s || Y > H + s) return;
+        let a = brillo * Math.min(1, (VISTA - dz) / (VISTA * 0.55)) * Math.min(1, (dz - CERCA) / 0.5);
+        if (a < 0.03) return;
+        if (!e.quieto) {
+          if (cifra && Math.random() < cifra) c = azar(CIFRADO);
+          else if (propio >= 0 && ruido[propio]) { ruido[propio]--; c = cod[propio]; }
+          // Cerca del puntero: se apartan y se descifran
+          const dx = X - px, dy = Y - py, d2 = dx * dx + dy * dy;
+          if (d2 < R2) {
+            const dist = Math.sqrt(d2) || 1, f = 1 - dist / R;
+            X += dx / dist * f * f * R * 0.5; Y += dy / dist * f * f * R * 0.5;
+            if (Math.random() < 0.4) c = azar(CIFRADO);
+            a = Math.max(a, 0.9);
+          }
         }
-      }
-      return lista;
-    }
-
-    // --- El huracán de código: miles de caracteres que suben girando por un embudo doble ---
-    // Ancho arriba, fino en el centro y otra vez ancho abajo (un hiperboloide, como un huracán visto de lado).
-    const BRAZOS = 5;                                  // las corrientes en espiral que se ven en el huracán
-    const GIRO_ESPIRAL = 2.4;                          // cuánto se retuerce de un extremo al otro (radianes por unidad de altura)
-    const SIMBOLOS = '0123456789' + '0123456789' + '{}[]()<>;:=+-*/\\|&%$#@!?_~^' + 'abcdefnxuvtrsi';
-    let CELDA = 0;                                     // tamaño de cada carácter en el atlas (px reales)
-
-    // Todos los caracteres se dibujan una vez en una tira y después solo se copian a su tamaño.
-    // El atlas se hace del tamaño al que se van a ver los caracteres: así casi no hay que escalarlos,
-    // la copia es más rápida y se ven nítidos.
-    const atlas = document.createElement('canvas');
-    function pintarAtlas(celda) {
-      if (celda === CELDA) return;
-      CELDA = celda;
-      atlas.width = CELDA * SIMBOLOS.length;
-      atlas.height = CELDA;
-      const c = atlas.getContext('2d');
-      c.fillStyle = '#fff';
-      c.font = `500 ${CELDA * 0.8}px ${FUENTE_MOSAICO}`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      for (let i = 0; i < SIMBOLOS.length; i++) c.fillText(SIMBOLOS[i], CELDA * i + CELDA / 2, CELDA / 2 + CELDA * 0.04);
-    }
-    // Tamaño base de un carácter del código, en px de pantalla
-    const celdaBaseDe = ancho => 14.5 * 1.25 * Math.max(0.6, Math.min(1, ancho / 900)) * (ancho > 900 ? 1 : 1.35);
-
-    function crearCodigo(total) {
-      const lista = [];
-      for (let i = 0; i < total; i++) {
-        const interior = Math.random() < 0.16;          // algunos caracteres van por dentro y dan volumen
-        lista.push({
-          v0: Math.random(),
-          vel: 1 / (11 + Math.random() * 7),            // altura que sube por segundo
-          brazo: (i % BRAZOS) * TAU / BRAZOS + (Math.random() + Math.random() - 1) * 0.3,
-          radio: interior ? 0.3 + Math.random() * 0.5 : 0.93 + Math.random() * 0.15,
-          interior,
-          brillo: 0.5 + Math.random() * 0.5,
-          tam: 0.8 + Math.random() * 0.45,
-          ritmo: 0.4 + Math.random() * 1.6,             // veces por segundo que cambia de carácter
-          semilla: Math.floor(Math.random() * 65536),
-        });
-      }
-      return lista;
-    }
-
-    let particulas = [];
-    let codigo = [];
-    let totalActual = 0;
-    let W = 0, H = 0;
-    let tiempo = 3, reloj = 0, impulso = 0;
-    let corriendo = false, previo = 0;
-    let mediaCuadro = 16, cuadros = 0;      // si el equipo va justo, se reduce poco a poco el número de caracteres
-
-    function ajustar() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = banda.clientWidth;
-      H = banda.clientHeight;
-      const total = W > 900 ? 18 : 12;
-      if (total !== totalActual) {
-        totalActual = total;
-        particulas = crearParticulas(total);
-        codigo = crearCodigo(W > 900 ? 4200 : 2300);
-      }
-      lienzo.width = Math.round(W * dpr);
-      lienzo.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pintarAtlas(Math.max(12, Math.ceil(celdaBaseDe(W) * 1.2 * dpr)));
-      dibujar();
-    }
-
-    function dibujar() {
-      ctx.clearRect(0, 0, W, H);
-      const ancha = W > 900;
-      const cx = W * (ancha ? 0.7 : 0.5);
-      const yAbajo = H * 0.92, yArriba = H * 0.08;
-      const rMax = Math.min(W * (ancha ? 0.28 : 0.46), H * 0.5);
-      const rMin = rMax * 0.17;
-      const inclinacion = 0.22;
-      const escala = Math.max(0.6, Math.min(1, W / 900));     // todo más pequeño en móvil
-
-      // Forma del huracán: u = 0 abajo, 1 arriba
-      const radioEn = u => {
-        const x = 2 * u - 1;
-        return Math.sqrt(rMin * rMin + (rMax * rMax - rMin * rMin) * x * x);
+        glifo(c, X, Y, s, a);
       };
-      const balanceo = u => Math.sin(reloj * 0.3 + (2 * u - 1) * 1.8) * rMax * 0.06;   // el eje se mece un poco
-      const giroBase = reloj * 0.55;
 
-      // --- Código ---
-      ctx.imageSmoothingQuality = 'low';                                // el atlas ya tiene el tamaño justo: no hace falta el filtro caro
-      const celdaBase = celdaBaseDe(W);                                 // en móvil el código va algo más grande para que se lea
-      for (const c of codigo) {
-        const u = (c.v0 + tiempo * c.vel) % 1;
-        const bordes = suave(0, 0.12, u) * (1 - suave(0.88, 1, u));     // los extremos se deshacen
-        if (bordes < 0.01) continue;
-        const x = 2 * u - 1;
-        const R = radioEn(u) * c.radio;
-        const ang = c.brazo + GIRO_ESPIRAL * x + giroBase;
-        const prof = Math.sin(ang);                                     // -1 detrás, 1 delante
-        const delante = (prof + 1) / 2;
-        const alfa = c.brillo * (0.12 + 0.88 * delante) * bordes * (c.interior ? 0.55 : 1);
-        if (alfa < 0.02) continue;
-        const px = cx + balanceo(u) + Math.cos(ang) * R;
-        const py = lerp(yAbajo, yArriba, u) + prof * R * inclinacion;
-        const lado = celdaBase * c.tam * (0.55 + 0.45 * (R / rMax)) * (0.8 + 0.35 * delante);
-        const k = Math.floor(tiempo * c.ritmo);
-        const g = ((c.semilla + k * 2654435761) >>> 0) % SIMBOLOS.length;   // el carácter cambia solo, como código en movimiento
-        ctx.globalAlpha = alfa;
-        ctx.drawImage(atlas, g * CELDA, 0, CELDA, CELDA, px - lado / 2, py - lado / 2, lado, lado);
-      }
-      ctx.globalAlpha = 1;
-
-      // --- Datos por encima del código: cada cifra sube girando por el mismo huracán ---
-      const items = particulas.map(p => {
-        const u = (tiempo / p.periodo + p.fase) % 1;
-        const R = radioEn(u);
-        const ang = p.angulo0 + reloj * p.giro + GIRO_ESPIRAL * (2 * u - 1);
-        const prof = Math.sin(ang);
-        return {
-          p, u, R, prof,
-          x: cx + balanceo(u) + Math.cos(ang) * R,
-          y: lerp(yAbajo, yArriba, u) + prof * R * inclinacion,
-        };
-      }).sort((a, b) => a.prof - b.prof);                      // primero las de atrás
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineJoin = 'round';
-
-      for (const { p, u, R, prof, x, y } of items) {
-        const delante = (prof + 1) / 2;
-        // Aparece al nacer, desaparece al llegar arriba; las de atrás se ven menos
-        const alfa = suave(0, 0.25, u) * (1 - suave(0.8, 1, u)) * (0.3 + 0.7 * delante);
-        if (alfa < 0.01) continue;
-
-        const tam = lerp(14, 54, p.peso) * escala * (0.5 + 0.5 * (R / rMax)) * (0.85 + 0.15 * delante);
-        const tamNombre = Math.max(10, tam * 0.26);
-
-        // Un borde negro separa las cifras del código que tienen detrás
-        ctx.strokeStyle = `rgba(0,0,0,${(alfa * 0.9).toFixed(3)})`;
-        ctx.fillStyle = `rgba(255,255,255,${alfa.toFixed(3)})`;
-
-        ctx.font = `700 ${tam.toFixed(1)}px ${fuente}`;
-        if (admiteTracking) ctx.letterSpacing = `${(-tam * 0.02).toFixed(2)}px`;
-        ctx.lineWidth = tam * 0.18;
-        ctx.strokeText(p.texto, x, y);
-        ctx.fillText(p.texto, x, y);
-
-        ctx.font = `700 ${tamNombre.toFixed(1)}px ${fuente}`;
-        if (admiteTracking) ctx.letterSpacing = `${(-tamNombre * 0.01).toFixed(2)}px`;
-        ctx.lineWidth = tamNombre * 0.28;
-        ctx.strokeText(p.nombre, x, y + tam * 0.62);
-        ctx.fillText(p.nombre, x, y + tam * 0.62);
-      }
-    }
-
-    function bucle(ahora) {
-      if (!corriendo) return;
-      const dt = Math.min(0.05, (ahora - previo) / 1000);
-      mediaCuadro = lerp(mediaCuadro, Math.min(ahora - previo, 100), 0.06);
-      if (++cuadros % 45 === 0 && mediaCuadro > 30 && codigo.length > 1400) codigo.length = Math.floor(codigo.length * 0.8);
-      previo = ahora;
-      impulso *= Math.exp(-dt * 1.6);
-      tiempo += dt * (1 + impulso * 0.6);
-      reloj += dt * (1 + impulso * 2);
-      dibujar();
-      requestAnimationFrame(bucle);
-    }
-
-    // Solo se anima mientras la pantalla está a la vista
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !sinMovimiento) {
-        if (!corriendo) {
-          corriendo = true;
-          previo = performance.now();
-          requestAnimationFrame(bucle);
+      // Unos cuantos caracteres del túnel parpadean
+      if (!e.quieto) {
+        for (let n = 0; n < 30; n++) {
+          const i = Math.floor(Math.random() * m.N);
+          ruido[i] = 3 + Math.floor(Math.random() * 8);
+          cod[i] = azar(CIFRADO);
         }
-      } else {
-        corriendo = false;
       }
-    }).observe(banda);
 
-    // El scroll acelera el torbellino un momento
-    let ultimoY = window.scrollY;
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY;
-      impulso = Math.min(5, impulso + Math.abs(y - ultimoY) * 0.012);
-      ultimoY = y;
+      // 1 · El polvo de alrededor (cae despacio)
+      const P = m.polvo;
+      for (let k = 0; k < P.n; k++) {
+        const z = P.z[k];
+        if (z < cz + CERCA) continue;
+        if (z > cz + VISTA) break;
+        const caida = e.quieto ? 0 : (ahora / 1000) * P.v[k];
+        const y = ((P.y[k] + caida + 3) % 6 + 6) % 6 - 3;
+        dibujar(P.x[k] + ejeX(z), y + ejeY(z), z, 0.05, P.g[k], 0.5, -1);
+      }
+
+      // 2 · Los anillos (de lejos a cerca) y las palabras, cada una en su sitio
+      const dLejos = Math.min(m.dias - 1, Math.floor((cz + VISTA) / SEP));
+      const dCerca = Math.max(0, Math.ceil((cz + CERCA) / SEP));
+      let w = 0;
+      const pal = m.palabras;
+      const palabrasHasta = zLimite => {
+        while (w < pal.length && pal[w].z > zLimite) {
+          const p = pal[w++];
+          const ox = ejeX(p.z), oy = ejeY(p.z);
+          for (let k = 0; k < p.n; k++) {
+            dibujar(ox + p.pts[2 * k] * p.ancho, oy + p.pts[2 * k + 1] * p.ancho, p.z, p.tam, p.glifos[k], 2, -1);
+          }
+        }
+      };
+      const vuelta = e.quieto ? 0 : ahora * 0.00004;
+      for (let d = dLejos; d >= dCerca; d--) {
+        const z = d * SEP;
+        palabrasHasta(z);
+        const ox = ejeX(z), oy = ejeY(z), rot = d * 0.05 + vuelta;
+        const radio = 1 + 0.035 * Math.sin(d * 0.9);
+        for (let h = 0; h < 24; h++) {
+          const i = d * 24 + h;
+          if (i >= m.N) break;
+          const ang = -Math.PI / 2 + h / 24 * TAU + rot;
+          dibujar(ox + Math.cos(ang) * radio, oy + Math.sin(ang) * radio, z, TAM_HORA, m.letra[i], m.brillo[i], i);
+        }
+      }
+      palabrasHasta(-Infinity);
+      ctx.globalAlpha = 1; alfa = 1;
+    }
+
+    return { medir, pintar, mundo: m };
+  }
+
+  // ---- El viaje: el scroll mueve la cámara, aparecen las paradas y se actualiza el marcador
+  let viaje = null;
+  function iniciarViatge() {
+    const seccion = $('#viatge');
+    if (!seccion || !programas.length || viaje) return;
+    const escena = $('.viatge__escena', seccion);
+    const lienzo = $('.viatge__lienzo', escena);
+    const vista = crearVista(lienzo);
+    const m = vista.mundo;
+
+    // Cuándo se ve cada parada (fracción del recorrido)
+    const paradas = $$('.parada', escena).map(el => {
+      const nombre = el.dataset.parada, prog = el.dataset.programa;
+      let de = 0, a = 0;
+      if (nombre === 'inici') { de = -1; a = 0.045; }
+      else if (nombre === 'pregunta') { de = 0.06; a = 0.12; }
+      else if (nombre === 'hores') { de = 0.135; a = 0.205; }
+      else if (nombre === 'dies') { de = 0.87; a = 0.925; }
+      else if (nombre === 'final') { de = 0.945; a = 2; }
+      else if (prog) {
+        const t = m.tramos.find(x => x.nombre === prog);
+        if (t) { de = Math.max(0.215, m.enScroll(t.z0 - ADELANTO)); a = m.enScroll(t.z1 - ADELANTO) - 0.003; }
+      }
+      return { el, de, a, textos: $$('[data-decode]', el), visible: false };
+    });
+
+    const marca = n => $(`[data-marca="${n}"]`, escena);
+    const mDia = marca('dia'), mHora = marca('hora'), mBarra = marca('barra'), mProg = marca('programa'), mTotal = marca('total');
+    if (mTotal) mTotal.textContent = String(m.N);
+    let ultimoMarcador = '';
+    function marcador(cz) {
+      const horas = Math.max(0, Math.min(m.N, Math.round(cz / SEP * 24)));
+      const tramo = m.tramos.find(t => cz + ADELANTO >= t.z0 && cz + ADELANTO < t.z1);
+      const llenas = Math.round(horas / m.N * 20);
+      const clave = horas + '·' + (tramo ? tramo.k : -1);
+      if (clave === ultimoMarcador) return;
+      ultimoMarcador = clave;
+      mDia.textContent = String(Math.min(m.dias - 1, Math.floor(horas / 24))).padStart(3, '0');
+      mHora.textContent = String(horas).padStart(4, '0');
+      mBarra.textContent = '[' + '='.repeat(llenas) + '·'.repeat(20 - llenas) + ']';
+      mProg.textContent = tramo ? tramo.nombre.toUpperCase() : (cz + ADELANTO >= m.largo ? 'FI' : ' ');
+    }
+
+    function mostrarParadas(p) {
+      const nuevas = [];
+      for (const q of paradas) {
+        const ver = p >= q.de && p <= q.a;
+        if (ver === q.visible) continue;
+        q.visible = ver;
+        q.el.classList.toggle('visible', ver);
+        if (ver && !sinMovimiento) nuevas.push(...q.textos);
+      }
+      if (nuevas.length) decodificarVarios(nuevas, (el, i) => i * 140);
+    }
+
+    // Qué parte del viaje se ha recorrido según el scroll
+    const progreso = () => {
+      const max = seccion.offsetHeight - window.innerHeight;
+      return max > 0 ? Math.min(1, Math.max(0, (window.scrollY - seccion.offsetTop) / max)) : 0;
+    };
+
+    // El puntero (solo ratón: en el móvil, el dedo hace scroll)
+    const raton = { x: -1e4, y: -1e4, t: -1e4 };
+    const par = { x: 0, y: 0 };
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      raton.x = e.clientX; raton.y = e.clientY; raton.t = performance.now();
     }, { passive: true });
 
-    new ResizeObserver(ajustar).observe(banda);
-    ajustar();
+    let pR = progreso(), zPrevia = m.camara(pR), velocidad = 0, salida = null;
+    let enPantalla = true, corriendo = false, previo = 0, terminado = false;
+
+    function cuadro(ahora) {
+      if (!enPantalla || terminado) { corriendo = false; return; }
+      const dt = Math.min(0.05, Math.max(0.001, (ahora - previo) / 1000));
+      previo = ahora;
+      const objetivo = progreso();
+      pR = Math.abs(objetivo - pR) < 0.00005 ? objetivo : lerp(pR, objetivo, 1 - Math.exp(-dt * 6));
+      let z = m.camara(pR);
+      // Al entrar en la web, la cámara se lanza hacia delante a través del cartel
+      if (salida) {
+        const u = Math.min(1, (ahora - salida.t0) / 950);
+        z += 9 * u * u * u;
+        if (u >= 1 && !salida.hecha) { salida.hecha = true; salida.fin(); }
+      }
+      velocidad = lerp(velocidad, Math.abs(z - zPrevia) / dt, 1 - Math.exp(-dt * 8));
+      zPrevia = z;
+      const conRaton = ahora - raton.t < 3000;
+      par.x = lerp(par.x, conRaton ? (raton.x / window.innerWidth - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
+      par.y = lerp(par.y, conRaton ? (raton.y / window.innerHeight - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
+      vista.pintar({ z, ahora, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad, quieto: false });
+      if (!salida) { mostrarParadas(pR); marcador(z); }
+      requestAnimationFrame(cuadro);
+    }
+    function arrancar() {
+      if (corriendo || terminado || sinMovimiento) return;
+      corriendo = true;
+      previo = performance.now();
+      requestAnimationFrame(cuadro);
+    }
+
+    // Sin movimiento: la cámara salta de parada en parada, sin volar ni girar
+    let quietaPrevia = null;
+    function repintarQuieto() {
+      if (terminado) return;
+      const p = progreso();
+      let q = paradas[0];
+      for (const x of paradas) if (x.de <= p && x.de >= q.de) q = x;
+      const ancla = q.de < 0 ? 0 : Math.min(1, (q.de + Math.min(1, q.a)) / 2);
+      mostrarParadas(ancla);
+      if (q === quietaPrevia) return;
+      quietaPrevia = q;
+      const z = m.camara(ancla);
+      vista.pintar({ z, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true });
+      marcador(z);
+    }
+
+    new ResizeObserver(() => {
+      if (!vista.medir()) return;
+      if (sinMovimiento) { quietaPrevia = null; repintarQuieto(); }
+    }).observe(escena);
+    new IntersectionObserver(([e]) => {
+      enPantalla = e.isIntersecting;
+      if (enPantalla) arrancar();
+    }).observe(seccion);
+
+    vista.medir();
+    if (sinMovimiento) {
+      window.addEventListener('scroll', () => requestAnimationFrame(repintarQuieto), { passive: true });
+      repintarQuieto();
+    } else {
+      arrancar();
+    }
+
+    viaje = {
+      // Salida hacia la web: la cámara atraviesa el cartel y la escena se funde a negro
+      salir(fin) {
+        if (sinMovimiento || !corriendo) { terminado = true; fin(); return; }
+        seccion.classList.add('saliendo');
+        salida = { t0: performance.now(), fin: () => { terminado = true; fin(); }, hecha: false };
+      },
+    };
+  }
+
+  // ---- La imagen fija del túnel en la web (sección Conceptualització)
+  function iniciarTunelQuieto() {
+    const caja = $('.concepte__tunel');
+    if (!caja || !programas.length) return;
+    const vista = crearVista($('canvas', caja));
+    const pintar = () => {
+      if (!vista.medir()) return;
+      vista.pintar({ z: 31.3, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true });
+    };
+    new ResizeObserver(pintar).observe(caja);
   }
 
   /* ---------- 3b. Pantalla de entrada ----------
@@ -1285,6 +1514,8 @@
     caja.classList.add('visible');
   }
 
+  const TEXTO_BOTON = 'CLICA PER COMENÇAR';
+
   function iniciarEntrada() {
     const raiz = $('#entrada');
     if (!raiz) return null;
@@ -1431,7 +1662,7 @@
         escribir(`CARREGANT ${formato2(Math.round(progreso * 100))}%`, filas - 2, Math.floor((cols - 14) / 2), t, 300);
       } else if (fase === 'lista') {
         const parpadeo = Math.floor(ahora / 520) % 2 === 0;
-        escribir('CLICA PER ENTRAR' + (parpadeo ? '_' : ' '), filas - 2, Math.floor((cols - 17) / 2), t, 0);
+        escribir(TEXTO_BOTON + (parpadeo ? '_' : ' '), filas - 2, Math.floor((cols - TEXTO_BOTON.length - 1) / 2), t, 0);
       }
 
       // --- Dibujo ---
@@ -1504,7 +1735,7 @@
       ctx.fillStyle = '#fff';
       ctx.font = `500 ${tam * dpr}px ${FUENTE_MOSAICO}`;
       ctx.textAlign = 'center';
-      ctx.fillText('CLICA PER ENTRAR', lienzo.width / 2, (filas - 1.5) * ch * dpr);
+      ctx.fillText(TEXTO_BOTON, lienzo.width / 2, (filas - 1.5) * ch * dpr);
       boton.disabled = false;
       boton.addEventListener('click', () => { raiz.classList.add('fuera'); setTimeout(terminar, 450); resolver(); }, { once: true });
       return clic;
@@ -1643,25 +1874,59 @@
 
   /* ---------- 4. Arranque ---------- */
 
+  const raizHtml = document.documentElement;
+  const enWeb = () => raizHtml.classList.contains('en-web');
+  const NUMEROS = ['zero', 'un', 'dos', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou', 'deu'];
+
+  // La web (portada, datos, concepto y pie): sus textos y sus relojes empiezan cuando se ve
+  let webEmpezada = false;
+  function empezarWeb() {
+    if (webEmpezada) return;
+    webEmpezada = true;
+    // Lo que estaba escondido durante el viaje se mide ahora que ya se ve
+    remedirTodo();
+    const dentroDeWeb = el => !el.closest('.viatge') && !el.closest('.cabecera__menu--viatge');
+    $$('[data-decode]').filter(el => !el.hasAttribute('data-manual') && dentroDeWeb(el)).forEach(el => observador.observe(el));
+    $$('[data-reveal]').forEach(el => observador.observe(el));
+    iniciarRelojPortada();
+    iniciarTunelQuieto();
+  }
+
+  // Del viaje a la web: al acabar el viaje (o al saltarlo) se cambia de modo y se sube arriba
+  function entrarWeb() {
+    if (enWeb()) return;
+    const cambiar = () => {
+      raizHtml.classList.remove('en-viatge');
+      raizHtml.classList.add('en-web');
+      window.scrollTo(0, 0);
+      history.replaceState(null, '', '#web');
+      empezarWeb();
+      const titulo = $('.portada h1');
+      if (titulo) titulo.focus({ preventScroll: true });
+    };
+    if (viaje) viaje.salir(cambiar); else cambiar();
+  }
+
   function iniciar() {
     // El título de la portada se ajusta al ancho antes de partirlo en letras
     ajustarTitulo();
     window.addEventListener('resize', ajustarTitulo);
 
-    // Total de horas y nota de días: se calculan con los datos
-    const cifraTotal = $('[data-total]');
-    if (cifraTotal) cifraTotal.textContent = formato(totalHoras);
-
+    // Los números se calculan con los datos (data-horas de cada programa)
+    const N = Math.round(totalHoras);
+    $$('[data-total]').forEach(el => { el.textContent = formato(totalHoras); });
+    $$('[data-total-enter]').forEach(el => { el.textContent = formato(N, 0); });
+    $$('[data-dias]').forEach(el => { el.textContent = Math.floor(N / 24); });
     const nota = $('[data-nota-dias]');
     if (nota) {
-      const dias = Math.round(totalHoras / 24);
       const cuantos = NUMEROS[programas.length] || programas.length;
-      nota.textContent = `hores en ${cuantos} programes de disseny. Són ${dias} dies seguits, de dia i de nit.`;
+      nota.textContent = `hores en ${cuantos} programes de disseny. Són ${Math.floor(N / 24)} dies seguits, de dia i de nit.`;
     }
-
-    // Barra de cada programa: su largo es la parte de horas respecto al que más tiene
     for (const p of programas) {
-      p.el.style.setProperty('--parte', (p.horas / maxHoras).toFixed(4));
+      p.el.style.setProperty('--parte', (p.horas / maxHoras).toFixed(4));   // la barra de cada programa
+      $$(`[data-hores-de="${p.nombre}"]`).forEach(el => { el.textContent = formato(p.horas); });
+      $$(`[data-pct-de="${p.nombre}"]`).forEach(el => { el.textContent = formato(p.horas / totalHoras * 100, 1); });
+      $$(`[data-dies-de="${p.nombre}"]`).forEach(el => { el.textContent = Math.round(p.horas / 24); });
     }
 
     // Textos decodificados
@@ -1679,24 +1944,19 @@
       }
     }
 
-    // Los textos solo se animan cuando ya se ha entrado en la web (si hay pantalla de entrada)
-    const empezar = () => {
-      textos.filter(el => !el.hasAttribute('data-manual')).forEach(el => observador.observe(el));
-      $$('[data-reveal]').forEach(el => observador.observe(el));
-      iniciarRelojPortada();
-      iniciarRelojScroll();
-    };
-    iniciarReloj();
-    iniciarScrollSuave();
-    const entrada = iniciarEntrada();
-    if (entrada) entrada.then(empezar); else empezar();
+    // «Entra a la web» y «Salta el viatge»
+    document.addEventListener('click', e => {
+      const boton = e.target.closest && e.target.closest('[data-entrar]');
+      if (!boton) return;
+      e.preventDefault();
+      entrarWeb();
+    }, true);
 
-    /* Filas desplegables */
+    // Filas desplegables de los programas: solo una abierta a la vez
     $$('.programa__cabecera').forEach(cabecera => {
       cabecera.addEventListener('click', () => {
         const fila = cabecera.closest('.programa');
         const abrir = !fila.classList.contains('abierto');
-        // Solo una fila abierta a la vez
         $$('.programa.abierto').forEach(otra => {
           otra.classList.remove('abierto');
           $('.programa__cabecera', otra).setAttribute('aria-expanded', 'false');
@@ -1704,28 +1964,22 @@
         fila.classList.toggle('abierto', abrir);
         cabecera.setAttribute('aria-expanded', String(abrir));
         // El detalle se decodifica al abrirse, un dato detrás de otro
-        if (abrir && !sinMovimiento) {
-          decodificarVarios($$('dt, dd', fila), (el, i) => i * 90);
-        }
+        if (abrir && !sinMovimiento) decodificarVarios($$('dt, dd', fila), (el, i) => i * 90);
       });
     });
 
-    /* Referentes: la captura y el texto entran por los lados al llegar a la pantalla */
-    const referentes = $$('.ref');
-    if (sinMovimiento) {
-      referentes.forEach(r => r.classList.add('activa'));
-    } else {
-      const observadorRef = new IntersectionObserver(entradas => {
-        for (const e of entradas) {
-          if (!e.isIntersecting) continue;
-          e.target.classList.add('activa');
-          observadorRef.unobserve(e.target);
-        }
-      }, { threshold: 0.35 });
-      referentes.forEach(r => observadorRef.observe(r));
-    }
-
-    iniciarTorbellino();
+    // Lo que se anima cuando ya se ha entrado (si hay pantalla de entrada): el viaje o la web
+    const empezar = () => {
+      iniciarRelojScroll();
+      if (enWeb()) { empezarWeb(); return; }
+      const saltar = $('.cabecera__menu--viatge [data-decode]');
+      if (saltar) observador.observe(saltar);
+      iniciarViatge();
+    };
+    iniciarReloj();
+    iniciarScrollSuave();
+    const entrada = iniciarEntrada();
+    if (entrada) entrada.then(empezar); else empezar();
   }
 
   // Esperamos a la tipografía (máximo 2,5 s) para medir bien las letras

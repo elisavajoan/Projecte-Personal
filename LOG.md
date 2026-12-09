@@ -4,6 +4,7 @@
 > Lo importante es «Aprendido»: la próxima vez va al criterio ([INSTRUCTIONS.md](INSTRUCTIONS.md)) o a [SOUL.md](SOUL.md).
 > Web: https://elisavajoan.github.io/Projecte-Personal/ · Hay que añadir una entrada cada vez que cambie la web.
 > Las entradas del 18 al 20/11 se reconstruyeron a partir de los commits, porque las peticiones no se apuntaron.
+> Las fichas del loop de cada scroll (dónde decide Joan y quién verifica) están en [FICHAS-LOOP.md](FICHAS-LOOP.md).
 
 ## 18/11 · Primera versión de la web
 Joan crea el repositorio y sube `index.html`, `style.css` y `script.js`. Es el punto de partida.
@@ -112,3 +113,17 @@ Cambios: [eeb98f3](https://github.com/elisavajoan/Projecte-Personal/commit/eeb98
 Criterio: CONTEXT, SOUL, INSTRUCTIONS y LOG personalizados, sin huecos de la plantilla, sin datos inventados y sin perder nada de lo que había. 2 vueltas (primero los antiguos se sustituyeron y quedaron en `archivo/`; después Joan pidió fusionar su contenido dentro: CONTEXTO y MEMORIA en CONTEXT, PERSONALIDAD en SOUL, y la lista de antes de entregar y las peticiones de Figma y p5 en INSTRUCTIONS). Pendiente de que Joan lo revise.
 Aprendido: cuando Joan pide cambiar unos documentos por otros, quiere conservar el contenido: se fusiona en el archivo que toca, no se archiva.
 Cambios: [PR #8](https://github.com/elisavajoan/Projecte-Personal/pull/8)
+
+## 09/12 · Rediseño: «Cada caràcter, una hora»
+Petición: la web tiene que ser una experiencia visual fluida con una narrativa, con el estilo de código y cifrado, y los referentes y el proceso del concepto pasan a la memoria.
+Criterio: INSTRUCTIONS · 09/12. La parte central es una sola escena con 6.486 caracteres, uno por hora, que cambian de forma en seis capítulos: «fàcil», «6.486 h», toda la pantalla, siete barras, 270 días y el cartel. Salen de la web el manifiesto, el torbellino, las fichas de datos y los referentes. Los botones de la cabecera llevan a los capítulos. 3 vueltas (en el móvil los textos quedaban debajo de la escena; al hacer scroll iba a 27 fps en el peor tramo; el texto de caracteres tenía rayas). Pendiente de que Joan lo revise.
+Fps (mismo script, en tramos de la página): ordenador, peor tramo 41 (la web anterior, 20–26); móvil, 41 (la anterior, 41–42); al leer un capítulo, 59–60.
+Aprendido: lo que está quieto se dibuja una sola vez y se copia entero en cada fotograma; encima solo se redibuja lo que cambia. Así, 6.486 caracteres van a 60 fps mientras se lee.
+Cambios: [496d6c7](https://github.com/elisavajoan/Projecte-Personal/commit/496d6c7) · [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9)
+
+## 09/12 · El viaje por un túnel de horas y, al final, la web
+Petición: «que la web sea un viaje como este referente» (Mesh 3D, The state of the gallery), por un mundo codificado donde vaya apareciendo la información con el mismo estilo, y que al final, al pulsar, se entre en la web con toda la información, como una landing page.
+Criterio: INSTRUCTIONS · 09/12 «El viaje». El viaje es un túnel hecho con las 6.486 horas: cada carácter es una hora y cada anillo, un día de 24 horas (las de la noche, más oscuras). Cada programa es un tramo, hecho con las letras de su nombre. Por el camino flotan «fàcil», «6.486 h» y el nombre de cada programa, aparecen las paradas de texto y un marcador dice el día y la hora. Al final, el cartel y «Entra a la web». La web tiene la portada, Investigació (la pregunta y el total), Contextualització (los siete programas con su ficha desplegable), Conceptualització (la idea del túnel) y el pie. Sustituye la escena «Cada caràcter, una hora» del rediseño anterior, que no llegó a fusionarse. 2 vueltas (las palabras del camino se cruzaban con el título del principio; cada programa se presentaba cuando ya estabas dentro de su tramo y no se veía). Pendiente de que Joan lo revise.
+Fps (mismo script, en tramos de la página): el viaje, peor tramo 45 en el ordenador y 50 en el móvil (la web actual, 23 y 39); la web nueva, 41 y 55.
+Aprendido: el referente (mesh3d.gallery) no se puede abrir desde el entorno de Claude; hay que pasar capturas o un vídeo si importa un detalle concreto.
+Cambios: [93378ec](https://github.com/elisavajoan/Projecte-Personal/commit/93378ec) · [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9)
