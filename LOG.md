@@ -127,3 +127,10 @@ Criterio: INSTRUCTIONS · 09/12 «El viaje». El viaje es un túnel hecho con la
 Fps (mismo script, en tramos de la página): el viaje, peor tramo 45 en el ordenador y 50 en el móvil (la web actual, 23 y 39); la web nueva, 41 y 55.
 Aprendido: el referente (mesh3d.gallery) no se puede abrir desde el entorno de Claude; hay que pasar capturas o un vídeo si importa un detalle concreto.
 Cambios: [93378ec](https://github.com/elisavajoan/Projecte-Personal/commit/93378ec) · [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9)
+
+## 09/12 · El espiral gira mucho más y va más fluido
+Petición: «quiero que gire mucho más i sea mucho más fluido el espiral».
+Criterio: INSTRUCTIONS · 09/12 «El viaje». El túnel gira siempre solo (casi una vuelta cada 7 segundos) y, al hacer scroll, gira más deprisa en la dirección en la que vas: hacia delante acelera y hacia atrás gira al revés. La cámara ya no cambia de velocidad de golpe al entrar en el túnel ni al pasar de un tramo a otro: la curva del recorrido es suave de principio a fin. Los caracteres parpadean menos al moverse. Con «reducir movimiento», el túnel sigue quieto. 2 vueltas (con más torsión en los anillos, el espiral se convertía en una red y se perdían los brazos; se dejó la torsión baja y el giro, alto).
+Fps (mismo script, en tramos del viaje): ordenador, peor tramo 42–43 (antes, 38–43); móvil, 49 (antes, 49).
+Aprendido: la sensación de tirones venía de la cámara, que pasaba de golpe de 45 a 123 unidades por pantalla al entrar en el túnel; un giro más rápido solo se ve fluido si el avance también lo es.
+Cambios: [3e45612](https://github.com/elisavajoan/Projecte-Personal/commit/3e45612) · PR #10
