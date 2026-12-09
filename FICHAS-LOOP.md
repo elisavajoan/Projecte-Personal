@@ -16,7 +16,7 @@
 | # | Scroll | Ficha | Vueltas | Estado |
 |---|---|---|---|---|
 | 0 | Entrada (`#entrada`) | 1 | 6 | ✅ |
-| 1 | Portada (`#portada`) | 2 | 8 | 🔄 PR #11: la misma pantalla del final del viaje |
+| 1 | Portada (`#portada`) | 2 | 8 | ✅ Publicado (PR #11): la misma pantalla del final del viaje |
 | 2 | Manifiesto (`#proceso`) | — | — | Desde el 09/12 es `#investigacio`, en la web después del viaje |
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
@@ -69,7 +69,7 @@
 | 4 · 21/11 | Bold Oblique de lado a lado, medido según la tinta real de las letras ([785bc6c](https://github.com/elisavajoan/Projecte-Personal/commit/785bc6c), PR #4) | En 1440 px, de 190 a 248 px de alto | ✅ Merge |
 | 5–6 · 24/11 | Título al 56 % del ancho y reloj grande a la derecha. En la tableta el dibujo tenía huecos y se corrigió ([a6c8fb0](https://github.com/elisavajoan/Projecte-Personal/commit/a6c8fb0), PR #7) | 58 fps (antes 60). No hay dos relojes a la vez | ✅ |
 | 7 · 09/12 | La portada es la pantalla del final del viaje; al pulsar «Entra a la web» desde el final, la pantalla se queda igual y solo cambia el botón por la pista ([dbe7355](https://github.com/elisavajoan/Projecte-Personal/commit/dbe7355)) | Con «reducir movimiento», el cartel daba un salto al entrar | Se corrige: el final se queda en el cartel |
-| 8 · 09/12 | Medida y capturas | 54 fps en el ordenador y en el móvil; sin errores; igual en 1440 px, en el iPhone 13 y con «reducir movimiento» | 🔄 PR #11 |
+| 8 · 09/12 | Medida y capturas | 54 fps en el ordenador y en el móvil; sin errores; igual en 1440 px, en el iPhone 13 y con «reducir movimiento» | ✅ [PR #11](https://github.com/elisavajoan/Projecte-Personal/pull/11) |
 
 **Dónde decides tú**
 - El texto del título («La Importància Del Temps»).
