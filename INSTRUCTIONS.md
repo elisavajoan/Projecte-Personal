@@ -161,6 +161,22 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 09/12 · El viaje por un valle con relieve
+
+QUIERO: «que calques el diseño del viaje del referente con el relieve» (Mesh 3D, The state of the gallery: un viaje por un valle de partículas, con curvas de nivel en las colinas y cifras grandes hechas de partículas).
+
+SERÁ BUENO SI:
+- El viaje es por un valle, con montañas a los lados dibujadas con puntos y curvas de nivel, como el referente.
+- Sigue siendo el estilo de la web: caracteres, blanco y negro, y los datos de verdad (el camino son las 6.486 horas y la altura de las montañas sale de las horas de cada programa).
+- Las cifras y los nombres grandes, hechos de caracteres, flotan sobre el valle; los textos se leen.
+- Va igual de fluido que antes, medido con el mismo script.
+
+NO SIRVE SI:
+- Las montañas casi no se ven, o en el móvil quedan fuera de la pantalla.
+- Va a menos fps que el túnel en el ordenador o en el móvil de forma apreciable.
+
+LO SABRÉ PORQUE: hago el viaje entero en el ordenador, en el móvil y con «reducir movimiento», y lo comparo con el referente (si Claude no lo puede abrir, le paso capturas o un vídeo).
+
 ## 09/12 · La portada, igual que el final del viaje
 
 QUIERO: «que la pantalla del inicio sea la pantalla del final del viaje» (la portada de la web, lo que sale al pulsar «Entra a la web»).

@@ -21,7 +21,7 @@
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 7 | ✅ Publicado (PR #10) |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 10 | 🔄 PR #12: un valle con relieve, como el referente |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 4 | ✅ |
 
@@ -218,7 +218,7 @@
 
 ## Ficha 8 · El viaje (y antes, la historia «Cada caràcter, una hora»)
 
-**Qué es:** el viaje con el que empieza la web: un túnel de 6.486 caracteres, uno por hora de la telemetría, que se recorre con el scroll. Cada anillo es un día de 24 horas y cada programa, un tramo hecho con las letras de su nombre. Por el camino aparecen la pregunta, el total y cada programa, y al final, el cartel y «Entra a la web». Antes (vueltas 0 a 3) era una escena fija con los mismos caracteres formando «fàcil», barras, días y el cartel.
+**Qué es:** el viaje con el que empieza la web. Desde la vuelta 8, un valle de caracteres con relieve, como el del referente: el camino son las 6.486 horas de la telemetría (cada fila, un día de 24 horas) y a los lados hay montañas de puntos con curvas de nivel, tan altas como las horas de cada programa. Hasta la vuelta 7, un túnel de 6.486 caracteres en el que cada anillo era un día. Por el camino aparecen la pregunta, el total y cada programa, y al final, el cartel y «Entra a la web». Antes (vueltas 0 a 3) era una escena fija con los mismos caracteres formando «fàcil», barras, días y el cartel.
 
 **Pedido (en tus palabras):** «la web de codigo debe ser una experiencia visual fluida i que tenga un concepto que sea interessante para hacer una narrativa», «seguir usando el estilo del codigo i cifrado pero que no sea una web tan estatic sino una web muy visual». Y después: «quiero que la web sea un viaje como este referente i el viaje sea en un mundo codificado», «al pulsar entres en la web donde sale la información completa como una landing page».
 **Criterio:** INSTRUCTIONS · 09/12 «Rediseño: “Cada caràcter, una hora”» y 09/12 «El viaje».
@@ -234,12 +234,16 @@
 | 5 · 09/12 | Cada programa se presenta cuando su tramo empieza a verse delante | Antes salía cuando ya estabas dentro del tramo y no se veía | ✅ |
 | 6 · 09/12 | Medida de fps | Viaje: peor tramo 45 en el ordenador y 50 en el móvil (la web actual, 23 y 39). Web nueva: 41 y 55 | ✅ [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9) |
 | 7 · 09/12 | Joan pide que el espiral gire mucho más y sea más fluido. Giro continuo que acelera con el scroll y se invierte al volver, y cámara con una curva suave ([3e45612](https://github.com/elisavajoan/Projecte-Personal/commit/3e45612)) | Con más torsión, el espiral se volvía una red sin brazos; con torsión baja y giro alto, se ven los brazos girando. Fps: 42–43 en el ordenador y 49 en el móvil (antes, 38–43 y 49) | ✅ [PR #10](https://github.com/elisavajoan/Projecte-Personal/pull/10) |
+| 8 · 09/12 | Joan pide calcar el viaje del referente, con el relieve. El túnel pasa a ser un valle: el camino de horas y montañas de puntos a los lados ([d1b7e67](https://github.com/elisavajoan/Projecte-Personal/commit/d1b7e67)) | Las montañas, hechas con una rejilla de puntos, casi no se veían | Se dibujan con sus curvas de nivel |
+| 9 · 09/12 | Medida de fps | Con las curvas de nivel iba a 20 fps en el peor tramo (antes, 37) | Los puntos se pintan como cuadraditos y, a lo lejos, la mitad: 44 en el ordenador y 47 en el móvil |
+| 10 · 09/12 | Capturas en el móvil y con «reducir movimiento» | En el móvil las montañas quedaban fuera de la pantalla | Se acercan al camino en pantallas estrechas. 🔄 PR #12 |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
 - Los textos de las paradas y de Conceptualització (los escribió Claude).
 - Quitar de la web los referentes y el torbellino.
-- El Merge de la PR #9 y de la PR #10.
+- El Merge de la PR #9, de la PR #10 y de la PR #12.
+- Si el valle se parece al del referente (Claude no lo puede abrir: si hace falta, capturas o un vídeo).
 - Cuánto gira el espiral (si aún es poco o demasiado, se cambia un número).
 
 **Quién verifica**
