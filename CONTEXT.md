@@ -151,7 +151,7 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 ## Estado
 | Clase | Entrega | Estado |
 |---|---|---|
-| Daniel | Web publicada | 🟡 El viaje y la web nueva en la PR #9, pendiente de que Joan lo revise. |
+| Daniel | Web publicada | ✅ Publicada (PR #1 a #9). Desde el 09/12, con el viaje y la web nueva. En la PR #10, el espiral gira más y va más fluido. Faltan por revisar los textos de las paradas. |
 | Tona | Prototipo en Figma (WEB 1) | ✅ Secciones integradas y animadas, en Bricolage Grotesque. Hay que revisar los textos. |
 | Tona | Memoria | 🟡 Estructura propuesta. Falta el borrador y saber qué formato pide Tona. |
 | Iván | 1 · Datos (Shrub situation) | ✅ Hecha. No se toca. |

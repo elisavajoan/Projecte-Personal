@@ -675,7 +675,11 @@
   const TAM_HORA = 0.07;                             // tamaño de un carácter del túnel
   const LLUVIA = ':|!:.|';                           // el polvo que cae, como la arena del reloj
   const TAMS = [10, 20, 40, 80, 160];                // tamaños de los atlas (px): se usa el más cercano
-  const ADELANTO = 2.5;                              // lo que se ve mejor es el tramo que tienes un poco por delante
+  const ADELANTO = 2.5;
+  const RETORCIDO = 0.06;                            // cuánto gira un anillo respecto al anterior: hace el espiral
+  const GIRO_QUIETO = 0.9;                           // giro del túnel sin hacer scroll (radianes por segundo)
+  const GIRO_SCROLL = 0.32;                          // lo que se acelera por cada unidad por segundo que avanza la cámara
+  const GIRO_MAX = 3.6;                              // lo que se ve mejor es el tramo que tienes un poco por delante
 
   // El eje del túnel serpentea: así se nota que se avanza
   const ejeX = z => 0.5 * Math.sin(z * 0.07) + 0.22 * Math.sin(z * 0.17 + 1.3);
@@ -765,22 +769,32 @@
       nodos.push([p, t.z1]);
     });
     nodos.push([P_SALIDA, largo + 4], [1, cartelZ - 2.6]);
-    const enScroll = z => {
-      if (z <= nodos[0][1]) return nodos[0][0];
-      for (let k = 1; k < nodos.length; k++) {
-        const [p1, z1] = nodos[k], [p0, z0] = nodos[k - 1];
-        if (z <= z1) return p0 + (p1 - p0) * (z - z0) / (z1 - z0 || 1);
-      }
-      return 1;
-    };
+    // Entre punto y punto, una curva suave que nunca retrocede (Fritsch–Carlson): la cámara cambia
+    // de velocidad poco a poco entre un tramo y otro, y al final frena delante del cartel.
+    const xs = nodos.map(n => n[0]), ys = nodos.map(n => n[1]), nN = nodos.length;
+    const pend = [];
+    for (let k = 0; k < nN - 1; k++) pend.push((ys[k + 1] - ys[k]) / (xs[k + 1] - xs[k]));
+    const tang = xs.map((_, k) => (k === 0 ? pend[0] : k === nN - 1 ? 0 : (pend[k - 1] + pend[k]) / 2));
+    for (let k = 0; k < nN - 1; k++) {
+      const a = tang[k] / pend[k], b = tang[k + 1] / pend[k], h = a * a + b * b;
+      if (h > 9) { const t = 3 / Math.sqrt(h); tang[k] = t * a * pend[k]; tang[k + 1] = t * b * pend[k]; }
+    }
     const camara = q => {
-      if (q <= nodos[0][0]) return nodos[0][1];
-      for (let k = 1; k < nodos.length; k++) {
-        const [p1, z1] = nodos[k], [p0, z0] = nodos[k - 1];
-        if (q <= p1) return z0 + (z1 - z0) * (q - p0) / (p1 - p0 || 1);
-      }
-      return nodos[nodos.length - 1][1];
+      if (q <= xs[0]) return ys[0];
+      if (q >= xs[nN - 1]) return ys[nN - 1];
+      let k = 0;
+      while (q > xs[k + 1]) k++;
+      const h = xs[k + 1] - xs[k], t = (q - xs[k]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[k] + (t3 - 2 * t2 + t) * h * tang[k]
+        + (-2 * t3 + 3 * t2) * ys[k + 1] + (t3 - t2) * h * tang[k + 1];
     };
+    // Al revés: en qué punto del scroll está la cámara en z (la curva siempre sube, así que se busca)
+    const enScroll = z => {
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (camara(mid) < z) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    };
+    tramos.forEach(t => { t.p0 = enScroll(t.z0); t.p1 = enScroll(t.z1); });
 
     // Las palabras que flotan en el camino, hechas de caracteres
     const palabras = [];
@@ -854,7 +868,7 @@
       if (c > 255) c = 63;
       let k = at.tabla[c];
       if (k < 0) { const [sx, sy] = at.atlas.hueco(c, c); k = at.tabla[c] = sx | (sy << 16); }
-      a = Math.round(a * 24) / 24;
+      a = Math.round(a * 48) / 48;
       if (a !== alfa) { ctx.globalAlpha = a; alfa = a; }
       ctx.drawImage(at.atlas.lienzo, k & 0xffff, k >>> 16, at.B, at.B, X * dpr - T / 2, Y * dpr - T / 2, T, T);
     }
@@ -868,7 +882,7 @@
       const giro = Math.max(-0.2, Math.min(0.2, (ejeX(cz) - ejeX(cz + 2)) * 0.4)) + e.par.x * 0.03;
       const cg = Math.cos(giro), sg = Math.sin(giro);
       const W2 = W / 2, H2 = H / 2;
-      const cifra = e.quieto ? 0 : Math.min(0.55, e.velocidad * 0.045);   // deprisa, más cifrado
+      const cifra = e.quieto ? 0 : Math.min(0.12, e.velocidad * 0.01);    // el polvo y las palabras, deprisa, se cifran
       const R = W < 720 ? 70 : 110, R2 = R * R;
       const px = e.px, py = e.py;
 
@@ -890,8 +904,8 @@
         let a = brillo * Math.min(1, (VISTA - dz) / (VISTA * 0.55)) * Math.min(1, (dz - CERCA) / 0.5);
         if (a < 0.03) return;
         if (!e.quieto) {
-          if (cifra && Math.random() < cifra) c = azar(CIFRADO);
-          else if (propio >= 0 && ruido[propio]) { ruido[propio]--; c = cod[propio]; }
+          if (propio >= 0) { if (ruido[propio]) { ruido[propio]--; c = cod[propio]; } }
+          else if (cifra && Math.random() < cifra) c = azar(CIFRADO);
           // Cerca del puntero: se apartan y se descifran
           const dx = X - px, dy = Y - py, d2 = dx * dx + dy * dy;
           if (d2 < R2) {
@@ -906,7 +920,8 @@
 
       // Unos cuantos caracteres del túnel parpadean
       if (!e.quieto) {
-        for (let n = 0; n < 30; n++) {
+        const cuantas = 30 + Math.min(260, e.velocidad * 26);       // deprisa, más horas cifradas
+        for (let n = 0; n < cuantas; n++) {
           const i = Math.floor(Math.random() * m.N);
           ruido[i] = 3 + Math.floor(Math.random() * 8);
           cod[i] = azar(CIFRADO);
@@ -938,11 +953,11 @@
           }
         }
       };
-      const vuelta = e.quieto ? 0 : ahora * 0.00004;
+      const vuelta = e.quieto ? 0 : e.vuelta || 0;
       for (let d = dLejos; d >= dCerca; d--) {
         const z = d * SEP;
         palabrasHasta(z);
-        const ox = ejeX(z), oy = ejeY(z), rot = d * 0.05 + vuelta;
+        const ox = ejeX(z), oy = ejeY(z), rot = d * RETORCIDO + vuelta;
         const radio = 1 + 0.035 * Math.sin(d * 0.9);
         for (let h = 0; h < 24; h++) {
           const i = d * 24 + h;
@@ -1027,7 +1042,8 @@
       raton.x = e.clientX; raton.y = e.clientY; raton.t = performance.now();
     }, { passive: true });
 
-    let pR = progreso(), zPrevia = m.camara(pR), velocidad = 0, salida = null;
+    let pR = progreso(), zPrevia = m.camara(pR), velocidad = 0, avance = 0, salida = null;
+    let vuelta = 0, giro = GIRO_QUIETO;
     let enPantalla = true, corriendo = false, previo = 0, terminado = false;
 
     function cuadro(ahora) {
@@ -1035,7 +1051,7 @@
       const dt = Math.min(0.05, Math.max(0.001, (ahora - previo) / 1000));
       previo = ahora;
       const objetivo = progreso();
-      pR = Math.abs(objetivo - pR) < 0.00005 ? objetivo : lerp(pR, objetivo, 1 - Math.exp(-dt * 6));
+      pR = Math.abs(objetivo - pR) < 0.00002 ? objetivo : lerp(pR, objetivo, 1 - Math.exp(-dt * 4));
       let z = m.camara(pR);
       // Al entrar en la web, la cámara se lanza hacia delante a través del cartel
       if (salida) {
@@ -1043,12 +1059,17 @@
         z += 9 * u * u * u;
         if (u >= 1 && !salida.hecha) { salida.hecha = true; salida.fin(); }
       }
-      velocidad = lerp(velocidad, Math.abs(z - zPrevia) / dt, 1 - Math.exp(-dt * 8));
+      avance = lerp(avance, (z - zPrevia) / dt, 1 - Math.exp(-dt * 6));   // con signo: hacia atrás es negativo
+      velocidad = Math.abs(avance);
       zPrevia = z;
+      // El túnel gira siempre; al avanzar se acelera y al retroceder gira al revés
+      const giroObjetivo = Math.max(-GIRO_MAX, Math.min(GIRO_MAX, GIRO_QUIETO + avance * GIRO_SCROLL));
+      giro = lerp(giro, giroObjetivo, 1 - Math.exp(-dt * 2.5));
+      vuelta += giro * dt;
       const conRaton = ahora - raton.t < 3000;
       par.x = lerp(par.x, conRaton ? (raton.x / window.innerWidth - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
       par.y = lerp(par.y, conRaton ? (raton.y / window.innerHeight - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
-      vista.pintar({ z, ahora, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad, quieto: false });
+      vista.pintar({ z, ahora, vuelta, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad, quieto: false });
       if (!salida) { mostrarParadas(pR); marcador(z); }
       requestAnimationFrame(cuadro);
     }

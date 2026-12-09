@@ -172,10 +172,12 @@ SERÁ BUENO SI:
 - Al final hay un botón para entrar en la web, y la web tiene toda la información: la pregunta, el total, los siete programas con su detalle y el concepto.
 - Se puede saltar el viaje, y un enlace a una sección lleva directo a la web.
 - Va fluido: no peor que la web actual, medido con el mismo script.
+- (09/12, «quiero que gire mucho más i sea mucho más fluido el espiral») El túnel gira siempre, más deprisa al hacer scroll y al revés al volver atrás, y la cámara avanza sin cambios de velocidad de golpe.
 
 NO SIRVE SI:
 - Los textos se pisan con lo que se mueve detrás y no se leen.
 - En el móvil o con «reducir movimiento» no se puede llegar al final.
+- El espiral pierde los brazos (con mucha torsión se vuelve una red).
 
 LO SABRÉ PORQUE: hago el viaje entero en el ordenador, en el móvil y con «reducir movimiento», entro en la web con el botón y miro las capturas de cada parada; los fps se miden por tramos, antes y después.
 
