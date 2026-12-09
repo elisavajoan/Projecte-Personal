@@ -10,7 +10,7 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261209d">
+  <link rel="stylesheet" href="style.css?v=20261209e">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
        lleva a una sección de la web (#portada, #investigacio…), la web directamente. -->
@@ -46,9 +46,11 @@
   <canvas class="reloj-scroll" aria-hidden="true"></canvas>
 
   <!-- ============ EL VIATGE ============
-       Un túnel hecho con las 6.486 horas de los datos: cada carácter es una hora y cada anillo, un día
-       de 24 horas (las de la noche, más oscuras). Con el scroll se avanza por dentro (lo dibuja script.js).
-       El túnel tiene un tramo por programa, tan largo como sus horas. Por el camino aparecen las paradas
+       Un valle de caracteres, como el viaje de Mesh 3D. El camino son las 6.486 horas de los datos: cada
+       carácter es una hora y cada fila, un día de 24 horas (las de la noche, más oscuras). A los lados,
+       montañas de puntos con curvas de nivel. Con el scroll se avanza por el valle (lo dibuja script.js).
+       El valle tiene un tramo por programa, tan largo como sus horas, y sus montañas son tan altas como
+       sus horas. Por el camino aparecen las paradas
        (los textos de abajo); script.js decide en qué punto del viaje se ve cada una.
        Al final, «Entra a la web» lleva a la web con toda la información. -->
   <section class="viatge" id="viatge" aria-label="El viatge per les hores">
@@ -71,7 +73,7 @@
       <div class="parada" data-parada="hores">
         <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Descodificat</p>
         <h2 class="parada__titol" data-decode data-manual data-velocidad="6" data-duracion="800">«Fàcil» són <span data-total>6.486,48</span> hores.</h2>
-        <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Aquest túnel està fet amb totes. Cada caràcter és una hora i cada anella, un dia de 24 hores. Les hores de nit són les més fosques.</p>
+        <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Aquest camí està fet amb totes. Cada caràcter és una hora i cada fila, un dia de 24 hores. Les hores de nit són les més fosques.</p>
       </div>
 
         <div class="parada parada--programa" data-programa="Figma">
@@ -147,7 +149,7 @@
   <!-- ============ LA WEB · toda la información ============ -->
   <main class="web" id="web">
 
-    <!-- Portada: la misma pantalla del final del viaje. Al fondo del túnel, el cartel
+    <!-- Portada: la misma pantalla del final del viaje. Al fondo del valle, el cartel
          «La Importància Del Temps» hecho de caracteres (lo dibuja script.js), la frase del final
          y el marcador con el viaje completo. Donde estaba «Entra a la web», la pista de lo que viene.
          El título de verdad está escondido para los lectores de pantalla: el que se ve es el del lienzo. -->
@@ -184,7 +186,7 @@
 
     <!-- 02 · Contextualització: los datos de cada programa.
          Para cambiar un dato: edita data-horas (con punto decimal) y el número que se ve.
-         El túnel del viaje, las barras y el total se actualizan solos a partir de data-horas. -->
+         El valle del viaje, las barras y el total se actualizan solos a partir de data-horas. -->
     <section class="banda banda--clara datos" id="contextualitzacio">
       <p class="seccio__num" data-decode data-velocidad="8" data-duracion="500">02 · Contextualització</p>
       <h2 class="datos__titulo" data-decode data-velocidad="14" data-duracion="1000">Hores acumulades en cada programa</h2>
@@ -326,11 +328,11 @@
       <div class="concepte__text">
         <p class="seccio__num" data-decode data-velocidad="8" data-duracion="500">03 · Conceptualització</p>
         <h2 class="concepte__titol" data-decode data-velocidad="14" data-duracion="900">Cada caràcter, una hora.</h2>
-        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El viatge és un túnel fet amb les <span data-total-enter>6.486</span> hores que he passat dins dels programes. Cada caràcter és una hora i cada anella, un dia de 24 hores, ordenades com les d'un rellotge. Les hores de nit són les més fosques.</p>
-        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El túnel té set trams, un per programa, tan llargs com les seves hores. Al final hi ha el cartell: el resultat, que es veu en un segon.</p>
+        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El viatge és un camí fet amb les <span data-total-enter>6.486</span> hores que he passat dins dels programes. Cada caràcter és una hora i cada fila, un dia de 24 hores. Les hores de nit són les més fosques.</p>
+        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El camí travessa una vall amb set trams, un per programa, tan llargs com les seves hores. Les muntanyes de cada tram són tan altes com les seves hores. Al final hi ha el cartell: el resultat, que es veu en un segon.</p>
         <ul class="concepte__xifres">
           <li><span data-decode data-velocidad="30" data-duracion="800" data-total-enter>6.486</span> caràcters</li>
-          <li><span data-decode data-velocidad="30" data-duracion="800" data-dias>270</span> anelles</li>
+          <li><span data-decode data-velocidad="30" data-duracion="800" data-dias>270</span> dies</li>
           <li><span data-decode data-velocidad="30" data-duracion="800">7</span> trams</li>
         </ul>
         <a class="pie__boton concepte__boto" href="./" data-decode data-velocidad="10" data-duracion="500">Torna a fer el viatge ↺</a>
@@ -378,6 +380,6 @@
   </footer>
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261209d"></script>
+  <script src="script.js?v=20261209e"></script>
 </body>
 </html>
