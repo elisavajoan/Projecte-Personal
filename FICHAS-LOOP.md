@@ -21,7 +21,7 @@
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 7 | 🔄 PR #10: el espiral gira más y va más fluido |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 7 | ✅ Publicado (PR #10) |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 4 | ✅ |
 
@@ -230,7 +230,7 @@
 | 4 · 09/12 | Joan pide un viaje como el de Mesh 3D. El túnel de horas, las paradas, el marcador y la web al final ([93378ec](https://github.com/elisavajoan/Projecte-Personal/commit/93378ec)) | Las palabras del camino se cruzaban con el título del principio | Se corrige: aparecen al acercarse |
 | 5 · 09/12 | Cada programa se presenta cuando su tramo empieza a verse delante | Antes salía cuando ya estabas dentro del tramo y no se veía | ✅ |
 | 6 · 09/12 | Medida de fps | Viaje: peor tramo 45 en el ordenador y 50 en el móvil (la web actual, 23 y 39). Web nueva: 41 y 55 | ✅ [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9) |
-| 7 · 09/12 | Joan pide que el espiral gire mucho más y sea más fluido. Giro continuo que acelera con el scroll y se invierte al volver, y cámara con una curva suave ([3e45612](https://github.com/elisavajoan/Projecte-Personal/commit/3e45612)) | Con más torsión, el espiral se volvía una red sin brazos; con torsión baja y giro alto, se ven los brazos girando. Fps: 42–43 en el ordenador y 49 en el móvil (antes, 38–43 y 49) | 🔄 PR #10 |
+| 7 · 09/12 | Joan pide que el espiral gire mucho más y sea más fluido. Giro continuo que acelera con el scroll y se invierte al volver, y cámara con una curva suave ([3e45612](https://github.com/elisavajoan/Projecte-Personal/commit/3e45612)) | Con más torsión, el espiral se volvía una red sin brazos; con torsión baja y giro alto, se ven los brazos girando. Fps: 42–43 en el ordenador y 49 en el móvil (antes, 38–43 y 49) | ✅ [PR #10](https://github.com/elisavajoan/Projecte-Personal/pull/10) |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
