@@ -1,7 +1,7 @@
 /* =========================================================
    LES HORES EN EL DISSENY · style.css
-   Negro y blanco. Primero el viaje (un túnel de 6.486 caracteres, uno por
-   hora, que se recorre con el scroll) y después la web: portada, investigació,
+   Negro y blanco. Primero el viaje (un valle de caracteres con relieve; el camino
+   son 6.486 caracteres, uno por hora, y se recorre con el scroll) y después la web: portada, investigació,
    contextualització, conceptualització y el pie.
    ========================================================= */
 
@@ -222,7 +222,7 @@ html.cargando .reloj-scroll { opacity: 0; }
 
 /* =========================================================
    PANTALLA 1 · Portada: la misma pantalla del final del viaje
-   El lienzo (el túnel y el cartel de caracteres) ocupa toda la pantalla, como la escena del viaje;
+   El lienzo (el valle y el cartel de caracteres) ocupa toda la pantalla, como la escena del viaje;
    la frase y la pista van donde estaban la frase del final y «Entra a la web», y el marcador, igual.
    ========================================================= */
 
@@ -273,7 +273,7 @@ html.cargando .reloj-scroll { opacity: 0; }
 .en-viatge .cabecera__menu--viatge { display: flex; }
 
 /* =========================================================
-   EL VIATGE · un túnel de 6.486 caracteres que se recorre con el scroll
+   EL VIATGE · un valle de caracteres con relieve que se recorre con el scroll
    La escena (canvas) se queda fija mientras la página baja: el scroll mueve la cámara.
    ========================================================= */
 
@@ -304,7 +304,7 @@ html.cargando .reloj-scroll { opacity: 0; }
   height: 100%;
 }
 
-/* Un poco de sombra abajo a la izquierda, para que los textos se lean encima del túnel */
+/* Un poco de sombra abajo a la izquierda, para que los textos se lean encima del valle */
 .viatge__ombra {
   position: absolute;
   inset: 0;
@@ -641,7 +641,7 @@ html.cargando .reloj-scroll { opacity: 0; }
 }
 .programa.in .programa__barra { transform: scaleX(1); }
 
-/* ---------- 03 · Conceptualització: el texto y una imagen fija del túnel ---------- */
+/* ---------- 03 · Conceptualització: el texto y una imagen fija del valle ---------- */
 .concepte {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
