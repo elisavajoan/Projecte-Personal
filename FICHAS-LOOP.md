@@ -21,7 +21,7 @@
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 6 | 🟡 Pendiente de Joan |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 6 | ✅ Publicado (PR #9) |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 4 | ✅ |
 
