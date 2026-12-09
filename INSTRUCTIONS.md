@@ -142,6 +142,25 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: busco corchetes sin rellenar en los cuatro archivos y comparo CONTEXT, SOUL e INSTRUCTIONS con los documentos antiguos.
 
+## 09/12 · Rediseño: «Cada caràcter, una hora»
+
+QUIERO: «redissenyar mas la forma de mostrar el concepto». Hay dos entregas: la memoria, con los referentes y cómo he creado el concepto, y la web de código, que «debe ser una experiencia visual fluida i que tenga un concepto que sea interessante para hacer una narrativa». Seguir con el estilo del código y el cifrado, pero que no sea «una web tan estatic sino una web muy visual».
+
+SERÁ BUENO SI:
+- La web cuenta una historia de principio a fin con el scroll, y cada paso cambia lo que se ve.
+- La imagen se hace con los datos: hay un carácter por cada hora real de la telemetría (6.486).
+- Sigue con el estilo de código y cifrado: los caracteres se cifran mientras se mueven y el ratón los descifra.
+- Los referentes y el proceso del concepto ya no están en la web (van a la memoria).
+- Los botones de la cabecera llevan a los capítulos.
+- Va fluida: al leer un capítulo, a unos 60 fps, y al hacer scroll, no peor que la web anterior.
+
+NO SIRVE SI:
+- Sigue siendo una página de bloques de texto que solo se leen.
+- Hay una cifra inventada (todas salen de la telemetría).
+- En el móvil el texto tapa la escena o la escena tapa el texto.
+
+LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
+
 ## 21/11 · Figma · Los apartados que me faltan, con mi concepto (Tona)
 
 QUIERO: añadir a mi Figma los apartados que pide la entrega (como en el Figma del compañero), con mi concepto y mi diseño, y con animaciones para que no sea aburrido.

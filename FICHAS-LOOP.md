@@ -1,5 +1,5 @@
 # FICHAS DEL LOOP · Les Hores En El Disseny
-Última actualización: 24/11/2026
+Última actualización: 09/12/2026
 
 > Una ficha por cada scroll (pantalla) de la web que se ha trabajado con la IA.
 > El loop es **pedir → la IA lo hace → se verifica → se decide → se ajusta**, hasta que cumple el criterio.
@@ -17,10 +17,11 @@
 |---|---|---|---|---|
 | 0 | Entrada (`#entrada`) | 1 | 6 | ✅ |
 | 1 | Portada (`#portada`) | 2 | 6 | ✅ |
-| 2 | Manifiesto (`#proceso`) | — | — | No se ha trabajado aparte (va en el rediseño del 18/11) |
-| 3 | Torbellino (`#torbellino`) | 3 | 2 | ✅ |
-| 4 | Datos (`#datos`) | 4 | 2 | ✅ |
-| 5 | Referentes (`#ref-*`) | 5 | 2 | ✅ |
+| 2 | Manifiesto (`#proceso`) | — | — | Sustituido el 09/12 por la historia |
+| 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por la historia |
+| 4 | Datos (`#datos`) | 4 | 2 | Sustituido el 09/12 por la historia |
+| 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
+| 2–5 | La historia (`#historia`), desde el 09/12 | 8 | 3 | 🟡 Pendiente de Joan |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 4 | ✅ |
 
@@ -209,6 +210,35 @@
 - Joan: que el movimiento le parezca natural con su ratón o su trackpad.
 
 **Aprendido:** un elemento fijo se prueba en el móvil antes de decidir dónde va.
+
+---
+
+## Ficha 8 · Scrolls 2–5 · La historia: «Cada caràcter, una hora»
+
+**Qué es:** una escena fija con 6.486 caracteres, uno por hora de la telemetría, y seis capítulos de texto que suben por encima. Con el scroll, los mismos caracteres forman «fàcil», «6.486 h», toda la pantalla, siete barras (una por programa), 270 días de 24 horas y el cartel «La Importància Del Temps». Se cifran mientras viajan y el ratón los descifra.
+
+**Pedido (en tus palabras):** «la web de codigo debe ser una experiencia visual fluida i que tenga un concepto que sea interessante para hacer una narrativa», «seguir usando el estilo del codigo i cifrado pero que no sea una web tan estatic sino una web muy visual».
+**Criterio:** INSTRUCTIONS · 09/12 «Rediseño: “Cada caràcter, una hora”».
+
+**El loop**
+| Vuelta | Qué hizo la IA | Qué se vio | Decisión |
+|---|---|---|---|
+| 0 · 09/12 | Propuso tres conceptos: «Cada caràcter, una hora», «Rebobinar el resultat» y «Missatge xifrat» | — | Joan elige (Claude empieza por el recomendado) |
+| 1 · 09/12 | La escena con las siete formas y los seis capítulos | En el móvil, los textos quedaban debajo de la escena y la leyenda pisaba las barras | Se corrige |
+| 2 · 09/12 | Lo quieto se dibuja una sola vez y se copia | Peor tramo del scroll: de 27 a 41 fps en el ordenador (la web anterior, 20–26) y 41 en el móvil (la anterior, 41–42). Al leer, 59–60 | ✅ |
+| 3 · 09/12 | Rejilla de píxeles enteros en «fàcil» y «6.486 h» ([496d6c7](https://github.com/elisavajoan/Projecte-Personal/commit/496d6c7)) | El texto de caracteres tenía rayas; ya no | ✅ [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9) |
+
+**Dónde decides tú**
+- Cuál de los tres conceptos se queda.
+- Los textos de los seis capítulos (los escribió Claude).
+- Quitar de la web los referentes, el manifiesto, el torbellino y las fichas de datos.
+- El Merge de la PR #9.
+
+**Quién verifica**
+- Claude: los fps de la web anterior y la nueva con el mismo script, por tramos de la página; capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento»; que no haya errores en la consola ni scroll horizontal.
+- Joan: que la historia se entienda de principio a fin en la web publicada, y que vaya fluida en su ordenador y en su móvil.
+
+**Aprendido:** lo que está quieto se dibuja una vez y se copia; encima solo se redibuja lo que cambia.
 
 ---
 

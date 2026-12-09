@@ -4,6 +4,7 @@
 > Lo importante es «Aprendido»: la próxima vez va al criterio ([INSTRUCTIONS.md](INSTRUCTIONS.md)) o a [SOUL.md](SOUL.md).
 > Web: https://elisavajoan.github.io/Projecte-Personal/ · Hay que añadir una entrada cada vez que cambie la web.
 > Las entradas del 18 al 20/11 se reconstruyeron a partir de los commits, porque las peticiones no se apuntaron.
+> Las fichas del loop de cada scroll (dónde decide Joan y quién verifica) están en [FICHAS-LOOP.md](FICHAS-LOOP.md).
 
 ## 18/11 · Primera versión de la web
 Joan crea el repositorio y sube `index.html`, `style.css` y `script.js`. Es el punto de partida.
@@ -112,3 +113,10 @@ Cambios: [eeb98f3](https://github.com/elisavajoan/Projecte-Personal/commit/eeb98
 Criterio: CONTEXT, SOUL, INSTRUCTIONS y LOG personalizados, sin huecos de la plantilla, sin datos inventados y sin perder nada de lo que había. 2 vueltas (primero los antiguos se sustituyeron y quedaron en `archivo/`; después Joan pidió fusionar su contenido dentro: CONTEXTO y MEMORIA en CONTEXT, PERSONALIDAD en SOUL, y la lista de antes de entregar y las peticiones de Figma y p5 en INSTRUCTIONS). Pendiente de que Joan lo revise.
 Aprendido: cuando Joan pide cambiar unos documentos por otros, quiere conservar el contenido: se fusiona en el archivo que toca, no se archiva.
 Cambios: [PR #8](https://github.com/elisavajoan/Projecte-Personal/pull/8)
+
+## 09/12 · Rediseño: «Cada caràcter, una hora»
+Petición: la web tiene que ser una experiencia visual fluida con una narrativa, con el estilo de código y cifrado, y los referentes y el proceso del concepto pasan a la memoria.
+Criterio: INSTRUCTIONS · 09/12. La parte central es una sola escena con 6.486 caracteres, uno por hora, que cambian de forma en seis capítulos: «fàcil», «6.486 h», toda la pantalla, siete barras, 270 días y el cartel. Salen de la web el manifiesto, el torbellino, las fichas de datos y los referentes. Los botones de la cabecera llevan a los capítulos. 3 vueltas (en el móvil los textos quedaban debajo de la escena; al hacer scroll iba a 27 fps en el peor tramo; el texto de caracteres tenía rayas). Pendiente de que Joan lo revise.
+Fps (mismo script, en tramos de la página): ordenador, peor tramo 41 (la web anterior, 20–26); móvil, 41 (la anterior, 41–42); al leer un capítulo, 59–60.
+Aprendido: lo que está quieto se dibuja una sola vez y se copia entero en cada fotograma; encima solo se redibuja lo que cambia. Así, 6.486 caracteres van a 60 fps mientras se lee.
+Cambios: [496d6c7](https://github.com/elisavajoan/Projecte-Personal/commit/496d6c7) · [PR #9](https://github.com/elisavajoan/Projecte-Personal/pull/9)

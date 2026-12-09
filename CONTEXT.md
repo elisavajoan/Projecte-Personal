@@ -43,7 +43,7 @@ Una imagen: «un reloj de arena hecho de código: el tiempo que no se ve, cayend
 - **Marca:** «nolla.» (logo en `logo*.png` del repositorio). El logo original no se retoca.
 - **Color:** blanco y negro puro (`#000` y `#fff`), con bandas oscuras y claras que se alternan. Los grises son solo para texto secundario (`#9a9a9a` sobre negro y `#666` sobre blanco).
 - **Tipografía:** **Bricolage Grotesque** en la web (desde el 21/11, dentro del repositorio en `fonts/`, sin Google Fonts) y en el Figma (desde el 23/11). No tiene cursiva propia: en la web el navegador genera la inclinación y en el Figma Bold Oblique e Italic pasaron a Bold y Regular. Los caracteres de código (entrada y torbellino) van en monoespaciada (IBM Plex Mono en el Figma).
-- **Lenguaje gráfico:** caracteres de código y arte ASCII. Hay un reloj de arena hecho de caracteres, efectos de descodificación del texto y cascadas de caracteres. El tiempo se representa con caracteres que caen.
+- **Lenguaje gráfico:** caracteres de código y arte ASCII. Desde el 09/12, en la web **cada carácter es una hora**: la escena central tiene 6.486, uno por hora. Hay un reloj de arena hecho de caracteres, efectos de descodificación del texto y cascadas de caracteres. El tiempo se representa con caracteres que caen.
 - **Curvas de movimiento:** `cubic-bezier(.16, 1, .3, 1)` para las salidas y `cubic-bezier(.77, 0, .18, 1)` para las transiciones (variables `--ease-out` y `--ease-in-out` en `style.css`).
 - **Idioma de la web y del Figma:** catalán.
 
@@ -58,18 +58,22 @@ Una imagen: «un reloj de arena hecho de código: el tiempo que no se ve, cayend
 ## Las tres clases y sus entregas
 
 ### Daniel · Web con IA (código)
-- **Entrega:** la web publicada.
+- **Entrega:** la web publicada: una experiencia visual fluida que cuenta el concepto como una historia (desde el 09/12). Los referentes y el proceso del concepto van a la memoria de Tona.
 - **Repositorio:** https://github.com/elisavajoan/Projecte-Personal · **Web (GitHub Pages):** https://elisavajoan.github.io/Projecte-Personal/
-- **Tecnología:** HTML, CSS y JavaScript sin frameworks (`index.html`, `style.css`, `script.js`). Las capturas de los referentes van en `images/*.webp`.
+- **Tecnología:** HTML, CSS y JavaScript sin frameworks (`index.html`, `style.css`, `script.js`). Las capturas de los referentes siguen en `images/*.webp`, aunque desde el 09/12 la web ya no las usa.
 - **Estructura de la web (de arriba abajo):**
   1. `#entrada`: pantalla de carga negra con el reloj de arena de caracteres que gira, la barra «=», «CARREGANT n %» y una cascada de caracteres que descubre la página.
-  2. Cabecera fija con el logo «nolla.» y tres botones: Investigació · Contextualització · Conceptualització.
-  3. `#portada`: el título «La Importància / Del Temps» en Bold Oblique, con el reloj de arena grande a la derecha, y los enlaces a los 5 referentes.
-  4. `#proceso`: el manifiesto con la frase de la pregunta.
-  5. `#torbellino`: un huracán de código en forma de embudo doble con «6.486,48 h» encima.
-  6. `#datos`: los 7 programas con su ficha desplegable.
-  7. `#ref-*`: las 5 pantallas de referentes, con una captura que entra como una cortina.
-  8. `#pie`: el pie al estilo de aino con «Les Hores En El Disseny · BCN · Elisava · Investigació, contextualització i conceptualització · 2026».
+  2. Cabecera fija con el logo «nolla.» y tres enlaces: Investigació (`#pregunta`) · Contextualització (`#programes`) · Conceptualització (`#resultat`).
+  3. `#portada`: el título «La Importància / Del Temps» en Bold Oblique, con el reloj de arena grande a la derecha, y la pista «Cada caràcter és una hora ↓».
+  4. `#historia`: una escena fija (un canvas) con 6.486 caracteres, uno por hora, y seis capítulos de texto que suben por encima. Con el scroll, los mismos caracteres caen como arena y forman:
+     1. `#pregunta` «fàcil»: «I tu, de què treballaràs? El que fas tu és fàcil, no?»
+     2. `#hores` «6.486 h»: «fàcil», descodificat, són 6.486,48 hores.
+     3. `#camp` toda la pantalla: cada carácter que ves es una hora.
+     4. `#programes` siete barras, una por programa, con su nombre y sus horas.
+     5. `#dies` 270 días de 24 horas, con las de la noche más oscuras.
+     6. `#resultat` el cartel «La Importància Del Temps», macizo. Con el ratón (o un escáner, sin ratón) se abre y se ven las horas de debajo.
+     Mientras viajan, los caracteres se cifran; el ratón los aparta y los descifra. Con «reducir movimiento», las formas cambian de golpe.
+  5. `#pie`: el pie al estilo de aino con «Les Hores En El Disseny · BCN · Elisava · Investigació, contextualització i conceptualització · 2026» y los enlaces a los capítulos.
   - Un reloj de arena pequeño, fijo arriba a la izquierda, gira y se vacía con el scroll. Se esconde mientras se ve el grande de la portada.
 
 ### Tona · Figma y memoria (diseño)
@@ -114,6 +118,9 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 - 21/11 · Menú del Figma: investigació → la portada con la pregunta; contextualització → los 5 referentes; conceptualització → Les 4Q y lo que va debajo (scroll-to).
 - 21/11 · Animaciones del Figma: reloj de arena en 30 fotogramas con el mismo algoritmo que la web, barra «[====]», «CARREGANT 0→100 %», «CLICA PER ENTRAR_», cortina de caracteres, contador de 6.486,48 h, glitch en los títulos y tarjetas 4Q que se rellenan de blanco con una flecha ↗.
 - 24/11 · Título de la portada más pequeño (56 % del ancho, de 248 a 132 px en 1440) y reloj de arena grande a la derecha. En el móvil va entre el título y los referentes. Motivo: lo pidió Joan.
+- 09/12 · La web cuenta el concepto como una historia con el scroll: **cada carácter es una hora** (6.486 en pantalla) y los mismos caracteres forman «fàcil», «6.486 h», las barras de los programas, los días y el cartel. Motivo: Joan pidió una experiencia visual fluida con narrativa, con el estilo de código y cifrado.
+- 09/12 · Los referentes y el proceso del concepto salen de la web y van a la memoria. Motivo: son dos entregas, y la memoria es la que lleva los referentes (lo dijo Joan).
+- 09/12 · Los botones de la cabecera son enlaces a los capítulos: Investigació → la pregunta, Contextualització → los programas, Conceptualització → el resultado.
 - 24/11 · Los documentos del proyecto siguen las plantillas de clase (CONTEXT, SOUL, INSTRUCTIONS y LOG), con lo que había en CONTEXTO, PERSONALIDAD y MEMORIA fusionado dentro. Cada cambio de la web se apunta en LOG.md. Motivo: lo pidió Joan.
 
 ## Hipótesis (sin comprobar)
@@ -133,11 +140,12 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 - 21–23/11 · Las secciones de la memoria como láminas sueltas en una página aparte: tienen que ir dentro de WEB 1.
 - 21–23/11 · «Villà» en Les 4Q: se cambió por «Antiheroi» («Contra què lluito?»).
 - 21–23/11 · El fondo de manchas desenfocadas del Figma: la web no lo usa.
+- 09/12 · En la web: el manifiesto, el torbellino, las fichas desplegables de los programas y las cinco pantallas de referentes. Se sustituyen por la historia de 6.486 caracteres; los referentes pasan a la memoria.
 
 ## Estado
 | Clase | Entrega | Estado |
 |---|---|---|
-| Daniel | Web publicada | ✅ Publicada y al día (PR #1 a #8). |
+| Daniel | Web publicada | 🟡 Rediseño «Cada caràcter, una hora» en la PR #9, pendiente de que Joan lo revise. |
 | Tona | Prototipo en Figma (WEB 1) | ✅ Secciones integradas y animadas, en Bricolage Grotesque. Hay que revisar los textos. |
 | Tona | Memoria | 🟡 Estructura propuesta. Falta el borrador y saber qué formato pide Tona. |
 | Iván | 1 · Datos (Shrub situation) | ✅ Hecha. No se toca. |
@@ -145,8 +153,9 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 | Iván | 3 · Chat (text-chat copy) | ✅ Funciona con el 27/8/24. |
 
 **Siguiente · Web (Daniel):**
-- [ ] Los botones de la cabecera no llevan a ninguna sección (en el Figma sí). Enlazarlos con scroll a las mismas secciones que en el prototipo.
-- [ ] Idea: referentes en una rejilla de fichas al estilo de aino, con imagen, nombre y un texto que se abre.
+- [ ] Revisar los textos de los seis capítulos de la historia (los escribió Claude) y decir si alguno no suena a Joan.
+- [x] 09/12 · Los botones de la cabecera llevan a los capítulos. En el Figma apuntan a las secciones antiguas: falta decidir si el prototipo se actualiza.
+- ~~Idea: referentes en una rejilla de fichas al estilo de aino~~: desde el 09/12 los referentes van a la memoria.
 - [ ] Idea: contacto y redes en el pie. Faltan los enlaces de Joan.
 - [ ] El README todavía dice «Projecte-Inicial». Faltan el favicon y la imagen para compartir el enlace (og:image).
 - [ ] Ajustar la velocidad del scroll suave si a Joan no le convence (es un número).
@@ -161,7 +170,7 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
   1. Portada y resumen
   2. Introducción y pregunta de investigación
   3. Investigación y datos (telemetría, metodología y resultados)
-  4. Referentes
+  4. Referentes (desde el 09/12 ya no están en la web: solo van aquí)
   5. Concepto e identidad (nolla., blanco y negro, tipografía y guía HOME)
   6. Arquitectura y wireframes
   7. Prototipo en Figma
@@ -187,4 +196,5 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 - `daniel-web/`: capturas de la portada, el reloj de arena con el scroll, el título en cursiva y las secciones con Bricolage.
 - `ivan-p5/`: las plantillas `chat/` y `mapa-recorrido/`, `INSTRUCCIONES.md`, `mapa-gracia-cuadrado.jpg` y `sketches-funcionando.png`.
 - `CONTEXT.md`, `SOUL.md`, `INSTRUCTIONS.md` y `LOG.md`: los documentos del proyecto.
+- `FICHAS-LOOP.md`: una ficha por cada scroll de la web trabajado con la IA, con dónde decide Joan y quién verifica.
 - `archivo/`: los documentos antiguos (CONTEXTO, PERSONALIDAD y MEMORIA), ya fusionados en estos.
