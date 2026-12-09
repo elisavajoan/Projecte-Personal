@@ -1,7 +1,8 @@
 /* =========================================================
    LES HORES EN EL DISSENY · style.css
-   Negro y blanco. La portada, la historia (una escena fija con 6.486
-   caracteres, uno por hora, y los pasos de texto que suben por encima) y el pie.
+   Negro y blanco. Primero el viaje (un túnel de 6.486 caracteres, uno por
+   hora, que se recorre con el scroll) y después la web: portada, investigació,
+   contextualització, conceptualització y el pie.
    ========================================================= */
 
 /* Bricolage Grotesque (variable: peso 200–800, ancho 75–100 %, tamaño óptico 12–96).
@@ -287,26 +288,42 @@ html.cargando .reloj-scroll { opacity: 0; }
 }
 
 /* =========================================================
-   LA HISTÒRIA · Cada caràcter és una hora
-   La escena (canvas) se queda fija mientras los pasos de texto suben por encima.
-   En pantalla ancha las formas van a la derecha y el texto a la izquierda;
-   en vertical, las formas arriba y el texto abajo (script.js usa el mismo corte).
+   MODOS · primero el viaje y, al final, la web
+   Sin JavaScript solo se ve la web. Con JavaScript, la clase de <html> (en-viatge o en-web)
+   la pone el script del <head> según el enlace, antes de pintar nada.
    ========================================================= */
 
-.historia {
+.viatge { display: none; }
+.en-viatge .viatge { display: block; }
+.en-viatge .web,
+.en-viatge .pie,
+.en-viatge .cabecera__menu--web { display: none; }
+.cabecera__menu--viatge { display: none; }
+.en-viatge .cabecera__menu--viatge { display: flex; }
+
+/* =========================================================
+   EL VIATGE · un túnel de 6.486 caracteres que se recorre con el scroll
+   La escena (canvas) se queda fija mientras la página baja: el scroll mueve la cámara.
+   ========================================================= */
+
+.viatge {
   position: relative;
+  height: 1500vh;                     /* lo largo del viaje: unas 14 pantallas de scroll */
   background: var(--negro);
   color: var(--blanco);
 }
 
-.historia__escena {
+.viatge__escena {
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  transition: opacity .7s ease .25s;
 }
-.historia__lienzo {
+.viatge.saliendo .viatge__escena { opacity: 0; }
+
+.viatge__lienzo {
   position: absolute;
   inset: 0;
   display: block;
@@ -314,103 +331,427 @@ html.cargando .reloj-scroll { opacity: 0; }
   height: 100%;
 }
 
-/* Leyenda, como la de un mapa */
-.historia__llegenda {
-  position: absolute;
-  right: var(--margen);
-  bottom: 1.4rem;
-  margin: 0;
-  font-size: clamp(.72rem, .9vw, .85rem);
-  font-weight: 400;
-  letter-spacing: var(--t-s);
-  color: var(--gris-sobre-negro);
-}
-
-/* Las etiquetas de las barras: script.js las coloca encima de cada barra y solo se ven con ellas */
-.programes {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.js .programes {
+/* Un poco de sombra abajo a la izquierda, para que los textos se lean encima del túnel */
+.viatge__ombra {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.js .programes li {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  gap: .6em;
-  align-items: baseline;
-  font-size: clamp(.72rem, .95vw, .95rem);
-  line-height: 1;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity .45s var(--ease-out);
-}
-.js .programes.visible li { opacity: 1; }
-.programes__hores {
-  font-weight: 400;
-  color: var(--gris-sobre-negro);
-  font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(120% 70% at 0% 100%, rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, 0) 70%);
 }
 
-/* Los pasos: suben por encima de la escena, cada uno con su tarjeta negra */
-.historia__pasos {
-  position: relative;
-  z-index: 1;
-  margin-top: -100vh;
-  margin-top: -100svh;
+/* ---------- Paradas: los textos que aparecen por el camino ---------- */
+.parada {
+  position: absolute;
+  left: var(--margen);
+  bottom: var(--margen);
+  width: min(36rem, 46vw);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1rem);
+  transition: opacity .5s ease, transform .9s var(--ease-out), visibility 0s .5s;
+  text-shadow: 0 0 18px #000, 0 0 4px #000;
 }
-.paso {
-  display: flex;
-  align-items: center;
-  min-height: 160vh;
-  padding: var(--cabecera) var(--margen);
+.parada.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
 }
-.paso--final { min-height: 120vh; }
-.paso__tarja {
-  width: min(31vw, 31rem);
-  padding: 1.25rem 1.5rem 1.5rem 0;
-  background: var(--negro);
-}
-.paso__num {
-  margin: 0 0 1.1rem;
-  font-size: clamp(.75rem, .9vw, .85rem);
+
+.parada__num {
+  margin: 0 0 .9rem;
+  font-size: clamp(.8rem, .9vw, .9rem);
   font-weight: 400;
   letter-spacing: var(--t-s);
   color: var(--gris-sobre-negro);
 }
-.paso__titol {
-  margin: 0 0 1.1rem;
-  font-size: clamp(1.9rem, 3.2vw, 3.3rem);
+.parada__titol {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.3vw, 3.3rem);
   font-style: italic;
   line-height: .98;
   letter-spacing: var(--t-xl);
 }
-.paso__titol--tesi { margin: 0; }
-.paso__text {
-  margin: 0;
-  font-size: clamp(1rem, 1.2vw, 1.2rem);
+.parada__text {
+  margin: 1.1rem 0 0;
+  max-width: 30rem;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
   font-weight: 400;
-  line-height: 1.28;
+  line-height: 1.35;
   letter-spacing: var(--t-m);
 }
 
-/* En vertical (móvil, tableta): las formas arriba y la tarjeta abajo, a todo el ancho */
-@media (max-width: 899px), (max-aspect-ratio: 21/20) {
-  /* La tarjeta entra por debajo cuando la forma ya está hecha y se va cuando empieza la siguiente */
-  .paso {
-    align-items: flex-start;
-    min-height: 150vh;
-    min-height: 150svh;
-    padding-top: 56svh;
+/* Cada programa: su nombre en grande y sus cifras */
+.parada__nom {
+  margin: 0;
+  font-size: clamp(3rem, 7.5vw, 7.5rem);
+  font-style: italic;
+  line-height: .9;
+  letter-spacing: var(--t-xxl);
+  white-space: nowrap;
+}
+.parada__xifra {
+  margin: .9rem 0 0;
+  font-size: clamp(1.15rem, 1.9vw, 1.8rem);
+  letter-spacing: var(--t-l);
+  font-variant-numeric: tabular-nums;
+}
+
+/* La primera parada: el título del viaje, en el centro */
+.parada--inici {
+  inset: 0;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  padding: var(--cabecera) var(--margen);
+  text-align: center;
+}
+.parada__petit {
+  margin: 0;
+  font-size: clamp(.85rem, 1vw, 1rem);
+  font-weight: 400;
+  letter-spacing: var(--t-s);
+}
+.parada__gran {
+  margin: 0;
+  max-width: 13em;
+  font-size: clamp(2.4rem, 6.2vw, 6.4rem);
+  font-style: italic;
+  line-height: .92;
+  letter-spacing: var(--t-xxl);
+}
+.parada__pista { margin-top: 1.5rem; }
+
+/* El final: el botón para entrar en la web */
+.parada--final .parada__titol { font-size: clamp(1.7rem, 2.8vw, 2.8rem); }
+.viatge__entrar {
+  margin-top: 1.6rem;
+  padding: .8em 1.5em;
+  font: inherit;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  letter-spacing: var(--t-s);
+  color: var(--negro);
+  background: var(--blanco);
+  border: 1px solid var(--blanco);
+  border-radius: var(--radio-boton);
+  cursor: pointer;
+  text-shadow: none;
+  transition: background-color .25s var(--ease-out), color .25s var(--ease-out);
+}
+.viatge__entrar:hover,
+.viatge__entrar:focus-visible { background: var(--negro); color: var(--blanco); font-style: italic; }
+
+/* ---------- El marcador: en qué día y en qué hora del viaje estás ---------- */
+.viatge__marcador {
+  position: absolute;
+  right: var(--margen);
+  bottom: var(--margen);
+  margin: 0;
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  font-size: .74rem;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-align: right;
+  color: var(--gris-sobre-negro);
+  white-space: pre;
+  text-shadow: 0 0 10px #000;
+}
+.viatge__marcador p { margin: 0; }
+.viatge__marcador [data-marca="programa"] { color: var(--blanco); }
+
+/* =========================================================
+   LA WEB · secciones con toda la información
+   ========================================================= */
+
+.seccio__num {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  font-size: clamp(.85rem, 1vw, .95rem);
+  font-weight: 400;
+  letter-spacing: var(--t-s);
+  color: var(--gris);
+}
+
+/* ---------- 01 · Investigació ---------- */
+.manifiesto {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4rem;
+}
+.manifiesto .seccio__num { margin-bottom: 0; }
+
+.declaracion {
+  margin: 0;
+  max-width: 24em;
+  font-size: clamp(1.9rem, 4.4vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: var(--t-l);
+}
+
+.total { display: grid; gap: 2rem; }
+
+.total__cifra {
+  margin: 0;
+  font-size: clamp(4.5rem, 17vw, 19rem);
+  line-height: .85;
+  letter-spacing: -0.02em;            /* algo más abierto que los titulares: con más, los dígitos grandes se pisan */
+  font-variant-numeric: tabular-nums;
+}
+.total__unidad { font-size: .38em; letter-spacing: 0; }
+
+.total__nota {
+  margin: 0;
+  max-width: 32rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  letter-spacing: var(--t-m);
+}
+
+/* ---------- 02 · Contextualització: los siete programas ---------- */
+.datos {
+  display: flex;
+  flex-direction: column;
+  min-height: auto;
+}
+
+.datos__titulo {
+  margin: 0 0 clamp(2rem, 6vw, 5rem);
+  max-width: 12em;
+  font-size: clamp(2rem, 5vw, 5rem);
+  line-height: .92;
+  letter-spacing: var(--t-xl);
+}
+
+.programas {
+  list-style: none;
+  margin: 0 calc(var(--margen) * -1);     /* las líneas llegan hasta los bordes */
+  padding: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.programa {
+  position: relative;
+  border-bottom: 1px solid var(--linea);
+  transition: background-color .3s ease, color .3s ease;
+}
+
+@media (hover: hover) {
+  .programa:hover {
+    background: var(--negro);
+    color: var(--blanco);
+    --gris: var(--gris-sobre-negro);
+    --linea: rgba(255, 255, 255, .22);
   }
-  .paso__tarja { width: 100%; padding: 1rem 0 .4rem; }
-  .paso__titol { font-size: clamp(1.5rem, 6.4vw, 2.3rem); }
-  .historia__llegenda { top: calc(var(--cabecera) + .1rem); right: auto; bottom: auto; left: var(--margen); }
+}
+
+.programa__cabecera {
+  appearance: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto 1.75rem;
+  grid-template-areas: "nombre horas sesion icono";
+  align-items: center;
+  column-gap: clamp(1rem, 3vw, 3rem);
+  padding: clamp(.9rem, 2vh, 1.6rem) var(--margen);
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.programa__nombre {
+  grid-area: nombre;
+  font-size: clamp(2.2rem, 5.6vw, 5.5rem);
+  line-height: .92;
+  letter-spacing: var(--t-xl);
+}
+
+.programa__horas {
+  grid-area: horas;
+  font-size: clamp(1.4rem, 3.2vw, 3.2rem);
+  letter-spacing: var(--t-l);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 9em;          /* columnas de la misma anchura en todas las filas */
+  text-align: right;
+}
+
+.programa__sesion {
+  grid-area: sesion;
+  min-width: 11rem;
+  color: var(--gris);
+  font-size: 1rem;
+  letter-spacing: var(--t-s);
+  white-space: nowrap;
+}
+
+.programa__icono {
+  grid-area: icono;
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  justify-self: end;
+}
+.programa__icono::before,
+.programa__icono::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+  transition: transform .45s var(--ease-in-out);
+}
+.programa__icono::after { transform: rotate(90deg); }
+.programa.abierto .programa__icono::after { transform: rotate(0deg); }
+
+/* Detalle desplegable (se anima la altura con grid) */
+.js .programa__cuerpo {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .55s var(--ease-in-out), visibility 0s .55s;
+}
+.js .programa.abierto .programa__cuerpo {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.programa__interior {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: var(--margen);
+}
+
+.programa__interior dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.5rem 3rem;
+  max-width: 64rem;
+  margin: 0;
+  padding: .5rem 0 2.25rem;
+}
+.programa__interior dt {
+  margin-bottom: .35rem;
+  font-size: .95rem;
+  letter-spacing: var(--t-s);
+  color: var(--gris);
+}
+.programa__interior dd {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1.4;
+  letter-spacing: var(--t-m);
+}
+
+/* Barra: su largo es la parte de horas respecto al programa con más horas */
+.programa__barra {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 3px;
+  width: calc(var(--parte, 0) * 100%);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.4s var(--ease-out) .25s;
+}
+.programa.in .programa__barra { transform: scaleX(1); }
+
+/* ---------- 03 · Conceptualització: el texto y una imagen fija del túnel ---------- */
+.concepte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--margen);
+  align-items: center;
+}
+.concepte__titol {
+  margin: 0 0 1.6rem;
+  font-size: clamp(2.4rem, 5.6vw, 5.8rem);
+  font-style: italic;
+  line-height: .92;
+  letter-spacing: var(--t-xxl);
+}
+.concepte__p {
+  margin: 0 0 1rem;
+  max-width: 34rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: var(--t-m);
+}
+.concepte__xifres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 2.2rem;
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  color: var(--gris);
+}
+.concepte__xifres li > span {
+  display: block;
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: var(--t-l);
+  color: var(--blanco);
+  font-variant-numeric: tabular-nums;
+}
+.concepte__boto { color: inherit; text-decoration: none; }
+.concepte__tunel {
+  position: relative;
+  align-self: stretch;
+  min-height: 26rem;
+}
+.concepte__tunel canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* =========================================================
+   EL VIATGE Y LA WEB EN EL MÓVIL
+   ========================================================= */
+
+@media (max-width: 720px) {
+  .viatge { height: 1300vh; }
+  .parada { left: var(--margen); right: var(--margen); width: auto; }
+  .parada__titol { font-size: clamp(1.55rem, 7vw, 2.3rem); }
+  .parada__nom { font-size: clamp(2.6rem, 14vw, 4rem); }
+  .viatge__ombra {
+    background: linear-gradient(to top, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .55) 40%, rgba(0, 0, 0, 0) 65%);
+  }
+  /* El marcador sube arriba a la derecha, debajo de la cabecera */
+  .viatge__marcador { top: calc(var(--cabecera) + .25rem); bottom: auto; font-size: .66rem; }
+
+  .concepte { grid-template-columns: minmax(0, 1fr); }
+  .concepte__tunel { min-height: 22rem; order: -1; }
+
+  .programa__cabecera {
+    grid-template-columns: auto 1fr 1.75rem;
+    grid-template-areas:
+      "nombre nombre icono"
+      "horas  sesion sesion";
+    row-gap: .6rem;
+  }
+  .programa__horas { min-width: 0; text-align: left; }
+  .programa__sesion { min-width: 0; justify-self: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parada,
+  .viatge__escena,
+  .programa__cuerpo,
+  .programa__icono::before,
+  .programa__icono::after { transition: none; }
+  .parada { transform: none; }
+  .programa__barra { transform: scaleX(1); transition: none; }
 }
 
 /* =========================================================
