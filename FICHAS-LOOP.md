@@ -21,7 +21,7 @@
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 14 | 🟡 En revisión (PR #13): un pasillo escaneado como una nube de puntos, como las imágenes de Joan |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 14 | ✅ Publicado (PR #13): un pasillo escaneado como una nube de puntos, como las imágenes de Joan |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 4 | ✅ |
 
@@ -240,7 +240,7 @@
 | 11 · 14/12 | Joan pide una estética como sus dos imágenes de nube de puntos: un camino más tangible y orgánico, con curvas e imperfecciones, en blanco y negro. El valle pasa a ser un pasillo escaneado ([00f678a](https://github.com/elisavajoan/Projecte-Personal/commit/00f678a)) | Los puntos, dibujados uno a uno como caracteres, quedaban sueltos y no hacían paredes | Se dibujan en una rejilla de caracteres: en cada casilla, el punto más cercano |
 | 12 · 14/12 | Medida de fps | Con una imagen por casilla, 27–34 fps en el ordenador | Una línea de texto por fila y tono de gris: peor tramo 37 en el ordenador (el valle, 46) y 54 en el móvil (el valle, 56) |
 | 13 · 14/12 | Capturas | Hileras de caracteres iguales («33333»); la nube, demasiado uniforme y clara, tapaba el marcador y la cabecera | Mejor azar por casilla, más contraste y más agujeros, y sombra detrás del marcador y la cabecera |
-| 14 · 14/12 | Capturas en el móvil, con «reducir movimiento» y del paso a la portada | Se lee el pasillo; la portada sigue siendo la pantalla del final | 🟡 [PR #13](https://github.com/elisavajoan/Projecte-Personal/pull/13), pendiente del Merge |
+| 14 · 14/12 | Capturas en el móvil, con «reducir movimiento» y del paso a la portada | Se lee el pasillo; la portada sigue siendo la pantalla del final | ✅ [PR #13](https://github.com/elisavajoan/Projecte-Personal/pull/13) |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
