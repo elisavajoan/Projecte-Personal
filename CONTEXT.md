@@ -43,13 +43,14 @@ Una imagen: «un reloj de arena hecho de código: el tiempo que no se ve, cayend
 - **Marca:** «nolla.» (logo en `logo*.png` del repositorio). El logo original no se retoca.
 - **Color:** blanco y negro puro (`#000` y `#fff`), con bandas oscuras y claras que se alternan. Los grises son solo para texto secundario (`#9a9a9a` sobre negro y `#666` sobre blanco).
 - **Tipografía:** **Bricolage Grotesque** en la web (desde el 21/11, dentro del repositorio en `fonts/`, sin Google Fonts) y en el Figma (desde el 23/11). No tiene cursiva propia: en la web el navegador genera la inclinación y en el Figma Bold Oblique e Italic pasaron a Bold y Regular. Los caracteres de código (entrada y torbellino) van en monoespaciada (IBM Plex Mono en el Figma).
-- **Lenguaje gráfico:** caracteres de código y arte ASCII. Desde el 09/12, en la web **cada carácter es una hora**: el viaje es un valle de caracteres con relieve; el camino son 6.486 caracteres, uno por hora, y cada fila es un día de 24 horas. Las montañas, de puntos y con curvas de nivel, son tan altas como las horas de cada programa. Hay un reloj de arena hecho de caracteres, efectos de descodificación del texto y cascadas de caracteres. El tiempo se representa con caracteres que caen.
+- **Lenguaje gráfico:** caracteres de código y arte ASCII. Desde el 09/12, en la web **cada carácter es una hora**: desde el 14/12, el viaje es un pasillo de caracteres que parece escaneado, como una nube de puntos, con curvas, paredes irregulares, agujeros y bordes rotos; el camino son 6.486 caracteres por el suelo, uno por hora, y cada fila es un día de 24 horas. El techo de cada tramo es tan alto como las horas de su programa. Hay un reloj de arena hecho de caracteres, efectos de descodificación del texto y cascadas de caracteres. El tiempo se representa con caracteres que caen.
 - **Curvas de movimiento:** `cubic-bezier(.16, 1, .3, 1)` para las salidas y `cubic-bezier(.77, 0, .18, 1)` para las transiciones (variables `--ease-out` y `--ease-in-out` en `style.css`).
 - **Idioma de la web y del Figma:** catalán.
 
 ## Referentes
 - **aino.agency:** la entrada con caracteres ASCII que reaccionan al ratón y dan paso a un espacio blanco y limpio, y la estructura del pie. Es el referente principal. No: su contenido de agencia.
-- **Mesh 3D:** el scrollytelling que convierte estadísticas frías en una experiencia. Desde el 09/12, la web empieza con un viaje como el de [The state of the gallery](https://mesh3d.gallery/the-state-of-the-gallery) («scroll to dive in»). No: el 3D realista ni el color. (Claude no puede abrir mesh3d.gallery desde su entorno. Su ficha en la galería lo describe como un viaje por un valle oscuro de partículas verdes que brillan, con curvas de nivel en las colinas y cifras grandes hechas de partículas detrás de cada texto; el 09/12 el viaje pasó a ser un valle así, en blanco y negro.)
+- **Mesh 3D:** el scrollytelling que convierte estadísticas frías en una experiencia. Desde el 09/12, la web empieza con un viaje como el de [The state of the gallery](https://mesh3d.gallery/the-state-of-the-gallery) («scroll to dive in»). No: el 3D realista ni el color. (Claude no puede abrir mesh3d.gallery desde su entorno. Su ficha en la galería lo describe como un viaje por un valle oscuro de partículas verdes que brillan, con curvas de nivel en las colinas y cifras grandes hechas de partículas detrás de cada texto; el 09/12 el viaje pasó a ser un valle así, en blanco y negro, y el 14/12, un pasillo de nube de puntos.)
+- **Escaneos de nube de puntos (14/12):** dos imágenes que pasó Joan, un pasillo y un vagón de metro escaneados como nubes de puntos, con los bordes rotos. De ahí sale el pasillo del viaje: un camino tangible y orgánico, con curvas e imperfecciones. No: el azul de los bordes (la web es blanco y negro).
 - **Pinnacl** (pinnacl.co): las cifras de impacto encabezan la jerarquía, con bloques numerados y un diseño oscuro.
 - **State of AI Design** (stateofaidesign.com): la estructura de revista digital por capítulos. No: las encuestas a terceros (aquí los datos son de una sola persona).
 - **Studio Mirage** (studiomirage.io/works/ubisoft): miles de piezas individuales que forman un monumento común, como los caracteres que forman el reloj y el torbellino.
@@ -58,25 +59,25 @@ Una imagen: «un reloj de arena hecho de código: el tiempo que no se ve, cayend
 ## Las tres clases y sus entregas
 
 ### Daniel · Web con IA (código)
-- **Entrega:** la web publicada: primero un viaje visual por un túnel de horas y, al final, la web con toda la información (desde el 09/12). Los referentes y el proceso del concepto van a la memoria de Tona.
+- **Entrega:** la web publicada: primero un viaje visual por un pasillo de horas y, al final, la web con toda la información (desde el 09/12). Los referentes y el proceso del concepto van a la memoria de Tona.
 - **Repositorio:** https://github.com/elisavajoan/Projecte-Personal · **Web (GitHub Pages):** https://elisavajoan.github.io/Projecte-Personal/
 - **Tecnología:** HTML, CSS y JavaScript sin frameworks (`index.html`, `style.css`, `script.js`). Las capturas de los referentes siguen en `images/*.webp`, aunque desde el 09/12 la web ya no las usa.
 - **Estructura de la web (de arriba abajo):**
   1. `#entrada`: pantalla de carga negra con el reloj de arena de caracteres que gira, la barra «=», «CARREGANT n %», «CLICA PER COMENÇAR» y una cascada de caracteres que descubre el viaje.
   2. Cabecera fija. Durante el viaje, «Salta el viatge →»; en la web, tres enlaces: Investigació (`#investigacio`) · Contextualització (`#contextualitzacio`) · Conceptualització (`#conceptualitzacio`).
-  3. `#viatge` (el viaje, unas 14 pantallas de scroll): un valle de caracteres, como el viaje de Mesh 3D. El camino son 6.486 caracteres, uno por hora: cada fila es un día de 24 horas (las de la noche, más oscuras) y cada programa es un tramo, tan largo como sus horas y hecho con las letras de su nombre. A los dos lados, montañas de puntos con curvas de nivel, tan altas como las horas de cada programa. La cámara avanza con el scroll. Por el camino:
+  3. `#viatge` (el viaje, unas 14 pantallas de scroll): desde el 14/12, un pasillo de caracteres que parece escaneado, como una nube de puntos (antes, un valle como el viaje de Mesh 3D). Paredes y techo con curvas, agujeros y bordes rotos. Por el suelo, con baches, va el camino: 6.486 caracteres, uno por hora; cada fila es un día de 24 horas (las de la noche, más oscuras) y cada programa es un tramo, tan largo como sus horas y hecho con las letras de su nombre. El techo de cada tramo es tan alto como las horas de su programa. La cámara avanza con el scroll. Por el camino:
      - «Un viatge per les hores que no es veuen» y «Desplaça't per endinsar-t'hi ↓».
      - La pregunta, con la palabra «fàcil» hecha de caracteres.
      - «“Fàcil” són 6.486,48 hores», con «6.486 h» al principio del camino.
-     - Cada programa: su nombre flotando en el túnel y una parada con sus horas, su parte del total, sus días y una frase de su ficha.
+     - Cada programa: su nombre flotando en el pasillo y una parada con sus horas, su parte del total, sus días y una frase de su ficha.
      - «270 dies sense parar, de dia i de nit» al acabar el camino de horas.
      - El cartel «La Importància / Del Temps» y el botón «Entra a la web».
      Abajo a la derecha (arriba en el móvil), un marcador: DIA, HORA, una barra y el programa. Al ir deprisa los caracteres se cifran; el ratón los aparta y los descifra. Con «reducir movimiento», la cámara salta de parada en parada.
   4. La web (`#web`), con toda la información. Se llega con «Entra a la web», con «Salta el viatge» o con un enlace a una de sus secciones:
-     - `#portada`: desde el 09/12, la misma pantalla del final del viaje: el cartel «La Importància Del Temps» hecho de caracteres al fondo del valle, la frase «El resultat es veu en un segon. Arribar-hi costa 6.486 hores.», el marcador completo y «Investigació · Contextualització · Conceptualització ↓». Al bajar, la cámara atraviesa el cartel.
+     - `#portada`: desde el 09/12, la misma pantalla del final del viaje: el cartel «La Importància Del Temps» hecho de caracteres al fondo del pasillo, la frase «El resultat es veu en un segon. Arribar-hi costa 6.486 hores.», el marcador completo y «Investigació · Contextualització · Conceptualització ↓». Al bajar, la cámara atraviesa el cartel.
      - `#investigacio`: la pregunta («I tu, de què treballaràs?…») y el total, 6.486,48 h en 270 días seguidos.
      - `#contextualitzacio`: los siete programas con sus horas, la sesión media, la barra y la ficha desplegable (patrón de sesión, picos y tendencia).
-     - `#conceptualitzacio`: «Cada caràcter, una hora.», la explicación del camino y el valle, las cifras (6.486 caracteres, 270 días, 7 tramos), una imagen fija del valle y «Torna a fer el viatge ↺».
+     - `#conceptualitzacio`: «Cada caràcter, una hora.», la explicación del camino y el pasillo, las cifras (6.486 caracteres, 270 días, 7 tramos), una imagen fija del pasillo y «Torna a fer el viatge ↺».
   5. `#pie`: el pie al estilo de aino con «Les Hores En El Disseny · BCN · Elisava · Investigació, contextualització i conceptualització · 2026», los enlaces a las tres secciones y «Torna a fer el viatge».
   - Un reloj de arena pequeño, fijo arriba a la izquierda, gira y se vacía con el scroll. Se ve siempre (desde el 09/12 ya no hay reloj grande en la portada).
 
@@ -126,6 +127,7 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 - 09/12 · Los referentes y el proceso del concepto salen de la web y van a la memoria. Motivo: son dos entregas, y la memoria es la que lleva los referentes (lo dijo Joan).
 - 09/12 · La web empieza con un viaje por un túnel hecho con las horas (cada carácter, una hora; cada anillo, un día), como el viaje de Mesh 3D, y al final se entra en la web con toda la información. Motivo: lo pidió Joan («que la web sea un viaje como este referente»). Sustituye la historia de caracteres que cambian de forma, que no llegó a fusionarse.
 - 09/12 · El viaje es un valle con relieve, como el del referente: el camino de horas y montañas de puntos con curvas de nivel, tan altas como las horas de cada programa. En blanco y negro, no en verde. Motivo: lo pidió Joan («que calques el diseño del viaje del referente con el relieve»).
+- 14/12 · El viaje es un pasillo escaneado como una nube de puntos, como las dos imágenes que pasó Joan (un pasillo y un vagón de metro): paredes y techo de caracteres con curvas, agujeros y bordes rotos, suelo con baches por donde pasan las horas y el techo de cada tramo tan alto como las horas de su programa. En blanco y negro. Motivo: lo pidió Joan («busques más una estetica como este referente el cual crea un camino más tangible y organico con curvas i imperfecciones en el terreno pero codificado en blanco i negro»).
 - 09/12 · La portada de la web es la misma pantalla del final del viaje: al pulsar «Entra a la web» desde el final, la pantalla se queda igual y solo el botón cambia por la pista de las secciones. Motivo: lo pidió Joan («quiero que la pantalla del inicio sea la pantalla del final del viaje»).
 - 09/12 · Los botones de la cabecera llevan a las secciones de la web: Investigació → la pregunta y el total, Contextualització → los programas, Conceptualització → el concepto. Durante el viaje, la cabecera solo tiene «Salta el viatge».
 - 24/11 · Los documentos del proyecto siguen las plantillas de clase (CONTEXT, SOUL, INSTRUCTIONS y LOG), con lo que había en CONTEXTO, PERSONALIDAD y MEMORIA fusionado dentro. Cada cambio de la web se apunta en LOG.md. Motivo: lo pidió Joan.
@@ -151,11 +153,12 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 - 09/12 · La historia «Cada caràcter, una hora» (los mismos caracteres formando «fàcil», barras, días y el cartel): se cambió por el viaje antes de fusionarse.
 - 09/12 · En la portada, el título grande en blanco y el reloj de arena grande: la portada pasa a ser la pantalla del final del viaje.
 - 09/12 · El túnel de anillos que giraba en espiral: el viaje pasa a ser un valle con relieve, como el del referente.
+- 14/12 · El valle con montañas de puntos y curvas de nivel: el viaje pasa a ser un pasillo de nube de puntos, como los escaneos que pasó Joan.
 
 ## Estado
 | Clase | Entrega | Estado |
 |---|---|---|
-| Daniel | Web publicada | ✅ Publicada y al día (PR #1 a #12). Desde el 09/12, con el viaje y la web nueva; el espiral gira más y va más fluido (PR #10). La portada es la pantalla del final del viaje (PR #11). El viaje es un valle con relieve, como el del referente (PR #12). Faltan por revisar los textos de las paradas. |
+| Daniel | Web publicada | ✅ Publicada y al día (PR #1 a #12). Desde el 09/12, con el viaje y la web nueva; el espiral gira más y va más fluido (PR #10). La portada es la pantalla del final del viaje (PR #11). El viaje es un valle con relieve, como el del referente (PR #12). En revisión: el viaje como un pasillo de nube de puntos (PR #13). Faltan por revisar los textos de las paradas. |
 | Tona | Prototipo en Figma (WEB 1) | ✅ Secciones integradas y animadas, en Bricolage Grotesque. Hay que revisar los textos. |
 | Tona | Memoria | 🟡 Estructura propuesta. Falta el borrador y saber qué formato pide Tona. |
 | Iván | 1 · Datos (Shrub situation) | ✅ Hecha. No se toca. |
