@@ -161,6 +161,24 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 14/12 · El camino como un escaneo de nube de puntos
+
+QUIERO: «busques más una estetica como este referente el cual crea un camino más tangible y organico con curvas i imperfecciones en el terreno pero codificado en blanco i negro» (dos imágenes: un pasillo y un vagón de metro escaneados como nubes de puntos, con los bordes rotos).
+
+SERÁ BUENO SI:
+- El viaje es por un pasillo que parece escaneado: paredes y techo hechos de puntos, con curvas, agujeros y bordes irregulares, no una forma geométrica perfecta.
+- El suelo tiene imperfecciones (baches) y el camino de las horas va por encima.
+- Sigue siendo blanco y negro y de caracteres, con los datos de verdad: el camino son las 6.486 horas y el techo de cada tramo sale de las horas de su programa.
+- Las palabras, el marcador y los textos se leen; la portada sigue siendo la pantalla del final del viaje.
+- Va fluido, medido con el mismo script que el valle.
+
+NO SIRVE SI:
+- Los puntos quedan sueltos y no se lee un pasillo.
+- La nube tapa el marcador, la cabecera o los textos.
+- Va a tirones en el ordenador o en el móvil.
+
+LO SABRÉ PORQUE: hago el viaje entero en el ordenador, en el móvil y con «reducir movimiento», y lo comparo con las dos imágenes de referencia.
+
 ## 09/12 · El viaje por un valle con relieve
 
 QUIERO: «que calques el diseño del viaje del referente con el relieve» (Mesh 3D, The state of the gallery: un viaje por un valle de partículas, con curvas de nivel en las colinas y cifras grandes hechas de partículas).

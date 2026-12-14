@@ -10,7 +10,7 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261209e">
+  <link rel="stylesheet" href="style.css?v=20261214a">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
        lleva a una sección de la web (#portada, #investigacio…), la web directamente. -->
@@ -46,11 +46,11 @@
   <canvas class="reloj-scroll" aria-hidden="true"></canvas>
 
   <!-- ============ EL VIATGE ============
-       Un valle de caracteres, como el viaje de Mesh 3D. El camino son las 6.486 horas de los datos: cada
-       carácter es una hora y cada fila, un día de 24 horas (las de la noche, más oscuras). A los lados,
-       montañas de puntos con curvas de nivel. Con el scroll se avanza por el valle (lo dibuja script.js).
-       El valle tiene un tramo por programa, tan largo como sus horas, y sus montañas son tan altas como
-       sus horas. Por el camino aparecen las paradas
+       Un pasillo hecho de caracteres, como un escaneo 3D de nube de puntos: paredes y techo orgánicos,
+       con baches, agujeros y bordes rotos, y un camino con curvas. El suelo son las 6.486 horas de los
+       datos: cada carácter es una hora y cada fila, un día de 24 horas (las de la noche, más oscuras).
+       Con el scroll se avanza por el pasillo (lo dibuja script.js). Tiene un tramo por programa, tan
+       largo como sus horas y con el techo tan alto como sus horas. Por el camino aparecen las paradas
        (los textos de abajo); script.js decide en qué punto del viaje se ve cada una.
        Al final, «Entra a la web» lleva a la web con toda la información. -->
   <section class="viatge" id="viatge" aria-label="El viatge per les hores">
@@ -149,7 +149,7 @@
   <!-- ============ LA WEB · toda la información ============ -->
   <main class="web" id="web">
 
-    <!-- Portada: la misma pantalla del final del viaje. Al fondo del valle, el cartel
+    <!-- Portada: la misma pantalla del final del viaje. Al fondo del pasillo, el cartel
          «La Importància Del Temps» hecho de caracteres (lo dibuja script.js), la frase del final
          y el marcador con el viaje completo. Donde estaba «Entra a la web», la pista de lo que viene.
          El título de verdad está escondido para los lectores de pantalla: el que se ve es el del lienzo. -->
@@ -186,7 +186,7 @@
 
     <!-- 02 · Contextualització: los datos de cada programa.
          Para cambiar un dato: edita data-horas (con punto decimal) y el número que se ve.
-         El valle del viaje, las barras y el total se actualizan solos a partir de data-horas. -->
+         El pasillo del viaje, las barras y el total se actualizan solos a partir de data-horas. -->
     <section class="banda banda--clara datos" id="contextualitzacio">
       <p class="seccio__num" data-decode data-velocidad="8" data-duracion="500">02 · Contextualització</p>
       <h2 class="datos__titulo" data-decode data-velocidad="14" data-duracion="1000">Hores acumulades en cada programa</h2>
@@ -329,7 +329,7 @@
         <p class="seccio__num" data-decode data-velocidad="8" data-duracion="500">03 · Conceptualització</p>
         <h2 class="concepte__titol" data-decode data-velocidad="14" data-duracion="900">Cada caràcter, una hora.</h2>
         <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El viatge és un camí fet amb les <span data-total-enter>6.486</span> hores que he passat dins dels programes. Cada caràcter és una hora i cada fila, un dia de 24 hores. Les hores de nit són les més fosques.</p>
-        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El camí travessa una vall amb set trams, un per programa, tan llargs com les seves hores. Les muntanyes de cada tram són tan altes com les seves hores. Al final hi ha el cartell: el resultat, que es veu en un segon.</p>
+        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El camí passa per un passadís amb set trams, un per programa, tan llargs com les seves hores. Com més hores, més alt és el sostre. Al final hi ha el cartell: el resultat, que es veu en un segon.</p>
         <ul class="concepte__xifres">
           <li><span data-decode data-velocidad="30" data-duracion="800" data-total-enter>6.486</span> caràcters</li>
           <li><span data-decode data-velocidad="30" data-duracion="800" data-dias>270</span> dies</li>
@@ -380,6 +380,6 @@
   </footer>
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261209e"></script>
+  <script src="script.js?v=20261214a"></script>
 </body>
 </html>
