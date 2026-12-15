@@ -370,8 +370,8 @@ body {
   position: absolute;
   inset: 0;
   margin: 0;
-  font-size: clamp(3.4rem, 11.5vw, 13rem);
-  font-weight: 400;
+  font-size: clamp(3.2rem, 10.5vw, 12rem);
+  font-weight: 800;               /* en bold (lo pidió Joan el 15/12) */
   line-height: .9;
   letter-spacing: var(--t-xl);
   pointer-events: none;

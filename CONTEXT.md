@@ -66,7 +66,7 @@ Una imagen: «un reloj de arena hecho de código: el tiempo que no se ve, cayend
   1. Desde el 15/12 no hay pantalla de carga al principio: la web empieza directamente con el viaje. La antigua pantalla de carga (`#entrada`) sale al final del viaje (ver abajo).
   2. Cabecera fija. Durante el viaje, vacía (desde el 15/12 no hay «Salta el viatge»); en la web, tres enlaces: Investigació (`#investigacio`) · Contextualització (`#contextualitzacio`) · Conceptualització (`#conceptualitzacio`).
   3. `#viatge` (el viaje, unas 14 pantallas de scroll): desde el 14/12, un pasillo de caracteres que parece escaneado, como una nube de puntos (antes, un valle como el viaje de Mesh 3D). Paredes y techo con curvas, agujeros y bordes rotos. Por el suelo, con baches, va el camino: 6.486 caracteres, uno por hora; cada fila es un día de 24 horas (las de la noche, más oscuras) y cada programa es un tramo, tan largo como sus horas y hecho con las letras de su nombre. El techo de cada tramo es tan alto como las horas de su programa. La cámara avanza con el scroll. Por el camino:
-     - Desde el 15/12, la composición del principio de The state of the gallery (Mesh 3D): «Les Hores» grande arriba a la izquierda, «En El Disseny» grande abajo a la derecha y, en el centro, «Un viatge per les 6.486 hores que hi ha darrere del disseny: set programes, 270 dies sense parar. Desplaça't per endinsar-t'hi ↓» en mayúsculas pequeñas. El marcador se esconde mientras tanto.
+     - Desde el 15/12, la composición del principio de The state of the gallery (Mesh 3D): «Les Hores» grande y en bold arriba a la izquierda, «En El Disseny» grande y en bold abajo a la derecha y, en el centro, «Un viatge per les 6.486 hores que hi ha darrere del disseny: set programes, 270 dies sense parar. Desplaça't per endinsar-t'hi ↓» en mayúsculas pequeñas. El marcador se esconde mientras tanto.
      - La pregunta, con la palabra «fàcil» hecha de caracteres.
      - «“Fàcil” són 6.486,48 hores», con «6.486 h» al principio del camino.
      - Cada programa: su nombre flotando en el pasillo y una parada con sus horas, su parte del total, sus días y una frase de su ficha.
@@ -156,12 +156,13 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 - 09/12 · En la portada, el título grande en blanco y el reloj de arena grande: la portada pasa a ser la pantalla del final del viaje.
 - 09/12 · El túnel de anillos que giraba en espiral: el viaje pasa a ser un valle con relieve, como el del referente.
 - 14/12 · El valle con montañas de puntos y curvas de nivel: el viaje pasa a ser un pasillo de nube de puntos, como los escaneos que pasó Joan.
+- 15/12 · Al final del viaje, la foto de Joan hecha de caracteres y, después, una cabeza calva de maniquí robot sin ojos ni cara en lugar del reloj de arena: se probaron y Joan prefirió el reloj de arena («deja el reloj de arena como antes»).
 - 15/12 · El título grande «Un viatge per les hores que no es veuen», el reloj de arena pequeño de arriba a la izquierda y el botón «Salta el viatge»: los quitó Joan.
 
 ## Estado
 | Clase | Entrega | Estado |
 |---|---|---|
-| Daniel | Web publicada | ✅ Publicada y al día (PR #1 a #14). Desde el 09/12, con el viaje y la web nueva; el espiral gira más y va más fluido (PR #10). La portada es la pantalla del final del viaje (PR #11). El viaje es un valle con relieve, como el del referente (PR #12). Desde el 14/12, el viaje es un pasillo escaneado como una nube de puntos (PR #13). Desde el 15/12, sin reloj pequeño y sin «Salta el viatge» (PR #14). En revisión: el viaje empieza con el título partido en dos y acaba en la pantalla del reloj de arena (PR #15). Faltan por revisar los textos de las paradas. |
+| Daniel | Web publicada | ✅ Publicada y al día (PR #1 a #15). Desde el 09/12, con el viaje y la web nueva; el espiral gira más y va más fluido (PR #10). La portada es la pantalla del final del viaje (PR #11). El viaje es un valle con relieve, como el del referente (PR #12). Desde el 14/12, el viaje es un pasillo escaneado como una nube de puntos (PR #13). Desde el 15/12, sin reloj pequeño y sin «Salta el viatge» (PR #14). Desde el 15/12, el viaje empieza con el título partido en dos y acaba en la pantalla del reloj de arena (PR #15). Faltan por revisar los textos de las paradas. |
 | Tona | Prototipo en Figma (WEB 1) | ✅ Secciones integradas y animadas, en Bricolage Grotesque. Hay que revisar los textos. |
 | Tona | Memoria | 🟡 Estructura propuesta. Falta el borrador y saber qué formato pide Tona. |
 | Iván | 1 · Datos (Shrub situation) | ✅ Hecha. No se toca. |
