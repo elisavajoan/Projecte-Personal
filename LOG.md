@@ -176,8 +176,8 @@ Cambios: [1c18845](https://github.com/elisavajoan/Projecte-Personal/commit/1c188
 
 ## 15/12 · El título del principio, en bold
 Petición: «quiero las letras en BOLD».
-Criterio: INSTRUCTIONS · 15/12 «Principio y final del viaje». «Les Hores / En El Disseny» pasa a Bricolage Grotesque en bold (800), un poco más pequeño para que quepa igual. 1 vuelta. 🟡 En revisión en la [PR #16](https://github.com/elisavajoan/Projecte-Personal/pull/16).
-Cambios: [5189d4f](https://github.com/elisavajoan/Projecte-Personal/commit/5189d4f) · [PR #16](https://github.com/elisavajoan/Projecte-Personal/pull/16)
+Criterio: INSTRUCTIONS · 15/12 «Principio y final del viaje». «Les Hores / En El Disseny» pasa a Bricolage Grotesque en bold (800), un poco más pequeño para que quepa igual. 1 vuelta. ✅ Publicado el 15/12: Joan pidió fusionarlo solo con el título («no fusionala con el texto pero sin lop del robot i deja el reloj de arena como antes»).
+Cambios: [74c3519](https://github.com/elisavajoan/Projecte-Personal/commit/74c3519) · [PR #16](https://github.com/elisavajoan/Projecte-Personal/pull/16)
 
 ## 15/12 · La foto de Joan al final: probada y descartada
 Petición: «PODRIAMOS SUBSTIRUIR EL RELOJ DEL FINAL POR UNA FOTO MIA CON EL EFECTO ESTE DE CODIFIACION?».
