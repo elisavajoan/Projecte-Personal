@@ -1552,8 +1552,8 @@
 
   const TEXTO_BOTON = 'CLICA PER ENTRAR A LA WEB';
 
-  /* La pantalla del final del viaje: la antigua pantalla de carga, que desde el 15/12 sale al llegar al
-     final del viaje y no al principio. En lugar del reloj de arena, la foto de Joan hecha de caracteres.
+  /* La pantalla del final del viaje: la antigua pantalla de carga (el reloj de arena de caracteres que
+     gira con el ratón), que desde el 15/12 sale al llegar al final del viaje y no al principio.
      Al hacer clic, una cascada de caracteres descubre la web. Si se vuelve a subir, se va.
      Devuelve { mostrar(), ocultar() }. */
   function crearPantallaFinal() {
@@ -1584,7 +1584,6 @@
       prof = new Float32Array(cols * filas);
       brillo = new Uint8Array(cols * filas).fill(255);
       rejilla = { cols, filas, cw, ch, celdas, prof };
-      muestrear();
       const w = Math.max(1, Math.round(cw * dpr)), h = Math.max(1, Math.round(ch * dpr));
       atlas = crearAtlas(w, h, (c, x, y, cod) => {
         c.fillStyle = '#fff';
@@ -1601,96 +1600,11 @@
       ctx.drawImage(atlas.lienzo, sx, sy, atlas.w, atlas.h, Math.round(c * cw * dpr), Math.round(f * ch * dpr), atlas.w, atlas.h);
     }
 
-    // --- La figura: la foto de Joan hecha de caracteres (desde el 15/12; antes, el reloj de arena) ---
-    // Va en una rejilla propia, con caracteres de la mitad de tamaño que los textos, para que haya
-    // detalle (unas 100 filas). Cada casilla toma la luz de su trozo de foto: cuanta más luz, más denso
-    // y más blanco es el carácter. Al salir la pantalla, se descodifica de arriba abajo, entre ruido.
-    // Se pinta con una línea de texto por fila y tono de gris, como el pasillo, para que vaya fluido.
-    const foto = new Image();
-    let luzFoto = null, espera = null, codFoto = null;
-    let fx0 = 0, fy0 = 0, fCols = 0, fFilas = 0, fcw = 4, fch = 8, ftam = 6;
-    const nFoto = RAMPA_ESCENA.length;
-    const GRISES_FOTO = ['#333333', '#555555', '#7a7a7a', '#a0a0a0', '#cccccc', '#ffffff'];   // seis tonos, de oscuro a blanco
-    const NG = GRISES_FOTO.length;
-    function muestrear() {
-      if (!foto.complete || !foto.naturalWidth || !rejilla) return;
-      const W = window.innerWidth, H = window.innerHeight;
-      const prop = foto.naturalWidth / foto.naturalHeight;
-      ftam = tam * 0.5;
-      ctx.font = `500 ${ftam * dpr}px ${FUENTE_MOSAICO}`;
-      fcw = ctx.measureText('M').width / dpr;
-      fch = ftam * 1.3;
-      const alto = H - 6 * ch;                         // entre la cabecera y el aviso de abajo
-      fFilas = Math.floor(alto / fch);
-      fCols = Math.round(fFilas * fch * prop / fcw);
-      if (fCols * fcw > W - 2 * cw) { fCols = Math.floor((W - 2 * cw) / fcw); fFilas = Math.round(fCols * fcw / prop / fch); }
-      fx0 = Math.round((W - fCols * fcw) / 2);
-      fy0 = Math.round((H - fFilas * fch) / 2);
-      const c = document.createElement('canvas');
-      c.width = fCols; c.height = fFilas;
-      const g = c.getContext('2d', { willReadFrequently: true });
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(foto, 0, 0, fCols, fFilas);
-      const px = g.getImageData(0, 0, fCols, fFilas).data;
-      luzFoto = new Float32Array(fCols * fFilas);
-      espera = new Float32Array(fCols * fFilas);
-      codFoto = new Array(fCols * fFilas);
-      for (let i = 0; i < luzFoto.length; i++) {
-        // images/joan.webp ya viene preparada: el fondo claro de la foto, en negro (0), y la persona más
-        // nítida, con sus tonos repartidos (ecualizados) y las sombras más oscuras, para que se lea la cara.
-        const l = px[i * 4] / 255;
-        luzFoto[i] = l;
-        codFoto[i] = RAMPA_ESCENA[Math.max(1, Math.round(l * (nFoto - 1)))];
-        espera[i] = 200 + (Math.floor(i / fCols) / fFilas) * 900 + Math.random() * 450;
-      }
-    }
-    foto.onload = () => { muestrear(); if (sinMovimiento && fase === 'lista') pintarQuieto(); };
-    foto.src = 'images/joan.webp';
-
-    // Pinta la foto. corte: px (CSS) por encima de los cuales ya se ve la web (la cascada); banda: px de la franja
-    function pintarFoto(t, corte = -1, banda = 0) {
-      if (!luzFoto) return;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalAlpha = 1;
-      ctx.font = `500 ${ftam * dpr}px ${FUENTE_MOSAICO}`;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      const R2 = Math.pow(7 * ch, 2);                  // el ratón alborota los caracteres cerca
-      const linea = GRISES_FOTO.map(() => new Array(fCols));
-      for (let f = 0; f < fFilas; f++) {
-        const y = fy0 + f * fch;
-        const enBanda = corte >= 0 ? (corte - y) / banda : -1;   // 0..1 dentro de la franja de la cascada
-        if (enBanda >= 1) continue;
-        for (let n = 0; n < NG; n++) linea[n].fill(' ');
-        let hay = 0;
-        const dy2 = (y - raton.py) * (y - raton.py);
-        for (let c = 0; c < fCols; c++) {
-          const i = f * fCols + c;
-          const l = luzFoto[i];
-          if (l < 0.05) continue;                        // lo más oscuro queda en negro
-          const d = t - espera[i];
-          if (d < 0) continue;
-          if (enBanda > 0 && Math.random() < enBanda) continue;
-          const x = fx0 + c * fcw;
-          const cerca = dy2 + (x - raton.px) * (x - raton.px) < R2 && Math.random() < 0.4;
-          // primero ruido; después, el carácter de su luz (y de vez en cuando vuelve a cifrarse)
-          const car = d < 380 || cerca || enBanda > 0 || Math.random() < 0.004
-            ? RAMPA[Math.floor(Math.random() * 40)] : codFoto[i];
-          const tono = Math.min(NG - 1, Math.floor(l * NG));
-          linea[tono][c] = car;
-          hay |= 1 << tono;
-        }
-        for (let n = 0; n < NG; n++) {
-          if (!(hay & (1 << n))) continue;
-          ctx.fillStyle = GRISES_FOTO[n];
-          ctx.fillText(linea[n].join(''), Math.round(fx0 * dpr), Math.round(y * dpr));
-        }
-      }
-    }
-
-    function figura() {
-      celdas.fill(0);
+    // --- La figura: el reloj de arena (ver crearRelojArena) ---
+    const reloj = crearRelojArena(170, 320, 36);
+    function figura(forma, giro, inclina) {
       brillo.fill(255);
+      reloj.dibujar(rejilla, forma, giro, inclina);
     }
 
     // --- Textos sobre la rejilla ---
@@ -1712,13 +1626,13 @@
     // --- Estado ---
     let fase = 'oculta';                    // oculta → lista → saliendo
     let t0 = 0, tClic = 0, corriendo = false;
-    const raton = { x: 0.5, y: 0.5, cx: -99, cy: -99, px: -1e4, py: -1e4 };
+    let giro = 0, inclina = 0.3, giroVel = 0.5;
+    const raton = { x: 0.5, y: 0.5, cx: -99, cy: -99 };
     const DUR_BARRA = 1200;
 
     window.addEventListener('pointermove', e => {
       raton.x = e.clientX / window.innerWidth; raton.y = e.clientY / window.innerHeight;
       raton.cx = e.clientX / cw; raton.cy = e.clientY / ch;
-      raton.px = e.clientX; raton.py = e.clientY;
     }, { passive: true });
 
     const formato2 = n => String(n).padStart(2, '0');
@@ -1727,10 +1641,18 @@
     let ultimo = 0;
     function cuadro(ahora) {
       if (fase === 'oculta') { corriendo = false; return; }
+      const dt = Math.min(0.05, (ahora - ultimo) / 1000);
       ultimo = ahora;
       const t = ahora - t0;
 
-      figura();
+      // El ratón manda: a la derecha gira más rápido, arriba y abajo inclina
+      giroVel = lerp(giroVel, 0.35 + (raton.x - 0.5) * 2.8, 1 - Math.pow(1 - 0.04, dt * 60));
+      giro += giroVel * dt;
+      inclina = lerp(inclina, 0.05 + raton.y * 0.6, 1 - Math.pow(1 - 0.05, dt * 60));
+
+      // La figura empieza como una línea de caracteres y se abre
+      const forma = 0.02 + 0.98 * suaveSalida((t - 250) / 1500);
+      figura(forma, giro, inclina);
 
       // Caracteres que se alborotan cerca del puntero
       const R = 7;
@@ -1787,8 +1709,6 @@
         }
       }
       ctx.globalAlpha = 1;
-      // La foto, que se descodifica al salir (y se deshace con la cascada)
-      pintarFoto(t, fase === 'saliendo' ? frente * ch : -1, ONDA_BANDA * ch);
 
       if (fase === 'saliendo' && frente - filas >= ONDA_BANDA) { terminar(); return; }
       requestAnimationFrame(cuadro);
@@ -1796,7 +1716,7 @@
 
     // Quieto (con «reducir movimiento»): la figura abierta y el aviso, de una vez
     function pintarQuieto() {
-      figura();
+      figura(1, 0.6, 0.55);
       escribir('LES HORES EN EL DISSENY', 1, 0, 1e6);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
@@ -1809,11 +1729,9 @@
         }
       }
       ctx.globalAlpha = 1;
-      pintarFoto(1e6);
       ctx.fillStyle = '#fff';
       ctx.font = `500 ${tam * dpr}px ${FUENTE_MOSAICO}`;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
       ctx.fillText(TEXTO_BOTON, lienzo.width / 2, (filas - 1.5) * ch * dpr);
     }
 
@@ -1832,6 +1750,7 @@
       boton.focus({ preventScroll: true });
       if (sinMovimiento) { pintarQuieto(); return; }
       t0 = ultimo = performance.now();
+      giroVel = 0.5;
       if (!corriendo) { corriendo = true; requestAnimationFrame(cuadro); }
     }
 
