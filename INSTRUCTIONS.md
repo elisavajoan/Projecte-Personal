@@ -161,6 +161,24 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El reloj dentro del viaje y el valle duplicado
+
+QUIERO: «quiero que sea todo junto que no cambies de pamntalla que este integrado en el camino, i se vea a la lejania despues de pasar por la pantalla de 270 dies sense parar dia i nit. suaviza mucho más el azul en el reloj de arena, que no tenga tanto protagonismo», «También me gustaría que el camino, desde el principio, no fuese como un valle, sino que fuese un valle, pero como que duplicásemos el valle arriba y estuviese girado, ¿sabes? Como que crease esta forma de tubo, pero sin ser un tubo, o sea, usando las formas que tiene el valle normal, ¿sabes? O sea, sería como poner el valle arriba y girarlo, para que quede como un túnel, pero con la forma del valle.» y «cambia el reloj de arena por uno asi i le aplicas nuestro estilo» (con una imagen: un reloj de pared azul con números romanos, un anillo de marcas con triángulos, manchas de humo y una persona cayendo en medio) y «que sea 3d i con animaciones».
+
+SERÁ BUENO SI:
+- No hay cambio de pantalla: el reloj está al fondo del camino y se ve venir de lejos después de «270 dies sense parar».
+- El reloj es como el de la imagen (números romanos, anillo con marcas y triángulos, una persona cayendo y anillos de humo), en 3D, animado y hecho de caracteres.
+- El azul del reloj es muy suave; el azul fuerte queda para el humo.
+- Desde el principio, arriba está el mismo valle girado y el camino parece un túnel con la forma del valle.
+- Al clicar, se entra en la web sin corte.
+
+NO SIRVE SI:
+- Los números o la persona no se leen.
+- El valle de arriba tapa las paradas o los paneles.
+- Va más lento que la pantalla del reloj de antes.
+
+LO SABRÉ PORQUE: capturo el principio, el reloj a lo lejos y el reloj de cerca en el ordenador, en retina, en el móvil y con «reducir movimiento», clico para entrar en la web y mido los fps con el mismo script.
+
 ## 15/12 · Panel difuminado y pantalla del reloj integrada
 
 QUIERO: «quiero que los bordes del cuadrado de los programas se difuminen con el camino para que quede mejor integrado», «quiero que la pantalla final del viaje donde aparece el reloj tenga la misma estetica que el viaje es decir intenta integrarlo i que no sea como si fuese otra web, usa el humo azul i el paisaje» y «quiero que las sombras que tiene el reloj sean con toques azulado, no completamente azul».

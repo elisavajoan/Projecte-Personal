@@ -10,7 +10,7 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261215n">
+  <link rel="stylesheet" href="style.css?v=20261215o">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
        lleva a una sección de la web (#portada, #investigacio…), la web directamente. -->
@@ -18,9 +18,11 @@
 </head>
 <body>
 
-  <!-- ============ Pantalla del final del viaje ============
-       Desde el 15/12 es la antigua pantalla de carga, pero al final: el reloj de arena de caracteres
-       gira con el ratón y «CLICA PER ENTRAR A LA WEB». Al hacer clic, una cascada de caracteres descubre la web.
+  <!-- ============ El final del viaje ============
+       Desde el 15/12, el reloj (un reloj de pared en 3D hecho de caracteres) está dentro del propio viaje,
+       al fondo del túnel. Esta capa solo pone encima los textos («LES HORES EN EL DISSENY», la hora y
+       «CLICA PER ENTRAR A LA WEB»). Al hacer clic, una cascada de caracteres baja mientras la cámara
+       atraviesa el reloj hasta la portada, y la web se descubre detrás.
        (El dibujo lo hace script.js; el botón ocupa toda la pantalla y sirve también con el teclado.) -->
   <div class="entrada" id="entrada">
     <canvas class="entrada__lienzo" aria-hidden="true"></canvas>
@@ -42,11 +44,11 @@
   <!-- ============ EL VIATGE ============
        Desde el 15/12, calcado del viaje de The state of the gallery (Mesh 3D): la cámara vuela bajo por un
        valle de humo hecho de caracteres azules (donde el referente usa el verde), con polvo que sube y ondas de luz; el ratón lo levanta y al clicar
-       sale una onda. Por el fondo del valle van las 6.486 horas de los datos: cada carácter es una hora y
+       sale una onda. Arriba, el mismo valle girado: el camino es como un túnel con la forma del valle. Por el fondo del valle van las 6.486 horas de los datos: cada carácter es una hora y
        cada fila, un día de 24 horas (las de la noche, más oscuras). En cada parada las letras entran girando:
        las cifras se forman con partículas que salen del suelo, cada programa es un panel de cuadraditos
        con su icono, y al final se entra en un túnel en espiral (lo dibuja script.js, que decide en qué punto
-       del viaje se ve cada parada). Al final, la pantalla del reloj de arena lleva a la web. -->
+       del viaje se ve cada parada). Al fondo del túnel espera el reloj, y al clicar se entra en la web. -->
   <section class="viatge" id="viatge" aria-label="El viatge per les hores">
     <div class="viatge__escena">
       <canvas class="viatge__lienzo" aria-hidden="true"></canvas>
@@ -129,7 +131,7 @@
         <p class="parada__text" data-vol="5">I cap d'aquestes hores no surt en el resultat final.</p>
       </div>
 
-      <!-- El final: el cartel del lienzo y, encima, la pantalla del reloj de arena (#entrada) -->
+      <!-- El final: el reloj del lienzo y, encima, los textos de #entrada -->
       <div class="parada parada--final" data-parada="final"></div>
 
       <!-- Arriba a la izquierda, cómo va el viaje; abajo, en el centro, una regla con dónde estás (como en el referente) -->
@@ -328,7 +330,7 @@
         <p class="seccio__num" data-decode data-velocidad="8" data-duracion="500">03 · Conceptualització</p>
         <h2 class="concepte__titol" data-decode data-velocidad="14" data-duracion="900">Cada caràcter, una hora.</h2>
         <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El viatge és un camí fet amb les <span data-total-enter>6.486</span> hores que he passat dins dels programes. Cada caràcter és una hora i cada fila, un dia de 24 hores. Les hores de nit són les més fosques.</p>
-        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El camí travessa una vall de fum amb set trams, un per programa, tan llargs com les seves hores. A cada tram, el logo del programa apareix fet de quadradets. Al final, un túnel en espiral porta al cartell: el resultat, que es veu en un segon.</p>
+        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El camí travessa una vall de fum, amb la mateixa vall girada a sobre, i té set trams, un per programa, tan llargs com les seves hores. A cada tram, el logo del programa apareix fet de quadradets. Al final, un túnel en espiral porta a un rellotge; travessant-lo s'arriba al cartell: el resultat, que es veu en un segon.</p>
         <ul class="concepte__xifres">
           <li><span data-decode data-velocidad="30" data-duracion="800" data-total-enter>6.486</span> caràcters</li>
           <li><span data-decode data-velocidad="30" data-duracion="800" data-dias>270</span> dies</li>
@@ -379,6 +381,6 @@
   </footer>
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261215n"></script>
+  <script src="script.js?v=20261215o"></script>
 </body>
 </html>

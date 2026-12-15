@@ -459,7 +459,7 @@ body {
 /* Al principio, el marcador no se ve: el título ocupa su sitio */
 .viatge.al-inici .viatge__marcador,
 .viatge.al-inici .viatge__estat { opacity: 0; }
-/* Con la pantalla del reloj encima (deja ver el valle), el marcador, el aviso y la regla se esconden */
+/* Delante del reloj, con sus textos encima, el marcador, el aviso y la regla se esconden */
 .con-reloj .viatge__marcador,
 .con-reloj .viatge__estat,
 .con-reloj .viatge__progres { opacity: 0; }
@@ -890,9 +890,10 @@ body {
 }
 
 /* =========================================================
-   PANTALLA DEL FINAL DEL VIAJE (la antigua pantalla de carga, desde el 15/12)
-   Aparece al llegar al final del viaje y tapa el cartel hasta hacer clic. Si se vuelve a subir,
-   se va. Con el clic, la cascada de caracteres descubre la web.
+   EL FINAL DEL VIAJE (la antigua pantalla de carga, desde el 15/12)
+   Desde el 15/12 el reloj está dentro del propio viaje: esta capa, transparente, solo pone encima los
+   textos y hace de botón. Aparece al llegar delante del reloj y, si se vuelve a subir, se va. Con el
+   clic, la cascada de caracteres baja mientras la cámara atraviesa el reloj, y descubre la web.
    ========================================================= */
 
 .entrada {
@@ -900,7 +901,7 @@ body {
   inset: 0;
   z-index: 100;
   display: none;
-  /* sin fondo propio: el negro lo pinta el canvas, para que la web se vea por donde la cascada ya ha pasado */
+  /* sin fondo propio: debajo se ve el viaje (y, por donde la cascada ya ha pasado, la web) */
   color: var(--blanco);
   touch-action: pan-y;              /* se puede seguir haciendo scroll hacia arriba */
   opacity: 0;
