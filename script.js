@@ -41,9 +41,7 @@
     el,
     nombre: el.dataset.nombre,
     horas: parseFloat(el.dataset.horas),
-    sessio: parseFloat(el.dataset.sessio) || 0,       // la sesión media, en minutos
   }));
-  const T_INICI = performance.now();                  // cuándo se ha abierto la web (para «La pregunta»)
   const totalHoras = programas.reduce((suma, p) => suma + p.horas, 0);
 
   /* ---------- 2. Texto decodificado ---------- */
@@ -2359,200 +2357,278 @@
     });
   }
 
-  /* ---------- 3e. Dins de la web: el mur de les hores (capítols 02 i 03) ----------
-     Una escena fixa mentre es baixa (la secció és alta i el lienzo, sticky). Les 6.486 hores, una per
-     caràcter i 24 per fila (un dia), repartides en columnes de dies perquè hi càpiguen. q = quant s'ha
-     baixat dins de la secció (0–1):
-       0–0,42  · el mur s'omple hora a hora (xifres; les hores de nit, més fosques) i el comptador puja;
-       0,47    · canvia el text («on van les hores») i les xifres es tornen les lletres del seu programa,
-                 com al camí del viatge;
-       0,58–0,97 · un darrere l'altre, s'il·lumina el tros de cada programa (i la seva fila a la llegenda);
-       al final, tots encesos. Passant el ratón per la llegenda s'il·lumina aquell programa. */
-  function iniciarMur() {
-    const sec = $('.mur');
-    if (!sec || !programas.length) return;
-    const fix = $('.mur__fix', sec), lienzo = $('.mur__lienzo', sec), ctx = lienzo.getContext('2d');
-    const items = $$('.programa', sec);
-    const elDia = $('[data-mur-dia]', sec), elHora = $('[data-mur-hora]', sec);
-    const m = crearMundo(), N = m.N, dias = Math.ceil(N / 24);
-    const cuantos = repartirHoras(N);
-    const prog = new Uint8Array(N);
-    for (let k = 0, i = 0; k < cuantos.length; k++) for (let j = 0; j < cuantos[k]; j++) prog[i++] = k;
-    const cifra = new Uint16Array(N);
-    for (let i = 0; i < N; i++) cifra[i] = 48 + Math.floor(azarFijo(i, 7) * 10);
-    // de nit (de 0 a 6), més fosc; a primera i última hora, una mica; de dia, clar
-    const nivelHora = i => { const h = i % 24; return h < 7 ? 0 : (h < 9 || h > 21) ? 1 : 2; };
-    const TONOS = ['#3b3b3b', '#7d7d7d', '#cfcfcf', '#ffffff'];
-    const DENSOS = 'N0O9864?I!';
-    const L = { W: 0, H: 0, dpr: 1, f: 10, cw: 6, ch: 12, K: 1, D: dias, gap: 2, cols: 24, x0: 0, y0: 0 };
-    let filas = [];                                    // por cada tono, un Uint16Array por fila
-    let hover = -1, visible = false, corriendo = false;
+  /* ---------- 3e. Dins de la web: el temps de qui mira ----------
+     Una sola escena: un torbellí de caràcters que gira a poc a poc, i, amb el temps que s'hi passa,
+     una darrere l'altra, les reflexions (data-reflexio) s'hi van formant: els caràcters surten del
+     torbellí i fan les lletres. Cada frase triga més que l'anterior a formar-se; es queda una estona i
+     torna al torbellí, i comença la següent. L'última es queda. No hi ha drecera:
+       · el temps només compta mentre l'escena es veu (més de la meitat) i la pestanya és oberta;
+       · amb pressa (moure el ratolí o el dit de pressa, o la roda), el torbellí s'accelera i el que
+         s'estava formant es desfà («MÉS A POC A POC»).
+     Es dibuixa en una rejilla de caràcters petits (com el mosaic dels textos), amb quatre grisos.
+     Amb «reduir moviment», el torbellí està quiet i les frases apareixen al mateix ritme, sense volar. */
+  function iniciarTemps() {
+    const sec = $('.temps');
+    if (!sec) return;
+    const lienzo = $('.temps__lienzo', sec), ctx = lienzo.getContext('2d');
+    const frases = $$('[data-reflexio]', sec);
+    if (!frases.length) return;
+    const elAqui = $('[data-temps-aqui]', sec), elBarra = $('[data-temps-barra]', sec), elN = $('[data-temps-n]', sec);
+    $$('[data-temps-total]', sec).forEach(el => { el.textContent = String(frases.length); });
+    const K = frases.length;
+    // Lo que tarda cada frase en formarse (s): cada una, más que la anterior. Y lo que se queda formada.
+    const FORMAR = frases.map((_, k) => 6 + k * 1.4);
+    const QUIETA = frases.map(el => 3.5 + el.textContent.length * 0.06);
+    const DESFER = 1.4;
+    // Sobre blanco: el torbellino en grises claros y la frase, negra
+    const TONOS = ['#c6c6c6', '#8a8a8a', '#5a5a5a', '#000000'];
+    const LIGEROS = ':-=+*/';
+    const DENSOS = 'N0O98$#@';
+
+    const G = { W: 0, H: 0, dpr: 1, cols: 0, filas: 0, cw: 4, ch: 8, f: 7, movil: false, celdas: null, nivel: null, lineas: null };
+    // Las partículas: en el torbellino (brazo, fase, desvío, velocidad) y, si les toca, su sitio en la frase
+    const MAX = 24000, BRAZOS = 3;
+    const fase = new Float32Array(MAX), desvio = new Float32Array(MAX), vel = new Float32Array(MAX);
+    const retraso = new Float32Array(MAX), letra = new Uint16Array(MAX);
+    const banda = { y0: 0, y1: 0 };                    // la franja de la frase: ahí el torbellino se apaga un poco
+    const destino = new Int32Array(MAX).fill(-1);    // casilla de destino (o -1: se queda en el torbellino)
+    let nTorbellino = 0, nFrase = 0;
+    let semilla = 11;
+    const azar = () => { semilla = (Math.imul(semilla, 1103515245) + 12345) | 0; return ((semilla >>> 8) & 0xffff) / 65536; };
 
     function medir() {
-      const r = fix.getBoundingClientRect();
+      const r = sec.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) return false;
-      L.W = r.width; L.H = r.height;
-      L.dpr = Math.min(2, window.devicePixelRatio || 1);
-      lienzo.width = Math.round(L.W * L.dpr); lienzo.height = Math.round(L.H * L.dpr);
-      ctx.font = `500 100px ${FUENTE_MOSAICO}`;
-      const prop = ctx.measureText('M').width / 100;  // ancho de un carácter / su tamaño
-      const movil = L.W < 720, linea = 1.18;
-      // La zona del mur: a la derecha en el ordenador; arriba en el móvil (el texto va debajo)
-      const cab = movil ? 76 : 96;
-      const zona = movil
-        ? { x: 14, y: cab, w: L.W - 28, h: L.H * 0.5 - cab }
-        : { x: L.W * 0.42, y: L.H * 0.13, w: L.W * 0.55, h: L.H * 0.76 };
-      let mejor = null;
-      for (let K = 1; K <= 16; K++) {
-        const D = Math.ceil(dias / K), gap = 2, cols = K * 24 + (K - 1) * gap;
-        const f = Math.min(zona.h / (D * linea), zona.w / (cols * prop));
-        if (!mejor || f > mejor.f) mejor = { K, D, gap, cols, f };
+      G.W = r.width; G.H = Math.min(r.height, window.innerHeight * 1.2);
+      G.movil = G.W < 720;
+      G.dpr = Math.min(2, window.devicePixelRatio || 1);
+      lienzo.width = Math.round(G.W * G.dpr); lienzo.height = Math.round(G.H * G.dpr);
+      G.f = G.movil ? 4.2 : 7;                         // tamaño de cada carácter (px)
+      ctx.font = `500 ${G.f}px ${FUENTE_MOSAICO}`;
+      G.cw = ctx.measureText('M').width; G.ch = G.f * 1.02;
+      G.cols = Math.ceil(G.W / G.cw); G.filas = Math.ceil(G.H / G.ch);
+      G.celdas = new Uint16Array(G.cols * G.filas); G.nivel = new Int8Array(G.cols * G.filas);
+      G.lineas = TONOS.map(() => new Uint16Array(G.cols));
+      // El torbellino: más partículas en pantallas grandes
+      nTorbellino = Math.min(10000, Math.round(G.cols * G.filas * 0.16));
+      for (let i = 0; i < MAX; i++) {
+        fase[i] = azar();
+        desvio[i] = (azar() - 0.5) * (0.35 + 0.9 * azar());
+        vel[i] = 0.6 + 0.8 * azar();
+        retraso[i] = azar();
+        letra[i] = LIGEROS.charCodeAt(Math.floor(azar() * LIGEROS.length));
       }
-      Object.assign(L, mejor);
-      L.cw = L.f * prop; L.ch = L.f * linea;
-      L.x0 = zona.x + (zona.w - L.cols * L.cw) / 2;
-      L.y0 = zona.y + (zona.h - L.D * L.ch) / 2;
-      filas = TONOS.map(() => Array.from({ length: L.D }, () => new Uint16Array(L.cols)));
+      prepararFrase(estado.k);
       return true;
     }
 
-    function progreso() {
-      const r = sec.getBoundingClientRect();
-      const recorrido = Math.max(1, r.height - window.innerHeight);
-      return Math.min(1, Math.max(0, -r.top / recorrido));
+    // Las casillas de la frase k: se escribe en un lienzo aparte y se mira qué casillas quedan dentro
+    function textoDe(k) {
+      const el = frases[k], p = el.dataset.plantilla;
+      if (!p) return el.textContent.replace(/\s+/g, ' ').trim();
+      return p.replace('{hores}', formato(Math.round(totalHoras), 0)).replace('{temps}', tiempoEnPalabras(estado.visto));
     }
-
-    let ultimoQ = -1, ultimoT = 0;
-    function pintar(ahora) {
-      const q = progreso();
-      // Con «reducir movimiento» solo se repinta si cambia el scroll; si no, unas 12 veces por segundo
-      if (sinMovimiento ? q === ultimoQ : (q === ultimoQ && ahora - ultimoT < 80)) return;
-      ultimoQ = q; ultimoT = ahora;
-      const lleno = Math.round(N * Math.min(1, q / 0.42));
-      const cambio = (q - 0.47) / 0.1;                 // de las cifras a las letras (0 → 1, en ola)
-      const fase2 = q >= 0.47;
-      let activo = hover;
-      if (activo < 0 && q >= 0.58 && q < 0.97) activo = Math.min(cuantos.length - 1, Math.floor((q - 0.58) / 0.39 * cuantos.length));
-      sec.classList.toggle('fase-programes', fase2);
-      items.forEach((el, k) => el.classList.toggle('actiu', k === activo));
-      if (elDia) elDia.textContent = String(Math.min(Math.floor(N / 24), Math.ceil(lleno / 24)));   // (como en el resto de la web: 270)
-      if (elHora) elHora.textContent = String(lleno);
-
-      for (const t of filas) for (const f of t) f.fill(32);
-      for (let i = 0; i < lleno; i++) {
-        const d = Math.floor(i / 24), h = i % 24;
-        const K = Math.floor(d / L.D), fila = d - K * L.D, col = K * (24 + L.gap) + h;
-        let nivel = nivelHora(i), c;
-        const umbral = i / N;
-        if (!sinMovimiento && i >= lleno - 28 && lleno < N) {           // el frente: aún se está formando
-          c = DENSOS.charCodeAt(Math.floor(Math.random() * DENSOS.length)); nivel = 3;
-        } else if (cambio > umbral + 0.12) {
-          c = m.letra[i];
-          if (activo >= 0) nivel = prog[i] === activo ? Math.min(3, nivel + 1) : 0;
-        } else if (cambio > umbral && !sinMovimiento) {
-          c = DENSOS.charCodeAt(Math.floor(Math.random() * DENSOS.length));
-        } else c = cifra[i];
-        filas[nivel][fila][col] = c;
+    function prepararFrase(k) {
+      nFrase = 0;
+      if (!G.cols) return;
+      const texto = textoDe(k);
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(G.W); c.height = Math.ceil(G.H);
+      const g = c.getContext('2d', { willReadFrequently: true });
+      const familia = getComputedStyle(document.body).fontFamily;
+      // Tan grande como quepa: en la rejilla, las letras pequeñas no se leen
+      const ancho = G.W * (G.movil ? 0.9 : 0.84);
+      const maxLineas = G.movil ? 7 : 4;
+      let fs = G.movil ? Math.min(G.W * 0.2, 84) : Math.min(G.W * 0.12, G.H * 0.22, 210);
+      let lineas;
+      for (let intento = 0; intento < 20; intento++) {
+        g.font = `800 ${fs}px ${familia}`;
+        lineas = [];
+        let linea = '';
+        for (const palabra of texto.split(' ')) {
+          const prueba = linea ? linea + ' ' + palabra : palabra;
+          if (linea && g.measureText(prueba).width > ancho) { lineas.push(linea); linea = palabra; } else linea = prueba;
+        }
+        if (linea) lineas.push(linea);
+        const anchoMax = Math.max(...lineas.map(l => g.measureText(l).width));
+        if (lineas.length <= maxLineas && lineas.length * fs * 0.98 <= G.H * 0.64 && anchoMax <= G.W * 0.94) break;
+        fs *= 0.93;
       }
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-      ctx.font = `500 ${L.f * L.dpr}px ${FUENTE_MOSAICO}`;
-      ctx.textBaseline = 'middle';
-      for (let n = 0; n < TONOS.length; n++) {
-        ctx.fillStyle = TONOS[n];
-        const t = filas[n];
-        for (let r = 0; r < L.D; r++) {
-          const s = String.fromCharCode.apply(null, t[r]);
-          if (!s.trim()) continue;
-          ctx.fillText(s, L.x0 * L.dpr, (L.y0 + (r + 0.5) * L.ch) * L.dpr);
+      g.fillStyle = '#fff'; g.strokeStyle = '#fff';
+      g.lineWidth = fs * 0.04; g.lineJoin = 'round';      // un poco más gruesas: en la rejilla se leen mejor
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      const inter = fs * 0.98, y0 = G.H * 0.47 - (lineas.length - 1) * inter / 2;
+      banda.y0 = y0 - fs * 0.6; banda.y1 = y0 + (lineas.length - 1) * inter + fs * 0.6;
+      lineas.forEach((l, i) => { g.fillText(l, G.W / 2, y0 + i * inter); g.strokeText(l, G.W / 2, y0 + i * inter); });
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      const celdas = [];
+      for (let f = 0; f < G.filas; f++) {
+        const y = Math.floor((f + 0.5) * G.ch);
+        if (y >= c.height) break;
+        for (let col = 0; col < G.cols; col++) {
+          const x = Math.floor((col + 0.5) * G.cw);
+          if (x < c.width && d[(y * c.width + x) * 4 + 3] > 110) celdas.push(f * G.cols + col);
         }
       }
-    }
-
-    function bucle(ahora) {
-      if (!visible) { corriendo = false; return; }
-      pintar(ahora);
-      requestAnimationFrame(bucle);
-    }
-    const arrancar = () => { if (!corriendo && visible) { corriendo = true; requestAnimationFrame(bucle); } };
-
-    items.forEach((el, k) => {
-      el.addEventListener('pointerenter', () => { hover = k; ultimoQ = -1; });
-      el.addEventListener('pointerleave', () => { if (hover === k) hover = -1; ultimoQ = -1; });
-    });
-    new IntersectionObserver(es => { visible = es[0].isIntersecting; arrancar(); }).observe(sec);
-    new ResizeObserver(() => { if (medir()) { ultimoQ = -1; pintar(performance.now()); } }).observe(fix);
-  }
-
-  /* ---------- 3f. Com passen (capítol 04): una barra per programa ----------
-     La barra fa el que dura la seva sessió mitjana (la de Premiere, la més llarga, ocupa tota l'amplada)
-     i s'omple a la mateixa velocitat per a tots: 1 segon són 10 minuts. Les curtes (Bridge, 11 min)
-     s'acaben de seguida i tornen a començar; la de Premiere triga 16 segons. Al costat, quantes
-     sessions surten, més o menys (hores ÷ sessió mitjana). */
-  function iniciarSessions() {
-    const llista = $('[data-sessions]');
-    if (!llista) return;
-    const orden = programas.filter(p => p.sessio > 0).sort((a, b) => b.sessio - a.sessio);
-    if (!orden.length) return;
-    const max = orden[0].sessio, LARGO = 40, MIN_PER_S = 10;
-    const durada = min => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`);
-    const files = orden.map(p => {
-      const li = document.createElement('li');
-      li.className = 'sessio';
-      const n = Math.max(1, Math.round(p.sessio / max * LARGO));
-      li.innerHTML = `<span class="sessio__nom"></span><span class="sessio__barra" aria-hidden="true"></span>` +
-        `<span class="sessio__durada"></span><span class="sessio__vegades"></span>`;
-      $('.sessio__nom', li).textContent = p.nombre;
-      $('.sessio__durada', li).textContent = durada(p.sessio);
-      $('.sessio__vegades', li).textContent = `≈ ${formato(Math.round(p.horas / (p.sessio / 60)), 0)} sessions`;
-      llista.append(li);
-      return { barra: $('.sessio__barra', li), n, seg: p.sessio / MIN_PER_S, previo: -1 };
-    });
-    const dibuja = (f, ple) => {                        // ple: cuántos caracteres llenos (0..n)
-      if (ple === f.previo) return;
-      f.previo = ple;
-      f.barra.textContent = '[' + '='.repeat(ple) + (ple < f.n ? '>' + '·'.repeat(f.n - ple - 1) : '') + ']' + ' '.repeat(LARGO - f.n);
-    };
-    if (sinMovimiento) { files.forEach(f => dibuja(f, f.n)); return; }
-    files.forEach(f => dibuja(f, 0));
-    let visible = false, corriendo = false, t0 = 0;
-    function bucle(ahora) {
-      if (!visible) { corriendo = false; return; }
-      const t = Math.max(0, (ahora - t0) / 1000);
-      for (const f of files) {
-        const ciclo = f.seg + 0.6;                     // la sesión y una pausa antes de la siguiente
-        const dentro = t % ciclo;
-        dibuja(f, dentro >= f.seg ? f.n : Math.floor(dentro / f.seg * f.n));
+      // Cada casilla de la frase la ocupa una partícula (las del final de la lista; las primeras son el torbellino)
+      destino.fill(-1);
+      nFrase = Math.min(celdas.length, MAX - nTorbellino);
+      for (let j = 0; j < nFrase; j++) {
+        const q = Math.floor(azar() * celdas.length);
+        destino[nTorbellino + j] = celdas[q];
+        celdas[q] = celdas[celdas.length - 1]; celdas.pop();
       }
+    }
+
+    // Estado: qué frase, en qué fase (formando, quieta o deshaciéndose) y cuánto formada (f, 0–1)
+    const estado = { k: 0, fase: 'formant', f: 0, t: 0, visto: 0, prisa: 0, giro: 0 };
+
+    function tiempoEnPalabras(s) {
+      s = Math.floor(s);
+      const m = Math.floor(s / 60), r = s % 60;
+      const min = m === 1 ? '1 minut' : `${m} minuts`, seg = r === 1 ? '1 segon' : `${r} segons`;
+      return m ? (r ? `${min} i ${seg}` : min) : seg;
+    }
+    const dos = n => String(n).padStart(2, '0');
+
+    // La prisa: el ratón o el dedo deprisa, y la rueda
+    let ultimoPuntero = null;
+    window.addEventListener('pointermove', e => {
+      const ahora = performance.now();
+      if (ultimoPuntero) {
+        const dt = Math.max(8, ahora - ultimoPuntero.t);
+        const v = Math.hypot(e.clientX - ultimoPuntero.x, e.clientY - ultimoPuntero.y) / dt * 1000;   // px/s
+        if (v > 1400) estado.prisa = Math.min(1, estado.prisa + (v - 1400) / 9000);
+      }
+      ultimoPuntero = { x: e.clientX, y: e.clientY, t: ahora };
+    }, { passive: true });
+    window.addEventListener('wheel', e => {
+      if (visible) estado.prisa = Math.min(1, estado.prisa + Math.min(0.35, Math.abs(e.deltaY) / 900));
+    }, { passive: true });
+
+    let visible = false, corriendo = false, previo = 0;
+    function avanzar(dt) {
+      const s = estado;
+      s.prisa *= Math.exp(-dt * 1.6);
+      const conPrisa = s.prisa > 0.18;
+      // «Més a poc a poc» solo mientras la prisa deshace algo (al final ya no)
+      sec.classList.toggle('amb-pressa', conPrisa && !(s.k === K - 1 && s.fase === 'quieta'));
+      s.visto += dt;
+      if (s.fase === 'formant') {
+        s.f += dt / FORMAR[s.k];
+        if (conPrisa) s.f -= s.prisa * dt * 1.6;
+        s.f = Math.max(0, s.f);
+        if (s.f >= 1) { s.f = 1; s.fase = 'quieta'; s.t = 0; }
+      } else if (s.fase === 'quieta') {
+        if (conPrisa && s.k < K - 1) { s.fase = 'formant'; s.f -= s.prisa * dt * 1.6; }
+        else if ((s.t += dt) >= QUIETA[s.k] && s.k < K - 1) s.fase = 'desfent';
+      } else if (s.fase === 'desfent') {
+        s.f -= dt / DESFER;
+        if (s.f <= 0) { s.f = 0; s.k++; s.fase = 'formant'; prepararFrase(s.k); }
+      }
+      sec.classList.toggle('acabat', s.k === K - 1 && s.fase === 'quieta');
+      s.giro += dt * (1 + 7 * s.prisa);            // el reloj del torbellino: despacio; con prisa, deprisa
+    }
+
+    function hud() {
+      const s = Math.floor(estado.visto);
+      if (elAqui) elAqui.textContent = (s >= 3600 ? `${Math.floor(s / 3600)}:` : '') + `${dos(Math.floor(s / 60) % 60)}:${dos(s % 60)}`;
+      const total = (estado.k + (estado.fase === 'formant' ? estado.f : 1)) / K;
+      const n = Math.round(total * 20);
+      if (elBarra) elBarra.textContent = '[' + '='.repeat(n) + '·'.repeat(20 - n) + ']';
+      if (elN) elN.textContent = String(estado.k + (estado.fase === 'formant' && estado.f < 1 ? 0 : 1));
+    }
+
+    function pintar(t) {
+      const { cols, filas, cw, ch } = G;
+      if (!cols) return;
+      const cel = G.celdas, niv = G.nivel;
+      cel.fill(0); niv.fill(-1);
+      const cx = G.W / 2, cy = G.H * 0.5;
+      // El torbellino: un disco inclinado con tres brazos en espiral; los caracteres van cayendo hacia el centro
+      const Rx = G.movil ? G.W * 0.95 : Math.max(G.W * 0.6, G.H * 0.9), Ry = G.movil ? G.H * 0.42 : G.H * 0.62;
+      const quieto = sinMovimiento;
+      const T = quieto ? 0 : estado.giro;
+      const giroDisco = T * 0.07, ENROSCA = 2.4;
+      const f = estado.f;
+      const atenua = f > 0.25;                       // con la frase, el torbellino de detrás se apaga un poco
+      const poner = (X, Y, n, c) => {
+        const col = Math.floor(X / cw), fil = Math.floor(Y / ch);
+        if (col < 0 || col >= cols || fil < 0 || fil >= filas) return;
+        const q = fil * cols + col;
+        if (n > niv[q]) { niv[q] = n; cel[q] = c; }
+      };
+      const total = nTorbellino + nFrase;
+      for (let i = 0; i < total; i++) {
+        // Cada carácter baja por su brazo hacia el centro (como el agua al irse) y vuelve a entrar por fuera
+        let p = fase[i] + T * 0.018 * vel[i];
+        p -= Math.floor(p);
+        const r = 0.04 + 0.96 * Math.pow(1 - p, 1.25);
+        const a = (i % BRAZOS) * TAU / BRAZOS + desvio[i] * (0.5 + r) + ENROSCA * Math.log(r) - giroDisco;
+        const prof = Math.sin(a);                     // delante (abajo) o detrás (arriba)
+        const Xt = cx + Math.cos(a) * r * Rx, Yt = cy + prof * r * Ry;
+        // Más claro delante y cerca del centro; muy apagado en el borde
+        // Dos grises para el torbellino (cada gris es una capa de texto más que dibujar)
+        let n = r > 0.86 || prof <= 0.15 && r >= 0.3 ? 0 : 1;
+        if (atenua && Yt > banda.y0 && Yt < banda.y1) n = 0;
+        const dq = destino[i];
+        if (dq < 0) { poner(Xt, Yt, n, letra[i]); continue; }
+        // Si le toca la frase: sale del torbellino y vuela hasta su casilla
+        const e0 = Math.min(1, Math.max(0, (f - retraso[i] * 0.65) / 0.35));
+        const e = quieto ? (e0 >= 1 ? 1 : 0) : e0 * e0 * (3 - 2 * e0);
+        if (e <= 0) { poner(Xt, Yt, n, letra[i]); continue; }
+        const Xd = ((dq % cols) + 0.5) * cw, Yd = (Math.floor(dq / cols) + 0.5) * ch;
+        const tiembla = e < 1 && !quieto ? (1 - e) * 14 : 0;
+        const X = lerp(Xt, Xd, e) + tiembla * Math.sin(t * 7 + i), Y = lerp(Yt, Yd, e) + tiembla * Math.cos(t * 6 + i * 1.3);
+        const c = e >= 1 ? DENSOS.charCodeAt((i * 7 + (quieto ? 0 : Math.floor(t * 1.5 + retraso[i] * 9))) % DENSOS.length) : letra[i];
+        poner(X, Y, e >= 1 ? 3 : Math.max(n, 2), c);
+      }
+      // Dibujo: una línea de texto por fila y por gris
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      ctx.font = `500 ${G.f * G.dpr}px ${FUENTE_MOSAICO}`;
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      // (solo el trozo de cada línea que tiene algo: los espacios de los lados no se dibujan)
+      const textos = TONOS.map(() => []);
+      const Ls = G.lineas, NT = TONOS.length;
+      const desde = new Int32Array(NT), hasta = new Int32Array(NT);
+      for (let fil = 0; fil < filas; fil++) {
+        desde.fill(cols); hasta.fill(-1);
+        for (let col = 0, q = fil * cols; col < cols; col++, q++) {
+          const n = niv[q];
+          if (n < 0) continue;
+          const L = Ls[n];
+          if (hasta[n] < 0) desde[n] = col; else for (let k = hasta[n] + 1; k < col; k++) L[k] = 32;
+          L[col] = cel[q]; hasta[n] = col;
+        }
+        for (let n = 0; n < NT; n++) if (hasta[n] >= 0) textos[n].push(fil, desde[n], String.fromCharCode.apply(null, Ls[n].subarray(desde[n], hasta[n] + 1)));
+      }
+      for (let n = 0; n < TONOS.length; n++) {
+        ctx.fillStyle = TONOS[n];
+        const tx = textos[n];
+        // La frase (el último tono, negro): los caracteres, estirados en vertical, llenan la casilla y la letra se lee
+        const estira = n === TONOS.length - 1 ? 1.3 : 1;
+        ctx.setTransform(1, 0, 0, estira, 0, 0);
+        for (let i = 0; i < tx.length; i += 3) ctx.fillText(tx[i + 2], tx[i + 1] * cw * G.dpr, Math.round((tx[i] + 0.5) * ch * G.dpr) / estira);
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    function bucle(ahora) {
+      if (!visible) { corriendo = false; return; }
+      const dt = previo ? Math.min(0.1, (ahora - previo) / 1000) : 0;
+      previo = ahora;
+      if (!document.hidden) avanzar(dt);
+      hud();
+      pintar(ahora / 1000);
       requestAnimationFrame(bucle);
     }
+    // Solo cuenta (y se dibuja) cuando se ve más de la mitad de la escena
     new IntersectionObserver(es => {
-      visible = es[0].isIntersecting;
-      if (visible && !corriendo) { corriendo = true; if (!t0) t0 = performance.now(); requestAnimationFrame(bucle); }
-    }).observe(llista);
-  }
-
-  /* ---------- 3g. La pregunta (capítol 06): el temps de qui mira, en directe ----------
-     Quant fa que és a la web (des que s'ha obert, viatge inclòs) i quant li faltaria, sense dormir,
-     per arribar a les hores que hi ha darrere. */
-  function iniciarPregunta() {
-    const aqui = $('[data-temps-aqui]'), falta = $('[data-temps-falta]');
-    if (!aqui || !falta) return;
-    const total = Math.round(totalHoras * 3600);
-    const dos = n => String(n).padStart(2, '0');
-    const tic = () => {
-      const s = Math.floor((performance.now() - T_INICI) / 1000);
-      const h = Math.floor(s / 3600);
-      aqui.textContent = (h ? `${h}:` : '') + `${dos(Math.floor(s / 60) % 60)}:${dos(s % 60)}`;
-      let r = Math.max(0, total - s);
-      const d = Math.floor(r / 86400); r -= d * 86400;
-      const hh = Math.floor(r / 3600); r -= hh * 3600;
-      const mm = Math.floor(r / 60), ss = r - mm * 60;
-      falta.textContent = `${formato(d, 0)} dies, ${hh} h, ${mm} min i ${ss} s`;
-    };
-    tic();
-    setInterval(tic, 1000);
+      visible = es[0].intersectionRatio >= 0.5;
+      if (visible && !corriendo) { corriendo = true; previo = 0; requestAnimationFrame(bucle); }
+    }, { threshold: [0, 0.5, 1] }).observe(sec);
+    new ResizeObserver(() => { if (medir()) pintar(performance.now() / 1000); }).observe(sec);
   }
 
   /* ---------- 4. Arranque ---------- */
@@ -2572,9 +2648,7 @@
     $$('[data-decode]').filter(el => !el.hasAttribute('data-manual') && dentroDeWeb(el)).forEach(el => observador.observe(el));
     $$('[data-reveal]').forEach(el => observador.observe(el));
     iniciarPortada(desde);
-    iniciarMur();
-    iniciarSessions();
-    iniciarPregunta();
+    iniciarTemps();
   }
 
   // Del viaje a la web: al acabar el viaje se cambia de modo y se sube arriba
@@ -2599,9 +2673,6 @@
     $$('[data-total-enter]').forEach(el => { el.textContent = formato(N, 0); });
     $$('[data-dias]').forEach(el => { el.textContent = Math.floor(N / 24); });
     $$('[data-horas-n]').forEach(el => { el.textContent = String(N); });
-    $$('[data-jornades]').forEach(el => { el.textContent = formato(Math.round(totalHoras / 8), 0); });
-    const sessions = programas.reduce((suma, p) => suma + (p.sessio ? p.horas / (p.sessio / 60) : 0), 0);
-    $$('[data-sessions-total]').forEach(el => { el.textContent = formato(Math.round(sessions / 100) * 100, 0); });
     for (const p of programas) {
       $$(`[data-hores-de="${p.nombre}"]`).forEach(el => { el.textContent = formato(p.horas); });
       $$(`[data-pct-de="${p.nombre}"]`).forEach(el => { el.textContent = formato(p.horas / totalHoras * 100, 1); });

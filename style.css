@@ -492,256 +492,83 @@ body {
 .viatge__marcador [data-marca="programa"] { color: var(--blanco); }
 
 /* =========================================================
-   LA WEB · secciones con toda la información
+   LA WEB · El temps de qui mira
+   Una sola pantalla blanca: un remolí de caràcters on, amb el temps que s'hi passa,
+   es van formant les reflexions una darrere l'altra. Amb pressa (baixar, moure el ratolí
+   de cop) es desfan; si te'n vas, s'atura. Ho fa script.js (iniciarTemps).
    ========================================================= */
 
-.seccio__num {
-  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
-  font-size: clamp(.85rem, 1vw, .95rem);
+.temps {
+  height: 100vh;
+  height: 100svh;
+  min-height: 30rem;
+  padding: 0;
+}
+.temps__lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Les quatre línies petites de les cantonades, com el marcador del viatge */
+.temps__avis,
+.temps__compte,
+.temps__progres,
+.temps__pressa {
+  position: absolute;
+  margin: 0;
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  font-size: .74rem;
   font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--gris);
+  white-space: pre;
+  pointer-events: none;
+}
+.temps__avis { top: calc(var(--cabecera) + .5rem); left: var(--margen); }
+.temps__progres { bottom: var(--margen); left: var(--margen); font-variant-numeric: tabular-nums; }
+.temps__compte { bottom: var(--margen); right: var(--margen); color: var(--negro); font-variant-numeric: tabular-nums; }
+
+/* Amb pressa: un avís al mig, a sota, que parpelleja */
+.temps__pressa {
+  left: 50%;
+  bottom: calc(var(--margen) + 3.2rem);
+  transform: translateX(-50%);
+  color: var(--negro);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.temps.amb-pressa .temps__pressa { opacity: 1; animation: temps-parpelleig 1s steps(2, jump-none) infinite; }
+.temps.amb-pressa .temps__avis { color: var(--negro); }
+@keyframes temps-parpelleig { 50% { opacity: .25; } }
+
+/* Al final, quan l'última reflexió ja és quieta */
+.temps__final {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--margen) + 2.6rem);
+  transform: translate(-50%, .8rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .9s ease, transform .9s var(--ease-out), visibility 0s .9s;
+}
+.temps__final p {
+  margin: 0;
+  font-size: clamp(.95rem, 1.2vw, 1.15rem);
   letter-spacing: var(--t-s);
   color: var(--gris);
 }
-
-/* ---------- 01 · Un segon ---------- */
-.manifiesto {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 4rem;
+.temps.acabat .temps__final {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity .9s ease, transform .9s var(--ease-out), visibility 0s;
 }
-.manifiesto .seccio__num { margin-bottom: 0; }
-
-.declaracion {
-  margin: 0;
-  max-width: 24em;
-  font-size: clamp(1.9rem, 4.4vw, 4.6rem);
-  line-height: 1.02;
-  letter-spacing: var(--t-l);
-}
-
-.total { display: grid; gap: 2rem; }
-
-.total__cifra {
-  margin: 0;
-  font-size: clamp(4.5rem, 17vw, 19rem);
-  line-height: .85;
-  letter-spacing: -0.02em;            /* algo más abierto que los titulares: con más, los dígitos grandes se pisan */
-  font-variant-numeric: tabular-nums;
-}
-.total__unidad { font-size: .38em; letter-spacing: 0; }
-
-.total__nota {
-  margin: 0;
-  max-width: 32rem;
-  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
-  letter-spacing: var(--t-m);
-}
-
-/* ---------- 02 i 03 · El mur de les hores ----------
-   La secció és alta i el que es veu (.mur__fix) es queda fix mentre es baixa: així el scroll
-   omple el mur i després el reparteix per programes (ho fa script.js, iniciarMur). */
-.mur {
-  height: 420vh;
-  min-height: 0;
-  padding: 0;
-  overflow: visible;
-}
-.mur__fix {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-}
-.mur__lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-/* Los dos textos (02 y 03) ocupan el mismo sitio: uno se va y entra el otro */
-.mur__pas {
-  position: absolute;
-  left: var(--margen);
-  top: 50%;
-  width: min(34%, 30rem);
-  transform: translateY(-50%);
-  transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
-}
-.mur__pas--programes { opacity: 0; transform: translateY(calc(-50% + 1.5rem)); pointer-events: none; }
-.mur.fase-programes .mur__pas--dies { opacity: 0; transform: translateY(calc(-50% - 1.5rem)); pointer-events: none; }
-.mur.fase-programes .mur__pas--programes { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
-.mur__pas .seccio__num { margin-bottom: 1.4rem; }
-
-.mur__frase {
-  margin: 0 0 1.2rem;
-  font-size: clamp(1.8rem, 3.4vw, 3.6rem);
-  line-height: .98;
-  letter-spacing: var(--t-l);
-}
-.mur__nota {
-  margin: 0;
-  max-width: 24rem;
-  font-size: clamp(1rem, 1.3vw, 1.25rem);
-  font-weight: 400;
-  line-height: 1.35;
-  color: var(--gris);
-}
-
-/* La llegenda: un programa per fila, amb les lletres que fa servir al mur */
-.programas {
-  list-style: none;
-  margin: 1.6rem 0 0;
-  padding: 0;
-  border-top: 1px solid var(--linea);
-  font-size: clamp(.9rem, 1.05vw, 1.05rem);
-}
-.programa {
-  display: grid;
-  grid-template-columns: 2.2em minmax(0, 1fr) auto 3.6em;
-  gap: .9em;
-  align-items: baseline;
-  padding: .5em 0;
-  border-bottom: 1px solid var(--linea);
-  color: var(--gris);
-  transition: color .3s var(--ease-out);
-}
-.programa.actiu { color: var(--blanco); }
-.programa__codi { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 500; }
-.programa__horas,
-.programa__pct { text-align: right; font-variant-numeric: tabular-nums; }
-
-/* El comptador, com el marcador del viatge */
-.mur__comptador {
-  position: absolute;
-  right: var(--margen);
-  bottom: var(--margen);
-  margin: 0;
-  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: clamp(.7rem, .85vw, .82rem);
-  font-weight: 500;
-  letter-spacing: .04em;
-  color: var(--gris);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- 04 · Com passen ---------- */
-.sessions { display: flex; flex-direction: column; min-height: auto; }
-.sessions__frase {
-  margin: 0 0 1.4rem;
-  max-width: 14em;
-  font-size: clamp(2.2rem, 5.6vw, 5.8rem);
-  line-height: .92;
-  letter-spacing: var(--t-xl);
-}
-.sessions__nota {
-  margin: 0 0 clamp(2.5rem, 6vw, 5rem);
-  max-width: 34rem;
-  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
-  font-weight: 400;
-  line-height: 1.38;
-}
-.sessions__llista {
-  list-style: none;
-  margin: 0 calc(var(--margen) * -1);
-  padding: 0;
-  border-top: 1px solid var(--linea);
-}
-.sessio {
-  display: grid;
-  grid-template-columns: minmax(8rem, 1.1fr) auto minmax(6rem, .5fr) minmax(8rem, .6fr);
-  gap: 1.5rem;
-  align-items: baseline;
-  padding: .9rem var(--margen);
-  border-bottom: 1px solid var(--linea);
-  font-size: clamp(1rem, 1.5vw, 1.45rem);
-  letter-spacing: var(--t-m);
-}
-.sessio__barra {
-  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: .78em;
-  font-weight: 500;
-  white-space: pre;
-}
-.sessio__durada,
-.sessio__vegades { text-align: right; font-variant-numeric: tabular-nums; }
-.sessio__vegades { color: var(--gris); }
-.sessions__peu {
-  margin: 1.2rem 0 0;
-  font-size: clamp(.8rem, .95vw, .9rem);
-  font-weight: 400;
-  color: var(--gris);
-}
-
-/* ---------- 05 · No s'acaba mai ---------- */
-.canvis { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(2.5rem, 6vw, 5rem); }
-.canvis__frase {
-  margin: 0;
-  max-width: 13em;
-  font-size: clamp(2.2rem, 5.6vw, 5.8rem);
-  font-style: italic;
-  line-height: .92;
-  letter-spacing: var(--t-xxl);
-}
-.canvis__llista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--linea);
-}
-.canvis__llista li {
-  display: grid;
-  grid-template-columns: 2.4rem minmax(9rem, .8fr) minmax(0, 2fr);
-  gap: 1.2rem;
-  align-items: baseline;
-  padding: .85rem 0;
-  border-bottom: 1px solid var(--linea);
-  font-size: clamp(1rem, 1.5vw, 1.45rem);
-  opacity: 0;
-  transform: translateY(.8rem);
-  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
-}
-.canvis__llista li.in { opacity: 1; transform: none; }
-.canvis__llista li:nth-child(2) { transition-delay: .08s; }
-.canvis__llista li:nth-child(3) { transition-delay: .16s; }
-.canvis__llista li:nth-child(4) { transition-delay: .24s; }
-.canvis__llista li:nth-child(5) { transition-delay: .32s; }
-.canvis__llista li:nth-child(6) { transition-delay: .4s; }
-.canvis__fletxa { font-size: 1.3em; line-height: 1; }
-.canvis__dada { font-weight: 400; color: var(--gris); }
-.canvis__tancament {
-  margin: 0;
-  max-width: 22em;
-  font-size: clamp(1.4rem, 2.6vw, 2.6rem);
-  line-height: 1.02;
-  letter-spacing: var(--t-l);
-}
-
-/* ---------- 06 · La pregunta ---------- */
-.pregunta { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(2.5rem, 6vw, 5rem); }
-.pregunta__cita {
-  margin: 0;
-  max-width: 16em;
-  font-size: clamp(2.2rem, 5.6vw, 5.8rem);
-  line-height: .95;
-  letter-spacing: var(--t-xl);
-}
-.pregunta__temps {
-  display: grid;
-  gap: .6rem;
-  font-size: clamp(1.15rem, 1.9vw, 1.9rem);
-  line-height: 1.15;
-  letter-spacing: var(--t-m);
-}
-.pregunta__temps p { margin: 0; max-width: 30em; }
-.pregunta__xifra { font-variant-numeric: tabular-nums; border-bottom: 2px solid currentColor; }
-.pregunta__final {
-  margin: 0;
-  max-width: 16em;
-  font-size: clamp(1.8rem, 3.8vw, 3.8rem);
-  line-height: .98;
-  letter-spacing: var(--t-l);
-}
-.pregunta__boto { align-self: flex-start; color: inherit; text-decoration: none; }
-.pregunta__boto:hover,
-.pregunta__boto:focus-visible { background: var(--negro); color: var(--blanco); }
+.temps__boto { color: var(--negro); text-decoration: none; white-space: nowrap; }
+.temps__boto:hover,
+.temps__boto:focus-visible { background: var(--negro); color: var(--blanco); }
 
 /* =========================================================
    EL VIATGE Y LA WEB EN EL MÓVIL
@@ -763,40 +590,22 @@ body {
   /* El marcador sube arriba a la derecha, debajo de la cabecera */
   .viatge__marcador { top: calc(var(--cabecera) + .25rem); bottom: auto; font-size: .66rem; }
 
-  /* El mur: arriba el mur, abajo el texto */
-  .mur { height: 380vh; }
-  .mur__pas { top: auto; bottom: calc(var(--margen) + 1.6rem); width: auto; right: var(--margen); transform: none; }
-  .mur__pas--programes { transform: translateY(1.5rem); }
-  .mur.fase-programes .mur__pas--dies { transform: translateY(-1.5rem); }
-  .mur.fase-programes .mur__pas--programes { transform: none; }
-  .mur__pas .seccio__num { margin-bottom: .7rem; }
-  .mur__frase { font-size: clamp(1.4rem, 6.4vw, 2rem); margin-bottom: .7rem; }
-  .programas { margin-top: .8rem; font-size: .8rem; }
-  .programa { grid-template-columns: 1.8em minmax(0, 1fr) 3.4em; gap: .6em; padding: .28em 0; }
-  .programa__horas { display: none; }
-  .mur__comptador { bottom: auto; top: calc(var(--cabecera) - .4rem); right: auto; left: var(--margen); font-size: .62rem; }
-
-  .sessio {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "nom durada" "barra barra" "vegades vegades";
-    row-gap: .35rem;
-  }
-  .sessio__nom { grid-area: nom; }
-  .sessio__durada { grid-area: durada; }
-  .sessio__barra { grid-area: barra; font-size: .7em; }
-  .sessio__vegades { grid-area: vegades; text-align: left; font-size: .85em; }
-  .canvis__llista li { grid-template-columns: 1.6rem minmax(0, 1fr); row-gap: .2rem; }
-  .canvis__dada { grid-column: 2; }
+  /* El temps: las líneas pequeñas, más pequeñas; el aviso, en dos líneas */
+  .temps__avis,
+  .temps__compte,
+  .temps__progres,
+  .temps__pressa { font-size: .64rem; }
+  .temps__avis { white-space: normal; max-width: 15rem; }
+  .temps__final { bottom: calc(var(--margen) + 2.2rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .parada,
   .parada .vl,
   .viatge__escena,
-  .mur__pas,
-  .canvis__llista li { transition: none; }
+  .temps__final { transition: none; }
   .parada .vl { opacity: 1; transform: none; }
-  .canvis__llista li { opacity: 1; transform: none; }
+  .temps.amb-pressa .temps__pressa { animation: none; }
 }
 
 /* =========================================================
@@ -875,14 +684,15 @@ body {
 .pie__boton:hover,
 .pie__boton:focus-visible { background: var(--blanco); color: var(--negro); }
 
-/* El nombre ocupa todo el ancho, como el «aino.agency» gigante */
+/* Desde el 15/12, en lugar del nombre gigante, la pregunta: ocupa todo el ancho en varias líneas */
 .pie__marca {
   margin: 0;
-  font-size: 9.4vw;
+  max-width: 17em;
+  font-size: 5.6vw;
   font-weight: var(--peso);
-  line-height: .8;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
+  line-height: .92;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .pie__meta {
@@ -893,7 +703,7 @@ body {
 .pie__reloj { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 720px) {
-  .pie__marca { font-size: 9.1vw; }
+  .pie__marca { font-size: 9.6vw; }
 }
 @media (max-width: 900px) {
   .pie__explora,

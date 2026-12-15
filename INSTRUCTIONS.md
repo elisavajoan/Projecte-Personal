@@ -161,6 +161,23 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El temps de qui mira
+
+QUIERO: «La web se va formando con el tiempo que pasas en ella. Si te vas pronto, no ves casi nada… hacer una crítica a la velocidad de que lleva la vida ahora y juntarlo también con las horas en el diseño… que vaya apareciendo el texto o que vayan apareciendo diferentes pantallas con algún carrusel o un torbellino… una reflexión sobre lo poco valorado que está el mundo del diseño y estudiar diseño… Sobre todo para la gente a pie», «pon la version con el fondo blanco i las letras en negro» y «quita el titulo de les hores en el disseny i pon una pregunta ne plan, com podem mostrar la nostra dedicació i contancia en un món tant poc valorat».
+
+SERÁ BUENO SI:
+- Quien se va pronto no ve casi nada, y quien se queda ve formarse, una a una, las reflexiones.
+- Las reflexiones hablan de la prisa y de lo poco valorado que está el diseño, para cualquiera, sin cifras al lado (solo las 6.486 horas de Joan frente al tiempo de quien mira).
+- La prisa (bajar, mover el ratón de golpe) lo deshace, y si te vas, el tiempo se para.
+- Fondo blanco y letras negras; las frases se leen bien, también en el móvil.
+- En el pie, la pregunta en lugar de «Les Hores En El Disseny». El viaje no cambia.
+
+NO SIRVE SI:
+- Las frases no se leen o el torbellino no parece un torbellino.
+- Vuelven las cifras como protagonistas o hay alguna inventada.
+
+LO SABRÉ PORQUE: capturo la escena en varios momentos (adelantando el reloj del navegador) en el ordenador y en el móvil, pruebo la prisa con el ratón y la rueda, salgo y vuelvo para ver que el tiempo se para, mido los fps y compruebo que no hay errores ni scroll horizontal y que el viaje y el clic para entrar siguen igual.
+
 ## 15/12 · El interior de la web, una narrativa
 
 QUIERO: «al final no tengo que hacer como esto de la conceptualización y todo eso, porque eso solo irá en la memoria. No tiene que salir ni referentes ni nada de eso. Es más que nada intentar hacer una narrativa para que la web sí que tenga un sentido lógico y tenga una finalidad, ¿sabes? En plan, como mostrar las horas e intentar hacer una reflexión, algo así, como alguna reflexión con los datos, algo así, o una animación con una reflexión, pero básicamente porque si no se queda como muy vacía».
