@@ -1172,6 +1172,7 @@
     const lienzo = $('.viatge__lienzo', escena);
     const vista = crearVista(lienzo);
     const m = vista.mundo;
+    const pantallaFinal = crearPantallaFinal();
 
     // Cuándo se ve cada parada (fracción del recorrido)
     const paradas = $$('.parada', escena).map(el => {
@@ -1214,6 +1215,10 @@
         q.visible = ver;
         q.el.classList.toggle('visible', ver);
         if (ver && !sinMovimiento) nuevas.push(...q.textos);
+        const nombre = q.el.dataset.parada;
+        if (nombre === 'inici') seccion.classList.toggle('al-inici', ver);
+        // Al llegar al final sale la pantalla del reloj de arena; si se vuelve a subir, se va
+        if (nombre === 'final' && pantallaFinal) { if (ver) pantallaFinal.mostrar(); else pantallaFinal.ocultar(); }
       }
       if (nuevas.length) decodificarVarios(nuevas, (el, i) => i * 140);
     }
@@ -1389,11 +1394,6 @@
     arrancar();
   }
 
-  // Muestra un texto decodificado de golpe, sin animación (la frase del final, que ya estaba en pantalla)
-  function mostrarYa(el) {
-    $$('.let', el).forEach(s => { verLetra(s, true); s._listo = true; s._glitch = false; });
-  }
-
   // ---- La imagen fija del pasillo en la web (sección Conceptualització)
   function iniciarTunelQuieto() {
     const caja = $('.concepte__tunel');
@@ -1550,24 +1550,19 @@
     return { dibujar };
   }
 
-  const TEXTO_BOTON = 'CLICA PER COMENÇAR';
+  const TEXTO_BOTON = 'CLICA PER ENTRAR A LA WEB';
 
-  function iniciarEntrada() {
+  /* La pantalla del final del viaje: la antigua pantalla de carga (el reloj de arena de caracteres que
+     gira con el ratón), que desde el 15/12 sale al llegar al final del viaje y no al principio.
+     Al hacer clic, una cascada de caracteres descubre la web. Si se vuelve a subir, se va.
+     Devuelve { mostrar(), ocultar() }. */
+  function crearPantallaFinal() {
     const raiz = $('#entrada');
     if (!raiz) return null;
-    if (location.hash) { raiz.remove(); return null; }     // un enlace directo a una sección va sin pantalla de entrada
 
     const lienzo = $('.entrada__lienzo', raiz);
     const boton = $('.entrada__boton', raiz);
     const ctx = lienzo.getContext('2d');
-    const raizHtml = document.documentElement;
-    raiz.dataset.activa = '';
-    raizHtml.classList.add('cargando');
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    window.scrollTo(0, 0);
-
-    let resolver;
-    const clic = new Promise(ok => { resolver = ok; });
 
     // --- Rejilla de caracteres ---
     let cols = 0, filas = 0, cw = 8, ch = 16, dpr = 1, tam = 12;
@@ -1629,20 +1624,11 @@
     }
 
     // --- Estado ---
-    let fase = 'cargando';                  // cargando → lista → saliendo
-    const t0 = performance.now();
-    let listo = false;
-    let tClic = 0;
+    let fase = 'oculta';                    // oculta → lista → saliendo
+    let t0 = 0, tClic = 0, corriendo = false;
     let giro = 0, inclina = 0.3, giroVel = 0.5;
     const raton = { x: 0.5, y: 0.5, cx: -99, cy: -99 };
-    const DUR_CARGA = 2300;
-    const cargada = document.readyState === 'complete'
-      ? Promise.resolve() : new Promise(ok => window.addEventListener('load', ok, { once: true }));
-    let paginaCargada = false;
-    cargada.then(() => { paginaCargada = true; });
-    const fuentes = (document.fonts && document.fonts.ready) || Promise.resolve();
-    let fuentesListas = false;
-    fuentes.then(() => { fuentesListas = true; });
+    const DUR_BARRA = 1200;
 
     window.addEventListener('pointermove', e => {
       raton.x = e.clientX / window.innerWidth; raton.y = e.clientY / window.innerHeight;
@@ -1652,8 +1638,9 @@
     const formato2 = n => String(n).padStart(2, '0');
     const suaveSalida = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
-    let ultimo = t0;
+    let ultimo = 0;
     function cuadro(ahora) {
+      if (fase === 'oculta') { corriendo = false; return; }
       const dt = Math.min(0.05, (ahora - ultimo) / 1000);
       ultimo = ahora;
       const t = ahora - t0;
@@ -1664,7 +1651,7 @@
       inclina = lerp(inclina, 0.05 + raton.y * 0.6, 1 - Math.pow(1 - 0.05, dt * 60));
 
       // La figura empieza como una línea de caracteres y se abre
-      const forma = 0.02 + 0.98 * suaveSalida((t - 1000) / 1700);
+      const forma = 0.02 + 0.98 * suaveSalida((t - 250) / 1500);
       figura(forma, giro, inclina);
 
       // Caracteres que se alborotan cerca del puntero
@@ -1680,25 +1667,16 @@
         }
       }
 
-      // Barra de carga, textos y aviso
-      const progreso = Math.min(1, t / DUR_CARGA);
-      const barra = Math.round(suaveSalida(progreso) * Math.min(40, cols * 0.3));
+      // La barra llena (el viaje está completo), los textos y el aviso
+      const barra = Math.round(suaveSalida(t / DUR_BARRA) * Math.min(40, cols * 0.3));
       for (let i = 0; i < barra; i++) { celdas[i] = 61; brillo[i] = 255; }           // «=»
       escribir('LES HORES EN EL DISSENY', 1, 0, t, 200);
       const hora = new Date();
-      const reloj = `${formato2(hora.getHours())}:${formato2(hora.getMinutes())}:${formato2(hora.getSeconds())}`;
-      if (cols > 90) escribir('BCN ' + reloj, 1, cols - 12, t, 400);
-
-      if (!listo && progreso >= 1 && t > 2700 && paginaCargada && fuentesListas) {
-        listo = true; fase = 'lista';
-        boton.disabled = false;
-        boton.focus({ preventScroll: true });
-      }
-      if (fase === 'cargando') {
-        escribir(`CARREGANT ${formato2(Math.round(progreso * 100))}%`, filas - 2, Math.floor((cols - 14) / 2), t, 300);
-      } else if (fase === 'lista') {
+      const textoHora = `${formato2(hora.getHours())}:${formato2(hora.getMinutes())}:${formato2(hora.getSeconds())}`;
+      if (cols > 90) escribir('BCN ' + textoHora, 1, cols - 12, t, 400);
+      if (fase === 'lista') {
         const parpadeo = Math.floor(ahora / 520) % 2 === 0;
-        escribir(TEXTO_BOTON + (parpadeo ? '_' : ' '), filas - 2, Math.floor((cols - TEXTO_BOTON.length - 1) / 2), t, 0);
+        escribir(TEXTO_BOTON + (parpadeo ? '_' : ' '), filas - 2, Math.floor((cols - TEXTO_BOTON.length - 1) / 2), t, 600);
       }
 
       // --- Dibujo ---
@@ -1736,29 +1714,12 @@
       requestAnimationFrame(cuadro);
     }
 
-    function terminar() {
-      raiz.remove();
-      raizHtml.classList.remove('cargando');
-      cascada = null;
-    }
-
-    function entrar() {
-      if (fase !== 'lista') return;
-      fase = 'saliendo';
-      tClic = performance.now();
-      boton.disabled = true;
-      cascada = { t0: tClic, ms: ONDA_MS, filas, ch, banda: ONDA_BANDA };
-      resolver();
-    }
-    boton.addEventListener('click', entrar);
-
-    medir();
-    window.addEventListener('resize', () => { if (raiz.isConnected) medir(); });
-
-    if (sinMovimiento) {
-      // Sin movimiento: figura quieta y un solo clic; la web aparece de golpe
-      fase = 'lista'; listo = true;
+    // Quieto (con «reducir movimiento»): la figura abierta y el aviso, de una vez
+    function pintarQuieto() {
       figura(1, 0.6, 0.55);
+      escribir('LES HORES EN EL DISSENY', 1, 0, 1e6);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
       for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
         const cod = celdas[f * cols + c];
@@ -1772,13 +1733,57 @@
       ctx.font = `500 ${tam * dpr}px ${FUENTE_MOSAICO}`;
       ctx.textAlign = 'center';
       ctx.fillText(TEXTO_BOTON, lienzo.width / 2, (filas - 1.5) * ch * dpr);
-      boton.disabled = false;
-      boton.addEventListener('click', () => { raiz.classList.add('fuera'); setTimeout(terminar, 450); resolver(); }, { once: true });
-      return clic;
     }
 
-    requestAnimationFrame(cuadro);
-    return clic;
+    function terminar() {
+      fase = 'oculta';
+      raiz.classList.remove('visible');
+      cascada = null;
+    }
+
+    function mostrar() {
+      if (fase !== 'oculta') return;
+      medir();
+      fase = 'lista';
+      raiz.classList.add('visible');
+      boton.disabled = false;
+      boton.focus({ preventScroll: true });
+      if (sinMovimiento) { pintarQuieto(); return; }
+      t0 = ultimo = performance.now();
+      giroVel = 0.5;
+      if (!corriendo) { corriendo = true; requestAnimationFrame(cuadro); }
+    }
+
+    function ocultar() {
+      if (fase !== 'lista') return;
+      fase = 'oculta';
+      boton.disabled = true;
+      raiz.classList.remove('visible');
+    }
+
+    function entrar() {
+      if (fase !== 'lista') return;
+      boton.disabled = true;
+      if (sinMovimiento) {
+        // Sin movimiento: la web aparece de golpe
+        fase = 'oculta';
+        raiz.classList.remove('visible');
+        entrarWeb();
+        return;
+      }
+      fase = 'saliendo';
+      tClic = performance.now();
+      cascada = { t0: tClic, ms: ONDA_MS, filas, ch, banda: ONDA_BANDA };
+      entrarWeb();
+    }
+    boton.addEventListener('click', entrar);
+    window.addEventListener('resize', () => {
+      if (fase === 'oculta') return;
+      medir();
+      if (sinMovimiento) pintarQuieto();
+    });
+
+    return { mostrar, ocultar };
   }
 
   /* ---------- 3c. Hora en directo del pie (como el reloj de aino.agency) ---------- */
@@ -1892,9 +1897,6 @@
     const dentroDeWeb = el => !el.closest('.viatge');
     $$('[data-decode]').filter(el => !el.hasAttribute('data-manual') && dentroDeWeb(el)).forEach(el => observador.observe(el));
     $$('[data-reveal]').forEach(el => observador.observe(el));
-    // La frase del final: si se viene del final del viaje ya estaba en pantalla y se queda; si no, se decodifica
-    const frase = $('.portada__final [data-manual]');
-    if (frase && !sinMovimiento) { if (desde) mostrarYa(frase); else observador.observe(frase); }
     iniciarPortada(desde);
     iniciarTunelQuieto();
   }
@@ -1948,7 +1950,7 @@
       }
     }
 
-    // «Entra a la web», al final del viaje
+    // Enlaces que llevan directo a la web (data-entrar)
     document.addEventListener('click', e => {
       const boton = e.target.closest && e.target.closest('[data-entrar]');
       if (!boton) return;
@@ -1972,15 +1974,12 @@
       });
     });
 
-    // Lo que se anima cuando ya se ha entrado (si hay pantalla de entrada): el viaje o la web
-    const empezar = () => {
-      if (enWeb()) { empezarWeb(); return; }
-      iniciarViatge();
-    };
+    // Desde el 15/12 no hay pantalla de carga al principio: el viaje (o la web) empieza directamente
     iniciarReloj();
     iniciarScrollSuave();
-    const entrada = iniciarEntrada();
-    if (entrada) entrada.then(empezar); else empezar();
+    if ('scrollRestoration' in history && !enWeb()) history.scrollRestoration = 'manual';
+    if (enWeb()) empezarWeb();
+    else { window.scrollTo(0, 0); iniciarViatge(); }
   }
 
   // Esperamos a la tipografía (máximo 2,5 s) para medir bien las letras
