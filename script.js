@@ -961,10 +961,15 @@
     let W = 0, H = 0, dpr = 1, F = 1, atlas = [], movil = false;
     // La rejilla de caracteres donde se pinta el terreno y el túnel
     const G = { cols: 0, filas: 0, cw: 1, ch: 1, tam: 10, prof: null, luz: null, vineta: null, lineas: null };
-    // El humo: una imagen pequeña con la luz del terreno, borrosa, que se estira a toda la pantalla
-    const HUMO = 10;
-    const humo = { w: 0, h: 0, v: null, t: null, lienzo: document.createElement('canvas'), img: null };
+    // El humo: una imagen pequeña con la luz del terreno, borrosa, que se estira a toda la pantalla.
+    // Va en su propio lienzo, detrás del de los caracteres, y lo estira el navegador: pintarlo a
+    // pantalla completa en cada cuadro costaba la mitad de los fps en pantallas retina.
+    const HUMO = 10;                                 // tamaño aproximado de cada casilla del humo (px)
+    const humo = { w: 0, h: 0, cx: HUMO, cy: HUMO, v: null, t: null, lienzo: document.createElement('canvas'), img: null };
     const hctx = humo.lienzo.getContext('2d');
+    humo.lienzo.setAttribute('aria-hidden', 'true');
+    humo.lienzo.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none';
+    if (lienzo.parentNode) lienzo.parentNode.insertBefore(humo.lienzo, lienzo);
     // El rastro del ratón y las ondas de los clics, en la misma resolución que el humo
     let rastro = null;
     const clics = [];
@@ -993,7 +998,8 @@
         }
       }
       G.lineas = [0, 1, 2, 3].map(() => new Uint16Array(G.cols));
-      humo.w = Math.ceil(W / HUMO) + 1; humo.h = Math.ceil(H / HUMO) + 1;
+      humo.w = Math.ceil(W / HUMO); humo.h = Math.ceil(H / HUMO);
+      humo.cx = W / humo.w; humo.cy = H / humo.h;    // así el humo cubre justo la pantalla
       humo.v = new Float32Array(humo.w * humo.h); humo.t = new Float32Array(humo.w * humo.h);
       humo.lienzo.width = humo.w; humo.lienzo.height = humo.h;
       humo.img = hctx.createImageData(humo.w, humo.h);
@@ -1069,7 +1075,7 @@
 
       // Escribe un punto en la rejilla (la casilla se queda con el más cercano) y en el humo
       const sembrar = (X, Y, dz, luz, rx, ry, k, luzHumo = luz) => {
-        const hx = Math.floor(X / HUMO), hy = Math.floor(Y / HUMO);
+        const hx = Math.floor(X / humo.cx), hy = Math.floor(Y / humo.cy);
         if (hx >= 0 && hx < hw && hy >= 0 && hy < humo.h) humo.v[hy * hw + hx] += luzHumo;
         const col = Math.floor(X / G.cw), fil = Math.floor(Y / G.ch);
         if (luz < 0.04 || col < -rx || col >= cols + rx || fil < -ry || fil >= filas + ry) return;
@@ -1181,15 +1187,13 @@
         }
       }
       hctx.putImageData(humo.img, 0, 0);
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(humo.lienzo, 0, 0, humo.w, humo.h, 0, 0, humo.w * HUMO * dpr, humo.h * HUMO * dpr);
 
       // 4 · El rastro del ratón y las ondas de los clics (encienden y cifran los caracteres)
       if (!e.quieto) {
         const caida = Math.exp(-dt * 2.2);
         for (let q = 0; q < rastro.length; q++) rastro[q] *= caida;
         if (conPuntero) {
-          const cx = px / HUMO, cy = py / HUMO, rr = (movil ? 50 : 70) / HUMO;
+          const cx = px / humo.cx, cy = py / humo.cy, rr = (movil ? 50 : 70) / humo.cx;
           for (let y = Math.max(0, Math.floor(cy - rr)); y <= Math.min(hh - 1, Math.ceil(cy + rr)); y++) {
             for (let x = Math.max(0, Math.floor(cx - rr)); x <= Math.min(hw - 1, Math.ceil(cx + rr)); x++) {
               const dd = Math.hypot(x - cx, y - cy) / rr;
@@ -1200,8 +1204,8 @@
         for (let i = clics.length - 1; i >= 0; i--) {
           const c = clics[i], edad = (ahora - c.t) / 1000;
           if (edad > 1.05) { clics.splice(i, 1); continue; }
-          const radio = edad * 900 / HUMO, ancho = 30 / HUMO, fuerza = 1 - edad / 1.05;
-          const cx = c.x / HUMO, cy = c.y / HUMO;
+          const radio = edad * 900 / humo.cx, ancho = 30 / humo.cx, fuerza = 1 - edad / 1.05;
+          const cx = c.x / humo.cx, cy = c.y / humo.cy;
           for (let y = Math.max(0, Math.floor(cy - radio - ancho)); y <= Math.min(hh - 1, Math.ceil(cy + radio + ancho)); y++) {
             for (let x = Math.max(0, Math.floor(cx - radio - ancho)); x <= Math.min(hw - 1, Math.ceil(cx + radio + ancho)); x++) {
               const dd = Math.abs(Math.hypot(x - cx, y - cy) - radio);
@@ -1222,10 +1226,10 @@
       for (let f = 0; f < filas; f++) {
         for (const L of Ls) L.fill(32);
         let hay = 0;
-        const hy = Math.min(hh - 1, Math.floor((f + 0.5) * G.ch / HUMO));
+        const hy = Math.min(hh - 1, Math.floor((f + 0.5) * G.ch / humo.cy));
         for (let cc = 0, q = f * cols; cc < cols; cc++, q++) {
           let l = G.luz[q] * G.vineta[q];
-          const ra = e.quieto ? 0 : rastro[hy * hw + Math.min(hw - 1, Math.floor((cc + 0.5) * G.cw / HUMO))];
+          const ra = e.quieto ? 0 : rastro[hy * hw + Math.min(hw - 1, Math.floor((cc + 0.5) * G.cw / humo.cx))];
           if (ra > 0.05 && l > 0.04) l += ra * 0.6;
           if (l < 0.1) continue;
           const nivel = l < 0.2 ? 0 : l < 0.36 ? 1 : l < 0.6 ? 2 : 3;
