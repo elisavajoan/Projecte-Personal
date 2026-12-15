@@ -1,6 +1,6 @@
 /* =========================================================
    LES HORES EN EL DISSENY · style.css
-   Negro y blanco, con naranja en el viaje (el color lo pinta script.js). Primero el viaje (un valle de humo hecho de caracteres, como el de Mesh 3D;
+   Negro y blanco, con azul eléctrico en el viaje (el color lo pinta script.js). Primero el viaje (un valle de humo hecho de caracteres, como el de Mesh 3D;
    por el fondo van 6.486 caracteres, uno por hora, y se recorre con el scroll) y después la web: portada, investigació,
    contextualització, conceptualització y el pie.
    ========================================================= */
@@ -342,7 +342,7 @@ body {
   font-weight: 400;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--blanco);                             /* sin sombra, el gris no se leía encima del naranja */
+  color: var(--blanco);                             /* sin sombra, el gris no se leía encima del color del viaje */
 }
 /* En los programas, el logo (en el lienzo) va arriba y el nombre, debajo, para que no lo tape.
    «Tram N de 7» va debajo de las cifras */

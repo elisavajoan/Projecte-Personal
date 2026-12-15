@@ -10,7 +10,7 @@
 SERÁ BUENO SI:
 - Cuenta el concepto del tiempo invisible.
 - Está al nivel de una web de estudio de referencia (aino.agency, Pinnacl, Mesh 3D).
-- Respeta la identidad nolla.: blanco y negro (desde el 15/12, con naranja y el humo azul eléctrico solo en el mundo del viaje), Bricolage Grotesque y textos en catalán.
+- Respeta la identidad nolla.: blanco y negro (desde el 15/12, con azul eléctrico solo en el mundo del viaje), Bricolage Grotesque y textos en catalán.
 - Va fluido, y está medido en fps antes y después.
 - Se ha probado en el ordenador, en el móvil y con «reducir movimiento», con capturas.
 - Respeta las normas de cada clase: web con rama y PR, nada de p5 en GitHub y en p5 solo lo que se ha visto en clase.
@@ -168,7 +168,7 @@ QUIERO: «haz que las pantallas que se forman con cuadrados i signos formen el l
 SERÁ BUENO SI:
 - En el panel de cada programa se reconoce su logo, hecho con los cuadraditos y los signos: Figma con sus cinco piezas y los de Adobe con el cuadrado redondeado y sus dos letras.
 - El nombre del programa no tapa el logo.
-- El humo es azul eléctrico y el resto del viaje sigue en naranja.
+- El humo es azul eléctrico y, desde «pero quiero que el naranja sea azul», todo el viaje también.
 
 NO SIRVE SI:
 - Un logo no se reconoce en el ordenador o en el móvil.

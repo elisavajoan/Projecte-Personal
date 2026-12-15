@@ -6,7 +6,7 @@
       (como el wordmark de aino.agency), recortados con la forma exacta
       de la tipografía, hasta convertirse en la letra real
    3. El viaje, calcado de The state of the gallery (Mesh 3D): un valle de humo
-      hecho de caracteres naranjas (donde ellos usan el verde), con polvo, ondas y un túnel en espiral al final; por el
+      hecho de caracteres azules (donde ellos usan el verde), con polvo, ondas y un túnel en espiral al final; por el
       fondo van las 6.486 horas, un carácter por hora, y se recorre con el scroll
       (canvas). Al final, la entrada a la web
    4. Arranque: datos, modo (viaje o web) y aparición al entrar en pantalla
@@ -676,10 +676,10 @@
   const SUELO = 0.6;                                 // a qué distancia por debajo de la cámara está el fondo del valle
   const ANCHO_HORA = 0.08;                           // separación entre dos horas de un mismo día
   const TAMS = [10, 20, 40, 80, 160];                // tamaños de los atlas (px): se usa el más cercano
-  // El color del viaje: naranja, como Mesh 3D usa el verde (terreno, partículas y paneles), y el humo,
-  // azul eléctrico. Los textos de encima son blancos y van sin sombra. De más oscuro a más claro:
-  const NARANJAS = ['#5e2300', '#a3420b', '#f2691c', '#ffb37a'];
-  const NARANJA_CLARO = '#ffb37a';                   // partículas, horas, polvo y paneles
+  // El color del viaje: azul eléctrico, como Mesh 3D usa el verde (terreno, humo, partículas y paneles).
+  // Los textos de encima son blancos y van sin sombra. De más oscuro a más claro:
+  const AZULES = ['#0b2370', '#1c45c9', '#3a72ff', '#a8c6ff'];
+  const AZUL_CLARO = '#a8c6ff';                      // partículas, horas, polvo y paneles
   const AZUL_HUMO = [36, 92, 255];                   // el humo (RGB)
   const ALFA_HUMO = 165;                             // el azul brilla menos que el blanco: el humo, más opaco
   const ADELANTO = 1;
@@ -1032,7 +1032,7 @@
       atlas = TAMS.map(B => ({
         B, tabla: new Int32Array(256).fill(-1),
         atlas: crearAtlas(B, B, (c, x, y, codigo) => {
-          c.fillStyle = NARANJA_CLARO;
+          c.fillStyle = AZUL_CLARO;
           c.font = `500 ${B * 0.9}px ${FUENTE_MOSAICO}`;
           c.textAlign = 'center';
           c.textBaseline = 'middle';
@@ -1265,11 +1265,11 @@
         for (let n = 0; n < 4; n++) if (hay & (1 << n)) textos[n].push(f, String.fromCharCode.apply(null, Ls[n]));
       }
       for (let n = 0; n < 4; n++) {
-        ctx.fillStyle = NARANJAS[n];
+        ctx.fillStyle = AZULES[n];
         const tx = textos[n];
         for (let i = 0; i < tx.length; i += 2) ctx.fillText(tx[i + 1], 0, Math.round((tx[i] + 0.5) * G.ch * dpr));
       }
-      ctx.fillStyle = NARANJA_CLARO;
+      ctx.fillStyle = AZUL_CLARO;
 
       // ¿Lo tapa el terreno? (si en su casilla hay algo bastante más cerca)
       const tapado = (X, Y, dz) => {
@@ -1318,7 +1318,7 @@
       }
 
       // 7 · El polvo: sube despacio y se mece
-      ctx.fillStyle = NARANJA_CLARO;
+      ctx.fillStyle = AZUL_CLARO;
       const P = m.polvo;
       for (let k = 0; k < P.n; k++) {
         const z = P.z[k];
@@ -1419,7 +1419,16 @@
         const dz = D + z;
         return dz > 0.25 ? proyectar(ox + x, oy + y, dz) : null;
       };
-      ctx.lineWidth = 1;
+      // Los cristales se agrupan por opacidad: un trazado por grupo en lugar de uno por cuadradito
+      // (con 440 cuadraditos, en pantallas retina, iba a tirones). Los caracteres van encima.
+      const rellenos = new Map(), bordes = new Map(), letras = [];
+      const anadir = (mapa, alfa, q) => {
+        const clave = Math.round(alfa * 32);
+        if (clave < 1) return;
+        let tr = mapa.get(clave);
+        if (!tr) mapa.set(clave, tr = new Path2D());
+        tr.moveTo(q[0], q[1]); tr.lineTo(q[2], q[3]); tr.lineTo(q[4], q[5]); tr.lineTo(q[6], q[7]); tr.closePath();
+      };
       for (let j = 0; j < CY; j++) {
         for (let i = 0; i < CX; i++) {
           const k = j * CX + i;
@@ -1435,26 +1444,23 @@
           const [, , alza] = levantar(mx, my);
           let v = vals[k] + (quieto ? 0 : 0.06 * Math.sin(t * 2.2 + k * 0.7)) + alza * 0.5;
           v = Math.min(1, Math.max(0, v));
-          // El cuadradito: un cristal naranja con borde
-          ctx.fillStyle = NARANJA_CLARO;
-          ctx.globalAlpha = alfa = a * (0.04 + 0.7 * v * Math.sqrt(v));
-          ctx.beginPath();
-          ctx.moveTo(p0[0] * dpr, p0[1] * dpr); ctx.lineTo(p1[0] * dpr, p1[1] * dpr);
-          ctx.lineTo(p2[0] * dpr, p2[1] * dpr); ctx.lineTo(p3[0] * dpr, p3[1] * dpr);
-          ctx.closePath();
-          ctx.fill();
-          ctx.globalAlpha = alfa = a * 0.35;
-          ctx.strokeStyle = NARANJA_CLARO;
-          ctx.stroke();
+          // El cuadradito: un cristal azul con borde
+          const q = [p0[0] * dpr, p0[1] * dpr, p1[0] * dpr, p1[1] * dpr, p2[0] * dpr, p2[1] * dpr, p3[0] * dpr, p3[1] * dpr];
+          anadir(rellenos, a * (0.04 + 0.7 * v * Math.sqrt(v)), q);
+          anadir(bordes, a * 0.35, q);
           // y su carácter
           const lado = Math.min(Math.abs(p1[0] - p0[0]), Math.abs(p3[1] - p0[1]));
           if (lado > 4) {
             let c = RAMPA_ESCENA.charCodeAt(Math.max(1, Math.min(RAMPA_ESCENA.length - 1, Math.round(v * (RAMPA_ESCENA.length - 1)))));
             if (!quieto && (ent < 0.9 || sal > 0 || alza > 0.1 || Math.random() < 0.004)) c = azar(CIFRADO);
-            glifo(c, mx, my, lado * 0.95, a * (v > 0.6 ? 0.35 : 0.3 + 0.5 * v));
+            letras.push(c, mx, my, lado * 0.72, a * (v > 0.6 ? 0.4 : 0.22 + 0.5 * v));
           }
         }
       }
+      ctx.fillStyle = AZUL_CLARO; ctx.strokeStyle = AZUL_CLARO; ctx.lineWidth = 1;
+      for (const [clave, tr] of rellenos) { ctx.globalAlpha = alfa = clave / 32; ctx.fill(tr); }
+      for (const [clave, tr] of bordes) { ctx.globalAlpha = alfa = clave / 32; ctx.stroke(tr); }
+      for (let n = 0; n < letras.length; n += 5) glifo(letras[n], letras[n + 1], letras[n + 2], letras[n + 3], letras[n + 4]);
     }
 
     return { medir, pintar, onda, mundo: m };

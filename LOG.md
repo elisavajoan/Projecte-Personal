@@ -211,3 +211,10 @@ Criterio: INSTRUCTIONS · 15/12 «Logos en los paneles y humo azul». El panel d
 Fps (mismo script): ordenador, 43–60; móvil, 61.
 Aprendido: para que un logo se reconozca con cuadraditos hacen falta unos 20 de lado y que nada lo tape; con menos, las letras se vuelven manchas.
 Cambios: PR #17
+
+## 15/12 · Todo el viaje en azul eléctrico
+Petición: «pero quiero que el naranja sea azul».
+Criterio: INSTRUCTIONS · 15/12 «Logos en los paneles y humo azul». Se lee como cambiar todo el naranja por azul (el humo ya lo era). El terreno de caracteres pasa a cuatro azules (`#0b2370`, `#1c45c9`, `#3a72ff` y `#a8c6ff`) y las horas, las partículas de las cifras, el polvo, los paneles y el túnel, a azul claro; el humo sigue en `rgb(36, 92, 255)`. Así el viaje es de un solo color, como el verde de Mesh 3D. Los textos siguen blancos y sin sombra. En el panel, los cristales se dibujan por grupos de opacidad (un trazado por grupo, no uno por cuadradito) y los signos son un poco más pequeños, porque con 440 cuadraditos iba a tirones en pantallas retina. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
+Fps (mismo script): ordenador, 41–62 (en retina, con el panel, 39; antes del cambio, 29); móvil, 60.
+Aprendido: muchos trazados pequeños con opacidades distintas cuestan mucho más que unos pocos trazados agrupados.
+Cambios: PR #17
