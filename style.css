@@ -392,17 +392,6 @@ body {
 }
 
 /* Arriba a la izquierda, cómo va el viaje; abajo, en el centro, la regla de rayas */
-.viatge__estat {
-  position: absolute;
-  top: calc(var(--margen) * .6);
-  left: var(--margen);
-  margin: 0;
-  font-size: .72rem;
-  font-weight: 400;
-  letter-spacing: .08em;
-  color: var(--blanco);
-  pointer-events: none;
-}
 .viatge__progres {
   position: absolute;
   left: 50%;
@@ -435,15 +424,9 @@ body {
   text-wrap: balance;
   pointer-events: none;
 }
-/* Al principio, el marcador no se ve: el título ocupa su sitio */
-.viatge.al-inici .viatge__marcador,
-.viatge.al-inici .viatge__estat { opacity: 0; }
-/* Delante del reloj, con sus textos encima, el marcador, el aviso y la regla se esconden */
-.con-reloj .viatge__marcador,
-.con-reloj .viatge__estat,
+/* Delante del reloj, con sus textos encima, la regla se esconde */
 .con-reloj .viatge__progres { opacity: 0; }
-.viatge__marcador,
-.viatge__estat { transition: opacity .5s ease; }
+.viatge__progres { transition: opacity .5s ease; }
 .parada__petit {
   margin: 0;
   font-size: clamp(.85rem, 1vw, 1rem);
@@ -452,23 +435,6 @@ body {
 }
 
 
-/* ---------- El marcador: en qué día y en qué hora del viaje estás ---------- */
-.viatge__marcador {
-  position: absolute;
-  right: var(--margen);
-  bottom: var(--margen);
-  margin: 0;
-  font-family: "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
-  font-size: .74rem;
-  font-weight: 400;
-  line-height: 1.55;
-  letter-spacing: 0;
-  text-align: right;
-  color: var(--gris-sobre-negro);
-  white-space: pre;
-}
-.viatge__marcador p { margin: 0; }
-.viatge__marcador [data-marca="programa"] { color: var(--blanco); }
 
 /* =========================================================
    LA WEB · El temps de qui mira
@@ -566,8 +532,6 @@ body {
       linear-gradient(to bottom, rgba(0, 0, 0, .92) 0, rgba(0, 0, 0, .75) 9rem, rgba(0, 0, 0, 0) 13rem);
   }
   .viatge__progres { gap: .4rem; height: 2rem; }
-  /* El marcador sube arriba a la derecha, debajo de la cabecera */
-  .viatge__marcador { top: calc(var(--cabecera) + .25rem); bottom: auto; font-size: .66rem; }
 
   /* El temps: las líneas pequeñas, más pequeñas; el aviso, en dos líneas */
   .temps__avis,

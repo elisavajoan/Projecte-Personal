@@ -1690,6 +1690,7 @@
     if (mTotal) mTotal.textContent = String(m.N);
     let ultimoMarcador = '';
     function marcador(cz) {
+      if (!mDia) return;                                  // desde el 15/12 el viaje no tiene marcador
       const horas = Math.max(0, Math.min(m.N, Math.round(cz / SEP * 24)));
       const tramo = m.tramos.find(t => cz + ADELANTO >= t.z0 && cz + ADELANTO < t.z1);
       const llenas = Math.round(horas / m.N * 20);

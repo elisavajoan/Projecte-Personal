@@ -161,6 +161,19 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Sin marcador ni aviso en el viaje
+
+QUIERO: «quita esto del viaje» (el marcador DIA/HORA con su barra y el aviso «CONTINUA»).
+
+SERÁ BUENO SI:
+- En ningún momento del viaje ni en la portada salen el marcador ni el aviso.
+- El resto (la regla de abajo, las paradas, el reloj y el clic para entrar) sigue igual.
+
+NO SIRVE SI:
+- Queda alguno de los dos o el viaje da algún error.
+
+LO SABRÉ PORQUE: capturo el principio, el viaje y la portada y pruebo el viaje entero hasta la web en el ordenador, en el móvil y con «reducir movimiento», sin errores.
+
 ## 15/12 · El viaje empieza con la pregunta
 
 QUIERO: «Com podem mostrar la nostra dedicació i constància en un món tan poc valorat? esto va al principo del viaje centrado i quita todo el textos que tenga la pantalla inicial del viaje».

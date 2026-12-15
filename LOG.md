@@ -272,3 +272,9 @@ Petición: «Com podem mostrar la nostra dedicació i constància en un món tan
 Criterio: INSTRUCTIONS · 15/12 «El viaje empieza con la pregunta». En la pantalla del principio del viaje se quitan el título partido en dos («Les Hores» arriba a la izquierda, «En El Disseny» abajo a la derecha) y el texto pequeño del centro, y queda solo la pregunta, centrada y en bold, en tres líneas (cuatro en el móvil). Es el `<h1>` de la página. Al bajar, sus letras salen girando como las de las paradas. El resto del viaje no cambia, y la pregunta sigue también en el pie. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
 Aprendido: la pregunta abre y cierra la web; el nombre del proyecto queda para el título de la pestaña y la pantalla del reloj.
 Cambios: PR #17
+
+## 15/12 · Sin marcador ni aviso en el viaje
+Petición: «quita esto del viaje» (con dos capturas: el marcador «DIA 000/270 · HORA 0000/6486 · [····]» y el aviso «CONTINUA»).
+Criterio: INSTRUCTIONS · 15/12 «Sin marcador ni aviso en el viaje». Se quitan el marcador de abajo a la derecha (DIA, HORA, la barra y el programa) y el aviso de arriba a la izquierda («DESPLAÇA'T PER ENDINSAR-T'HI», «CONTINUA», «GAIREBÉ HI ETS»). También el marcador de la portada (con el viaje acabado), que es la misma pantalla del final del viaje. Queda la regla de rayas de abajo. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
+Aprendido: en el viaje, lo que no es el camino o una parada sobra.
+Cambios: PR #17

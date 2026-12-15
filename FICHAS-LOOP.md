@@ -263,6 +263,7 @@
 | 32 · 15/12 | Joan no quiere datos sino reflexiones: la web se forma con el tiempo de quien mira. Un torbellino de caracteres que, mientras se mira, forma ocho reflexiones sobre la prisa y el diseño poco valorado; la prisa lo deshace. Fondo blanco, letras negras, y la pregunta en el pie | Las frases no se leían en la rejilla; el torbellino parecía un cielo de estrellas; 15 fps | Letras tan grandes como caben y estiradas; brazos en espiral; solo se dibuja lo que tiene algo. 🟡 PR #17 |
 | 33 · 15/12 | Joan pide Helvetica regular con −5 % para los textos pequeños | Los del pie tenían su propia regla, que ganaba | La regla nueva va al final de la hoja. 🟡 PR #17 |
 | 34 · 15/12 | Joan pide empezar el viaje solo con la pregunta, centrada, sin el título ni el texto pequeño | — | 🟡 PR #17 |
+| 35 · 15/12 | Joan pide quitar del viaje el marcador DIA/HORA y el aviso «CONTINUA» | — | También fuera de la portada. 🟡 PR #17 |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
