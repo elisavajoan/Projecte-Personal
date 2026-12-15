@@ -161,6 +161,22 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Principio y final del viaje
+
+QUIERO: «vull que la pantalla de carga la treguis i sigui la pantalla final del viatge i hagis de clicar per entrar a la web final, en canvi el viatge vull que comenic amb aquesta composició» (el principio, como la captura de The state of the gallery) y «en esta pantalla pon el boton en el medio debajo del titulo, i quita el texto ese de la izquierda eliminalo».
+
+SERÁ BUENO SI:
+- No hay pantalla de carga al principio: el viaje empieza directamente.
+- El principio tiene la composición del referente: el título grande partido en dos (arriba a la izquierda y abajo a la derecha) y un texto pequeño en mayúsculas en el centro, con el pasillo detrás.
+- Al final del viaje sale la pantalla del reloj de arena y hay que clicar para entrar en la web; al clicar, la cascada descubre la web.
+- No queda la frase de la izquierda del final.
+
+NO SIRVE SI:
+- El título tapa el marcador o los textos, o en el móvil se sale de la pantalla.
+- Al llegar al final no se puede volver a subir.
+
+LO SABRÉ PORQUE: hago el viaje entero en el ordenador, en el móvil y con «reducir movimiento», clico en la pantalla del reloj y miro la portada.
+
 ## 15/12 · Una pantalla de viaje más limpia
 
 QUIERO: «treu el titol de la portada inicial», «quita el reloj de arena de arriba izquierda» y «el boton de salta el viatge no lo quiero tmp».

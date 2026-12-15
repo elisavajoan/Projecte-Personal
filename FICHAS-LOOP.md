@@ -15,13 +15,13 @@
 ## Mapa de scrolls
 | # | Scroll | Ficha | Vueltas | Estado |
 |---|---|---|---|---|
-| 0 | Entrada (`#entrada`) | 1 | 6 | ✅ |
+| 0 | Entrada (`#entrada`) | 1 | 7 | 🟡 En revisión (PR #15): desde el 15/12 es la pantalla del final del viaje |
 | 1 | Portada (`#portada`) | 2 | 8 | ✅ Publicado (PR #11): la misma pantalla del final del viaje |
 | 2 | Manifiesto (`#proceso`) | — | — | Desde el 09/12 es `#investigacio`, en la web después del viaje |
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 16 | 🟡 En revisión (PR #15): sin ningún título al empezar |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 17 | 🟡 En revisión (PR #15): empieza con el título partido en dos, como el referente, y acaba en la pantalla del reloj |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 5 | ✅ Publicado (PR #14): sin el reloj de arena pequeño |
 
@@ -40,6 +40,7 @@
 | 1 · 20/11 | Entrada con reloj de arena y cascada ([8a14b38](https://github.com/elisavajoan/Projecte-Personal/commit/8a14b38)) | Funciona | Se queda |
 | 2–5 · 20–21/11 | Corredor de caracteres: plano, con volumen, en 3D y plano con fondo de huracán ([aecca1d](https://github.com/elisavajoan/Projecte-Personal/commit/aecca1d), [e1b2353](https://github.com/elisavajoan/Projecte-Personal/commit/e1b2353), [07d41a6](https://github.com/elisavajoan/Projecte-Personal/commit/07d41a6), [d9e3f8b](https://github.com/elisavajoan/Projecte-Personal/commit/d9e3f8b)) | No cuenta el tiempo como el reloj | ❌ Se descarta |
 | 6 · 21/11 | Vuelta al reloj de arena sin corredor ([8850187](https://github.com/elisavajoan/Projecte-Personal/commit/8850187)) y menos trabajo por fotograma ([6215ae2](https://github.com/elisavajoan/Projecte-Personal/commit/6215ae2)) | De 43 a 55 fps en el peor caso | ✅ Se queda |
+| 7 · 15/12 | Joan pide quitarla del principio y que sea la pantalla final del viaje, donde se clica para entrar en la web ([1c18845](https://github.com/elisavajoan/Projecte-Personal/commit/1c18845)) | Sale al llegar al final, con «CLICA PER ENTRAR A LA WEB»; al clicar, la cascada descubre la portada | 🟡 [PR #15](https://github.com/elisavajoan/Projecte-Personal/pull/15) |
 
 **Dónde decides tú**
 - Pedir la entrada al estilo de aino.agency.
@@ -244,6 +245,7 @@
 | 14 · 14/12 | Capturas en el móvil, con «reducir movimiento» y del paso a la portada | Se lee el pasillo; la portada sigue siendo la pantalla del final | ✅ [PR #13](https://github.com/elisavajoan/Projecte-Personal/pull/13) |
 | 15 · 15/12 | Joan pide quitar el título del principio y «Salta el viatge». El título solo queda para los lectores de pantalla y la cabecera del viaje queda vacía ([2179118](https://github.com/elisavajoan/Projecte-Personal/commit/2179118)) | Capturas del principio y del final del viaje y de la portada, en el ordenador, en el móvil y con «reducir movimiento» | ✅ [PR #14](https://github.com/elisavajoan/Projecte-Personal/pull/14) |
 | 16 · 15/12 | Joan aclara que quería quitar el título por completo: fuera también «Les Hores En El Disseny» ([448c860](https://github.com/elisavajoan/Projecte-Personal/commit/448c860)) | Al principio solo queda «Desplaça't per endinsar-t'hi ↓» | 🟡 [PR #15](https://github.com/elisavajoan/Projecte-Personal/pull/15) |
+| 17 · 15/12 | Joan pide quitar la frase del final y centrar el botón y, después, empezar con la composición de Mesh 3D y acabar en la pantalla del reloj de arena ([1c18845](https://github.com/elisavajoan/Projecte-Personal/commit/1c18845)) | El título partido en dos y el texto del centro se leen en el ordenador y en el móvil; al final sale el reloj y al clicar se entra en la web | 🟡 [PR #15](https://github.com/elisavajoan/Projecte-Personal/pull/15) |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
