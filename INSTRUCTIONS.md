@@ -161,6 +161,20 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El viaje empieza con la pregunta
+
+QUIERO: «Com podem mostrar la nostra dedicació i constància en un món tan poc valorat? esto va al principo del viaje centrado i quita todo el textos que tenga la pantalla inicial del viaje».
+
+SERÁ BUENO SI:
+- En la pantalla del principio solo está la pregunta, centrada, y no queda ningún otro texto.
+- Se lee entera en el ordenador y en el móvil, y al bajar sale como las paradas.
+- El resto del viaje y el clic para entrar en la web siguen igual.
+
+NO SIRVE SI:
+- Queda el título «Les Hores En El Disseny» o el texto pequeño, o la pregunta se corta.
+
+LO SABRÉ PORQUE: capturo la primera pantalla y la siguiente en el ordenador y en el móvil y pruebo el viaje entero hasta la web sin errores.
+
 ## 15/12 · Los textos pequeños, en Helvetica
 
 QUIERO: «canvia la tipo que fas servir pels textos petits i utilitza la helvetica regular amb letterspacing -5%».

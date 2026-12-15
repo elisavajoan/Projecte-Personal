@@ -266,3 +266,9 @@ Petición: «canvia la tipo que fas servir pels textos petits i utilitza la helv
 Criterio: INSTRUCTIONS · 15/12 «Los textos pequeños, en Helvetica». En la web (no en el viaje), los textos pequeños pasan a Helvetica regular («Helvetica Neue», Helvetica, Arial) con un espaciado de −5 %: las cuatro líneas de las esquinas de «El temps de qui mira» (antes en monoespaciada), «MÉS A POC A POC.», «Gràcies per quedar-te.», «Queda't una estona ↓» de la portada y, en el pie, «Explora» y la última fila (la hora, Elisava, El temps que no es veu, 2026). Los titulares, los enlaces y los botones siguen en Bricolage. De paso, los caracteres de las reflexiones van en negrita, para que las letras se lean más llenas. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
 Aprendido: cuando Joan pide «textos petits», son los de las esquinas, las pistas y el pie, no los titulares.
 Cambios: PR #17
+
+## 15/12 · El viaje empieza con la pregunta
+Petición: «Com podem mostrar la nostra dedicació i constància en un món tan poc valorat? esto va al principo del viaje centrado i quita todo el textos que tenga la pantalla inicial del viaje».
+Criterio: INSTRUCTIONS · 15/12 «El viaje empieza con la pregunta». En la pantalla del principio del viaje se quitan el título partido en dos («Les Hores» arriba a la izquierda, «En El Disseny» abajo a la derecha) y el texto pequeño del centro, y queda solo la pregunta, centrada y en bold, en tres líneas (cuatro en el móvil). Es el `<h1>` de la página. Al bajar, sus letras salen girando como las de las paradas. El resto del viaje no cambia, y la pregunta sigue también en el pie. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
+Aprendido: la pregunta abre y cierra la web; el nombre del proyecto queda para el título de la pestaña y la pantalla del reloj.
+Cambios: PR #17
