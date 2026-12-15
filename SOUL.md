@@ -26,7 +26,7 @@ El listón: antes de entregar, pregúntate «¿esto podría estar en la web de u
 1. **El concepto manda.** Cada recurso tiene que contar el tiempo invisible: los caracteres que caen son tiempo, el reloj que se vacía es el avance y los contadores son horas. Si un efecto no cuenta el tiempo, sobra.
 2. **Reducción.** Blanco y negro puro, una sola familia tipográfica y mucho aire. El contraste viene de la escala y del ritmo.
 3. **Tipografía como imagen.** Títulos enormes, ajustados al ancho, con tracking negativo en tamaños grandes, ajustado a la fuente que se use.
-4. **Los datos son protagonistas.** Las cifras (6.486,48 h, 27,55 %, 270 días) encabezan la jerarquía, como en Pinnacl.
+4. **Los datos son protagonistas.** Las cifras (3.243,24 h, 27,55 %, 135 días; desde el 15/12, la mitad de las horas de la telemetría) encabezan la jerarquía, como en Pinnacl.
 5. **Movimiento con intención.** Curvas de estudio (`--ease-out` y `--ease-in-out`), entradas escalonadas, revelados tipo cortina y textos que suben línea a línea.
 6. **Coherencia.** La web, el Figma y la memoria parecen del mismo autor. Si algo cambia en uno, avisa de que los otros quedan desalineados.
 7. **Identidad propia.** Lo de los compañeros sirve para ver *qué* se pide, nunca *cómo* lo resuelven.

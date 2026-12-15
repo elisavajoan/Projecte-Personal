@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Hores En El Disseny</title>
-  <meta name="description" content="Un viatge per les 6.486 hores que un dissenyador ha passat dins dels programes de disseny, programa a programa.">
+  <meta name="description" content="Un viatge per les 3.243 hores que un dissenyador ha passat dins dels programes de disseny, programa a programa.">
 
   <!-- La tipografía (Bricolage Grotesque) empieza a descargarse cuanto antes -->
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261216c">
+  <link rel="stylesheet" href="style.css?v=20261216d">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
        lleva a la web (#web o #el-temps), la web directamente. -->
@@ -42,7 +42,7 @@
   <!-- ============ EL VIATGE ============
        Desde el 15/12, calcado del viaje de The state of the gallery (Mesh 3D): la cámara vuela bajo por un
        valle de humo hecho de caracteres azules (donde el referente usa el verde), con polvo que sube y ondas de luz; el ratón lo levanta y al clicar
-       sale una onda. Arriba, el mismo valle girado: el camino es como un túnel con la forma del valle. Por el fondo del valle van las 6.486 horas de los datos: cada carácter es una hora y
+       sale una onda. Arriba, el mismo valle girado: el camino es como un túnel con la forma del valle. Por el fondo del valle van las 3.243 horas de los datos: cada carácter es una hora y
        cada fila, un día de 24 horas (las de la noche, más oscuras). En cada parada las letras entran girando:
        las cifras se forman con partículas que salen del suelo, cada programa es un panel de cuadraditos
        con su icono, y al final se entra en un túnel en espiral (lo dibuja script.js, que decide en qué punto
@@ -85,7 +85,7 @@
 
       <div class="parada" data-parada="hores">
         <p class="parada__num" data-vol="18">Descodificat</p>
-        <h2 class="parada__titol" data-vol="16">«Fàcil» són <span data-total>6.486,48</span> hores.</h2>
+        <h2 class="parada__titol" data-vol="16">«Fàcil» són <span data-total>3.243,24</span> hores.</h2>
         <p class="parada__text" data-vol="5">Aquest camí està fet amb totes. Cada caràcter és una hora i cada fila, un dia de 24 hores. Les hores de nit són les més fosques.</p>
       </div>
 
@@ -140,7 +140,7 @@
 
       <div class="parada" data-parada="dies">
         <p class="parada__num" data-vol="18">Tot seguit</p>
-        <h2 class="parada__titol" data-vol="16"><span data-dias>270</span> dies sense parar, de dia i de nit.</h2>
+        <h2 class="parada__titol" data-vol="16"><span data-dias>135</span> dies sense parar, de dia i de nit.</h2>
         <p class="parada__text" data-vol="5">I cap d'aquestes hores no surt en el resultat final.</p>
       </div>
 
@@ -175,7 +175,7 @@
         <li data-reflexio data-forma="sorra">Dissenyar és pensar, no només fer-ho bonic.</li>
         <li data-reflexio data-forma="dispersio">Cada programa s'aprèn i es torna a aprendre.</li>
         <li data-reflexio data-forma="escombrat">El que sembla fàcil és el que més ha costat.</li>
-        <li data-reflexio data-forma="centre" data-plantilla="Jo hi he posat {hores} hores. Tu, {temps}.">Jo hi he posat <span data-total-enter>6.486</span> hores. Tu, el temps que portes mirant això.</li>
+        <li data-reflexio data-forma="centre" data-plantilla="Jo hi he posat {hores} hores. Tu, {temps}.">Jo hi he posat <span data-total-enter>3.243</span> hores. Tu, el temps que portes mirant això.</li>
         <li data-reflexio data-forma="pluja">Valora el temps que no es veu.</li>
         <li data-reflexio data-forma="remoli">El que val la pena necessita temps.</li>
       </ol>
@@ -190,21 +190,22 @@
     </section>
 
     <!-- Las horas de cada programa: los datos del viaje (no se ven en la web; los lee script.js).
-         Para cambiar un dato: edita data-horas, con punto decimal. -->
+         Para cambiar un dato: edita data-horas, con punto decimal. Desde el 15/12, la mitad de las horas
+         de la telemetría (lo pidió Joan): 6.486,48 h en total → 3.243,24 h. -->
     <ul class="dades" hidden>
-      <li class="programa" data-nombre="Figma" data-horas="1786.61"></li>
-      <li class="programa" data-nombre="Photoshop" data-horas="1415.25"></li>
-      <li class="programa" data-nombre="Illustrator" data-horas="1238.80"></li>
-      <li class="programa" data-nombre="Premiere Pro" data-horas="867.95"></li>
-      <li class="programa" data-nombre="After Effects" data-horas="602.80"></li>
-      <li class="programa" data-nombre="InDesign" data-horas="430.29"></li>
-      <li class="programa" data-nombre="Bridge" data-horas="144.78"></li>
+      <li class="programa" data-nombre="Figma" data-horas="893.305"></li>
+      <li class="programa" data-nombre="Photoshop" data-horas="707.625"></li>
+      <li class="programa" data-nombre="Illustrator" data-horas="619.40"></li>
+      <li class="programa" data-nombre="Premiere Pro" data-horas="433.975"></li>
+      <li class="programa" data-nombre="After Effects" data-horas="301.40"></li>
+      <li class="programa" data-nombre="InDesign" data-horas="215.145"></li>
+      <li class="programa" data-nombre="Bridge" data-horas="72.39"></li>
     </ul>
 
   </main>
 
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261216c"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

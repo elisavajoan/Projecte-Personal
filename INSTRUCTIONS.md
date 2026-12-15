@@ -161,6 +161,19 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · La mitad de las horas
+
+QUIERO: «reduce a la mitad las horas totales i las de cada programa».
+
+SERÁ BUENO SI:
+- El total es la mitad (3.243,24 h, 135 días) y cada programa tiene la mitad de sus horas, en todos los sitios donde salen: «"Fàcil" són…», las partículas, las cifras de cada programa, los días y el mensaje «Jo hi he posat… hores» de la web.
+- Los porcentajes siguen igual y las cifras cuadran entre sí (la suma de los programas es el total).
+
+NO SIRVE SI:
+- Queda alguna cifra antigua escrita a mano (6.486 o 270) o un texto dice una cosa y el camino otra.
+
+LO SABRÉ PORQUE: busco las cifras antiguas en el código, leo las cifras calculadas de cada parada y capturo las horas, un programa y los días.
+
 ## 15/12 · Más espacio al principio del viaje
 
 QUIERO: «vale treu lo del iman pero que hi hagi mes distancia entre estacions del principi perque tenen poc espai i es facil de saltartels».

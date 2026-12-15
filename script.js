@@ -7,7 +7,7 @@
       de la tipografía, hasta convertirse en la letra real
    3. El viaje, calcado de The state of the gallery (Mesh 3D): un valle de humo
       hecho de caracteres azules (donde ellos usan el verde), con el mismo valle girado encima,
-      polvo, ondas y un túnel en espiral al final; por el fondo van las 6.486 horas, un carácter
+      polvo, ondas y un túnel en espiral al final; por el fondo van las 3.243 horas, un carácter
       por hora, y se recorre con el scroll (canvas). Al fondo del túnel, el reloj de arena de
       siempre (de caracteres, acanalado y retorcido) y la entrada a la web
    4. Arranque: datos, modo (viaje o web) y aparición al entrar en pantalla
@@ -662,9 +662,9 @@
      Desde el 15/12, calcado del viaje de The state of the gallery (Mesh 3D): la cámara vuela bajo,
      con el scroll, por un valle de humo. El terreno son caracteres en grises, con vetas que fluyen
      como seda, una niebla blanca por encima, polvo que sube y ondas que avanzan; el ratón lo levanta,
-     lo enciende y deja un rastro, y al clicar sale una onda. Por el suelo del valle, las 6.486 horas
+     lo enciende y deja un rastro, y al clicar sale una onda. Por el suelo del valle, las 3.243 horas
      de los datos: un carácter por hora y una fila por día (las de la noche, más oscuras).
-     Por el camino: las cifras se forman con partículas que salen del suelo («fàcil?», «6.486 h»),
+     Por el camino: las cifras se forman con partículas que salen del suelo («fàcil?», «3.243 h»),
      cada programa es un panel de cuadraditos que entra girando y se deshace al salir, y al final
      se entra en un túnel en espiral. Desde el 15/12, el valle tiene una copia de sí mismo arriba,
      girada: el camino es como un túnel con la forma del valle. Al fondo del túnel espera el reloj
@@ -838,7 +838,7 @@
 
     // El recorrido: qué parte del scroll lleva a qué punto del camino. Los tramos cortos (Bridge)
     // reciben algo más de scroll del que les toca, para que se puedan leer. Después de las horas, la
-    // cámara entra despacio en el túnel (la parada «270 dies») y, con el reloj ya a la vista a lo lejos,
+    // cámara entra despacio en el túnel (la parada «135 dies») y, con el reloj ya a la vista a lo lejos,
     // se acerca hasta quedarse delante de él.
     // (desde el 15/12, el camino empieza más tarde: antes van los comentarios y «el que no es veu»)
     const P_HORAS = 0.42, P_FIN_HORAS = 0.84, P_RELOJ = 0.93;
@@ -1132,7 +1132,7 @@
       // El reloj de arena del fondo del túnel (se dibuja en «2b» y «5»). Detrás de él, el túnel y su humo
       // se apagan en un óvalo (ver «sembrar» y «5»): así el reloj se lee y el azul no lo llena.
       const dzR = m.zReloj - cz;
-      // (aparece a lo lejos justo después de «270 dies», cuando se ve el final del túnel)
+      // (aparece a lo lejos justo después de «135 dies», cuando se ve el final del túnel)
       const alfaReloj = dzR > 0.3 && dzR < VISTA ? suave(VISTA - 1, VISTA - 4.5, dzR) * suave(0.3, 1.6, dzR) : 0;
       RR.aura = false;
       if (alfaReloj > 0.03) {

@@ -305,3 +305,11 @@ Criterio: INSTRUCTIONS · 15/12 «Más espacio al principio del viaje». Se quit
 Fps (mismo script): en las paradas del principio, 52–62.
 Aprendido: para que no se salte nada, mejor dar espacio que frenar el scroll.
 Cambios: PR #17
+
+## 15/12 · La mitad de las horas
+Petición: «reduce a la mitad las horas totales i las de cada programa».
+Criterio: INSTRUCTIONS · 15/12 «La mitad de las horas». Las horas de cada programa (`data-horas`) pasan a la mitad exacta: Figma 893,30 h, Photoshop 707,63 h, Illustrator 619,40 h, Premiere Pro 433,98 h, After Effects 301,40 h, InDesign 215,15 h y Bridge 72,39 h. El total es 3.243,24 h (antes, 6.486,48) y los días, 135 (antes, 270). Todo lo demás sale de ahí: «"Fàcil" són 3.243,24 hores», «3.243 h» de partículas, la cifra de cada programa (horas · % · días), «135 dies sense parar» y «Jo hi he posat 3.243 hores» en la web. El camino tiene un carácter por hora, así que también es la mitad de largo (los programas ocupan el mismo scroll que antes). Los porcentajes, las sesiones medias y los patrones no cambian. Los datos originales de la telemetría quedan en CONTEXT.md. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
+Comprobado: no queda ninguna cifra antigua escrita a mano; las cifras de las paradas cuadran (la suma de los programas es 3.243,24); el viaje llega a la web en el ordenador y en el móvil, sin errores.
+Fps (mismo script): en las horas, un programa y los días, 52–59.
+Aprendido: como las cifras salen de `data-horas`, cambiar un dato es cambiar una lista.
+Cambios: PR #17
