@@ -1,7 +1,7 @@
 /* =========================================================
    LES HORES EN EL DISSENY · style.css
-   Negro y blanco. Primero el viaje (un pasillo de caracteres como un escaneo de nube de puntos;
-   el suelo son 6.486 caracteres, uno por hora, y se recorre con el scroll) y después la web: portada, investigació,
+   Negro y blanco. Primero el viaje (un valle de humo hecho de caracteres, como el de Mesh 3D;
+   por el fondo van 6.486 caracteres, uno por hora, y se recorre con el scroll) y después la web: portada, investigació,
    contextualització, conceptualització y el pie.
    ========================================================= */
 
@@ -204,7 +204,7 @@ body {
 
 /* =========================================================
    PANTALLA 1 · Portada: la misma pantalla del final del viaje
-   El lienzo (el pasillo y el cartel de caracteres) ocupa toda la pantalla, como la escena del viaje;
+   El lienzo (el túnel y el cartel de caracteres) ocupa toda la pantalla, como la escena del viaje;
    la frase y la pista van donde estaban la frase del final y «Entra a la web», y el marcador, igual.
    ========================================================= */
 
@@ -254,7 +254,7 @@ body {
 .en-viatge .cabecera__menu--web { display: none; }
 
 /* =========================================================
-   EL VIATGE · un pasillo de caracteres, como un escaneo de nube de puntos, que se recorre con el scroll
+   EL VIATGE · un valle de humo hecho de caracteres, como el de Mesh 3D, que se recorre con el scroll
    La escena (canvas) se queda fija mientras la página baja: el scroll mueve la cámara.
    ========================================================= */
 
@@ -283,88 +283,147 @@ body {
   height: 100%;
 }
 
-/* Sombra abajo a la izquierda (las paradas), abajo a la derecha (el marcador) y arriba (la cabecera de
-   la web, en la portada), para que los textos se lean encima del pasillo. Arriba también está durante
-   el viaje, aunque la cabecera esté vacía, para que el final del viaje y la portada sean la misma pantalla. */
+/* Sombra arriba (la cabecera de la web, en la portada) y abajo (los textos pequeños y el marcador), para que
+   se lean encima del valle. Arriba también está durante el viaje, para que el final del viaje y la portada
+   sean la misma pantalla. */
 .viatge__ombra {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(120% 70% at 0% 100%, rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, 0) 70%),
-    radial-gradient(30% 40% at 100% 78%, rgba(0, 0, 0, .94) 0%, rgba(0, 0, 0, .7) 50%, rgba(0, 0, 0, 0) 100%),
+    radial-gradient(30% 40% at 100% 78%, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .6) 50%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(to top, rgba(0, 0, 0, .7) 0, rgba(0, 0, 0, 0) 9rem),
     linear-gradient(to bottom, rgba(0, 0, 0, .75) 0, rgba(0, 0, 0, 0) 7.5rem);
 }
 
-/* ---------- Paradas: los textos que aparecen por el camino ---------- */
+/* ---------- Paradas: los textos que aparecen por el camino ----------
+   Como en el referente (Mesh 3D): el título grande en el centro, encima de la cifra de partículas o
+   del panel, y una frase pequeña en mayúsculas abajo. Las letras entran girando desde abajo y salen
+   girando hacia arriba; mientras giran, pasan por caracteres cifrados (script.js). */
 .parada {
   position: absolute;
-  left: var(--margen);
-  bottom: var(--margen);
-  width: min(36rem, 46vw);
-  opacity: 0;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--cabecera) var(--margen) 7rem;
+  text-align: center;
   visibility: hidden;
-  transform: translateY(1rem);
-  transition: opacity .5s ease, transform .9s var(--ease-out), visibility 0s .5s;
-  text-shadow: 0 0 18px #000, 0 0 4px #000;
+  pointer-events: none;
+  text-shadow: 0 0 24px rgba(0, 0, 0, .9), 0 0 6px #000;
 }
-.parada.visible {
+.parada.visible { visibility: visible; }
+
+.parada .pal { perspective: 6em; }
+.parada .vl {
+  display: inline-block;
+  white-space: pre;
+  font-kerning: none;
+  text-align: center;
+  transform-origin: 50% 70%;
+  opacity: 0;
+  transform: translateY(.55em) rotateX(-88deg);
+}
+.parada.visible .vl {
   opacity: 1;
-  visibility: visible;
   transform: none;
-  transition-delay: 0s;
+  transition: transform .8s var(--ease-out), opacity .45s ease;
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+.parada.visible.fuera .vl {
+  opacity: 0;
+  transform: translateY(-.45em) rotateX(88deg);
+  transition-duration: .5s, .4s;
+  transition-delay: calc(var(--d, 0) * .25ms);
 }
 
 .parada__num {
-  margin: 0 0 .9rem;
-  font-size: clamp(.8rem, .9vw, .9rem);
+  margin: 0 0 1.1rem;
+  font-size: clamp(.68rem, .8vw, .8rem);
   font-weight: 400;
-  letter-spacing: var(--t-s);
+  letter-spacing: .08em;
+  text-transform: uppercase;
   color: var(--gris-sobre-negro);
 }
 .parada__titol {
   margin: 0;
-  font-size: clamp(1.9rem, 3.3vw, 3.3rem);
-  font-style: italic;
-  line-height: .98;
+  max-width: 17em;
+  font-size: clamp(1.9rem, 4.4vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: var(--t-xl);
 }
 .parada__text {
-  margin: 1.1rem 0 0;
-  max-width: 30rem;
-  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--margen) + 2.6rem);
+  width: min(40rem, 84vw);
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: clamp(.68rem, .8vw, .8rem);
   font-weight: 400;
-  line-height: 1.35;
-  letter-spacing: var(--t-m);
+  line-height: 1.6;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 
-/* Cada programa: su nombre en grande y sus cifras */
+/* Cada programa: su nombre en grande, encima de su panel, y sus cifras debajo */
 .parada__nom {
   margin: 0;
-  font-size: clamp(3rem, 7.5vw, 7.5rem);
-  font-style: italic;
-  line-height: .9;
+  font-size: clamp(3rem, 8vw, 9rem);
+  font-weight: 700;
+  line-height: .95;
   letter-spacing: var(--t-xxl);
   white-space: nowrap;
 }
 .parada__xifra {
-  margin: .9rem 0 0;
-  font-size: clamp(1.15rem, 1.9vw, 1.8rem);
-  letter-spacing: var(--t-l);
+  margin: .8rem 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.45rem);
+  font-weight: 400;
+  letter-spacing: var(--t-m);
   font-variant-numeric: tabular-nums;
+  color: #d6d6d6;
 }
+
+/* Arriba a la izquierda, cómo va el viaje; abajo, en el centro, la regla de rayas */
+.viatge__estat {
+  position: absolute;
+  top: calc(var(--margen) * .6);
+  left: var(--margen);
+  margin: 0;
+  font-size: .72rem;
+  font-weight: 400;
+  letter-spacing: .08em;
+  color: var(--blanco);
+  pointer-events: none;
+}
+.viatge__progres {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: .55rem;
+  height: 2.6rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.viatge__progres i {
+  display: block;
+  width: 1px;
+  height: 100%;
+  background: rgba(255, 255, 255, .45);
+  transform-origin: 50% 100%;
+  transition: transform .5s var(--ease-out), background-color .3s ease;
+}
+.viatge__progres i.aqui { background: var(--blanco); }
 
 /* La primera parada, con la composición del referente (Mesh 3D, 15/12): el título grande partido
    en dos, «Les Hores» arriba a la izquierda y «En El Disseny» abajo a la derecha, y en el centro
    un texto pequeño en mayúsculas. */
 .parada--inici {
-  inset: 0;
-  width: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: var(--margen);
-  text-align: center;
 }
 .inici__titol {
   position: absolute;
@@ -394,8 +453,10 @@ body {
   text-transform: uppercase;
 }
 /* Al principio, el marcador no se ve: el título ocupa su sitio */
-.viatge.al-inici .viatge__marcador { opacity: 0; }
-.viatge__marcador { transition: opacity .5s ease; }
+.viatge.al-inici .viatge__marcador,
+.viatge.al-inici .viatge__estat { opacity: 0; }
+.viatge__marcador,
+.viatge__estat { transition: opacity .5s ease; }
 .parada__petit {
   margin: 0;
   font-size: clamp(.85rem, 1vw, 1rem);
@@ -626,7 +687,7 @@ body {
 }
 .programa.in .programa__barra { transform: scaleX(1); }
 
-/* ---------- 03 · Conceptualització: el texto y una imagen fija del pasillo ---------- */
+/* ---------- 03 · Conceptualització: el texto y una imagen fija del valle ---------- */
 .concepte {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -680,14 +741,16 @@ body {
 
 @media (max-width: 720px) {
   .viatge { height: 1300vh; }
-  .parada { left: var(--margen); right: var(--margen); width: auto; }
-  .parada__titol { font-size: clamp(1.55rem, 7vw, 2.3rem); }
-  .parada__nom { font-size: clamp(2.6rem, 14vw, 4rem); }
+  .parada { padding-bottom: 8rem; }
+  .parada__titol { font-size: clamp(1.6rem, 7.5vw, 2.4rem); }
+  .parada__nom { font-size: clamp(2.6rem, 14vw, 4.2rem); }
+  .parada__text { bottom: calc(var(--margen) + 2.8rem); }
   .viatge__ombra {
     background:
-      linear-gradient(to top, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .55) 40%, rgba(0, 0, 0, 0) 65%),
+      linear-gradient(to top, rgba(0, 0, 0, .8) 0%, rgba(0, 0, 0, 0) 11rem),
       linear-gradient(to bottom, rgba(0, 0, 0, .92) 0, rgba(0, 0, 0, .75) 9rem, rgba(0, 0, 0, 0) 13rem);
   }
+  .viatge__progres { gap: .4rem; height: 2rem; }
   /* El marcador sube arriba a la derecha, debajo de la cabecera */
   .viatge__marcador { top: calc(var(--cabecera) + .25rem); bottom: auto; font-size: .66rem; }
 
@@ -707,11 +770,12 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .parada,
+  .parada .vl,
   .viatge__escena,
   .programa__cuerpo,
   .programa__icono::before,
   .programa__icono::after { transition: none; }
-  .parada { transform: none; }
+  .parada .vl { opacity: 1; transform: none; }
   .programa__barra { transform: scaleX(1); transition: none; }
 }
 

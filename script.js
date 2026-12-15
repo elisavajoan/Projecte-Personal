@@ -5,9 +5,10 @@
    2. Texto "decodificado": cada letra se forma con muchos caracteres
       (como el wordmark de aino.agency), recortados con la forma exacta
       de la tipografía, hasta convertirse en la letra real
-   3. El viaje: un pasillo de caracteres, como un escaneo de nube de puntos;
-      el suelo son 6.486 caracteres, uno por hora, y se recorre con el scroll (canvas).
-      Al final, la entrada a la web
+   3. El viaje, calcado de The state of the gallery (Mesh 3D): un valle de humo
+      hecho de caracteres, con polvo, ondas y un túnel en espiral al final; por el
+      fondo van las 6.486 horas, un carácter por hora, y se recorre con el scroll
+      (canvas). Al final, la entrada a la web
    4. Arranque: datos, modo (viaje o web) y aparición al entrar en pantalla
    ========================================================= */
 
@@ -658,32 +659,44 @@
   }, { threshold: 0.2 });
 
   /* ---------- 3. El viaje ----------
-     Toda la primera parte de la web es un viaje en primera persona por un pasillo hecho de
-     caracteres, como un escaneo 3D de nube de puntos: paredes y techo orgánicos, con baches,
-     agujeros y bordes rotos que se deshacen en la oscuridad, y un camino que hace curvas. El
-     suelo del camino son las horas de los datos: 6.486 caracteres, uno por hora real. Cada fila
-     es un día de 24 horas (las de la noche, más oscuras), y los días van seguidos. Cada programa
-     es un tramo del pasillo, tan largo como sus horas y tan alto como sus horas, y su suelo está
-     hecho con las letras de su nombre. Con el scroll la cámara avanza por el pasillo.
-     Por el camino flotan palabras hechas de caracteres («fàcil», «6.486 h», el nombre de cada
-     programa) y aparecen las paradas de texto. Al final, el cartel «La Importància Del Temps» y
-     el botón para entrar en la web. Mientras se avanza deprisa, los caracteres se cifran; el ratón
-     los aparta y los descifra. */
+     Desde el 15/12, calcado del viaje de The state of the gallery (Mesh 3D): la cámara vuela bajo,
+     con el scroll, por un valle de humo. El terreno son caracteres en grises, con vetas que fluyen
+     como seda, una niebla blanca por encima, polvo que sube y ondas que avanzan; el ratón lo levanta,
+     lo enciende y deja un rastro, y al clicar sale una onda. Por el suelo del valle, las 6.486 horas
+     de los datos: un carácter por hora y una fila por día (las de la noche, más oscuras).
+     Por el camino: las cifras se forman con partículas que salen del suelo («fàcil?», «6.486 h»),
+     cada programa es un panel de cuadraditos que entra girando y se deshace al salir, y al final
+     se entra en un túnel en espiral, con el cartel «La Importància Del Temps» al fondo. */
 
-  const SEP = 0.25;                                  // distancia entre un día (fila) y el siguiente
-  const VISTA = 15;                                  // hasta dónde se ve
+  const SEP = 0.25;                                  // distancia entre un día (fila de 24 horas) y el siguiente
+  const VISTA = 14;                                  // hasta dónde se ve
   const CERCA = 0.14;                                // más cerca, el carácter ya ha pasado por el lado
-  const Z_INICIO = -9;                               // la cámara empieza antes de las horas
-  const TAM_HORA = 0.07;                             // tamaño de un carácter del suelo (una hora)
-  const SUELO = 0.85;                                // a qué distancia por debajo de la cámara está el suelo
-  const ANCHO_HORA = 0.085;                          // separación entre dos horas de un mismo día
-  const LLUVIA = ':|!:.|';                           // el polvo que cae, como la arena del reloj
+  const Z_INICIO = -14;                              // la cámara empieza antes de las horas
+  const TAM_HORA = 0.042;                            // tamaño de un carácter del suelo (una hora)
+  const SUELO = 0.6;                                 // a qué distancia por debajo de la cámara está el fondo del valle
+  const ANCHO_HORA = 0.08;                           // separación entre dos horas de un mismo día
   const TAMS = [10, 20, 40, 80, 160];                // tamaños de los atlas (px): se usa el más cercano
-  const ADELANTO = 2.5;
+  const ADELANTO = 1;
+  const DZ_TERRENO = 0.1, DX_TERRENO = 0.075, X_TERRENO = 4.6;   // la malla del terreno
+  const LARGO_TUNEL = 17;
 
-  // El camino serpentea: así se nota que se avanza
-  const ejeX = z => 0.95 * Math.sin(z * 0.06) + 0.32 * Math.sin(z * 0.16 + 1.3) + 0.06 * Math.sin(z * 0.5);
-  const ejeY = z => 0.22 * Math.sin(z * 0.055 + 0.7) + 0.05 * Math.sin(z * 0.31 + 2);
+  // El valle serpentea un poco: así se nota que se avanza
+  const ejeX = z => 0.5 * Math.sin(z * 0.06) + 0.18 * Math.sin(z * 0.16 + 1.3);
+  const ejeY = z => 0.1 * Math.sin(z * 0.055 + 0.7) + 0.03 * Math.sin(z * 0.31 + 2);
+
+  // Ruido suave y siempre igual (para que el valle no cambie de una visita a otra)
+  function azarFijo(i, j) {
+    let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  }
+  function ondas(x, y) {
+    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = azarFijo(i, j), b = azarFijo(i + 1, j), c = azarFijo(i, j + 1), d = azarFijo(i + 1, j + 1);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  }
+  const ruidoSuave = (x, y) => 0.55 * ondas(x, y) + 0.3 * ondas(x * 2.1 + 5.2, y * 2.1 + 1.3) + 0.15 * ondas(x * 4.3 + 9.1, y * 4.3 + 7.7);
 
   // Horas enteras de cada programa, que suman exactamente N
   function repartirHoras(N) {
@@ -694,14 +707,14 @@
     return cuantos;
   }
 
-  // Puntos dentro de un texto (Bricolage Bold Oblique): una rejilla con unos «objetivo» puntos.
+  // Puntos dentro de un texto: una rejilla con unos «objetivo» puntos.
   // Devuelve x e y con el ancho del texto = 1 y el centro en 0.
-  function puntosDeTexto(lineas, objetivo) {
+  function puntosDeTexto(lineas, objetivo, estilo = 'italic 800') {
     const familia = getComputedStyle(document.body).fontFamily;
     const t = 160, interlinea = 0.86;
     const c = document.createElement('canvas');
     const g = c.getContext('2d', { willReadFrequently: true });
-    const fuente = `italic 800 ${t}px ${familia}`;
+    const fuente = `${estilo} ${t}px ${familia}`;
     g.font = fuente;
     const ms = lineas.map(l => g.measureText(l));
     const anchoDe = m => m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
@@ -735,7 +748,37 @@
     return { pts: Float32Array.from(pts), n: pts.length / 2, paso: lo / ancho };
   }
 
-  // ---- El mundo: se calcula una sola vez y lo comparten el viaje y la imagen fija de la web
+  // Las dos letras de cada programa, como en sus iconos
+  const CODIGOS = { 'Figma': 'Fg', 'Photoshop': 'Ps', 'Illustrator': 'Ai', 'Premiere Pro': 'Pr', 'After Effects': 'Ae', 'InDesign': 'Id', 'Bridge': 'Br' };
+
+  // El panel de cada programa: 12 × 10 cuadraditos con su icono (un marco redondeado y sus dos letras)
+  function iconoEnCuadros(codigo, CX, CY) {
+    const S = 12, c = document.createElement('canvas');
+    c.width = CX * S; c.height = CY * S;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    const familia = getComputedStyle(document.body).fontFamily;
+    g.fillStyle = 'rgb(40,40,40)'; g.fillRect(0, 0, c.width, c.height);
+    g.strokeStyle = 'rgb(120,120,120)'; g.lineWidth = S * 0.8;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(S * 0.9, S * 0.9, c.width - S * 1.8, c.height - S * 1.8, S * 2); else g.rect(S * 0.9, S * 0.9, c.width - S * 1.8, c.height - S * 1.8);
+    g.stroke();
+    g.fillStyle = '#fff';
+    g.font = `700 ${c.height * 0.62}px ${familia}`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(codigo, c.width / 2, c.height * 0.54);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    const v = new Float32Array(CX * CY);
+    for (let j = 0; j < CY; j++) for (let i = 0; i < CX; i++) {
+      let s = 0;
+      for (let yy = 0; yy < S; yy += 2) for (let xx = 0; xx < S; xx += 2) s += d[((j * S + yy) * c.width + i * S + xx) * 4];
+      v[j * CX + i] = s / (36 * 255);
+    }
+    // Más contraste: las letras, casi blancas; el marco, gris; el fondo, oscuro
+    for (let k = 0; k < v.length; k++) v[k] = 0.12 + 0.88 * suave(0.2, 0.62, v[k]) + (v[k] > 0.3 && v[k] < 0.5 ? 0.12 : 0);
+    return v;
+  }
+
+  // ---- El mundo: se calcula una sola vez y lo comparten el viaje, la portada y la imagen fija de la web
   let mundo = null;
   function crearMundo() {
     if (mundo) return mundo;
@@ -754,23 +797,18 @@
         brillo[i] = h < 7 ? 0.32 : (h < 9 || h > 21) ? 0.62 : 1;
       }
     });
+    const zTunel = largo + 1.5;                      // donde el valle se cierra y empieza el túnel
+    const cartelZ = zTunel + LARGO_TUNEL;
 
     // El recorrido: qué parte del scroll lleva a qué punto del camino. Los tramos cortos (Bridge)
     // reciben algo más de scroll del que les toca, para que se puedan leer.
-    const P_TUNEL = 0.2, P_FIN_TUNEL = 0.86, P_SALIDA = 0.93;
-    const cartelZ = largo + 10;
-    const nodos = [[0, Z_INICIO], [P_TUNEL, 0]];
+    const P_HORAS = 0.2, P_FIN_HORAS = 0.84, P_TUNEL = 0.95;
+    const nodos = [[0, Z_INICIO], [P_HORAS, 0]];
     const pesos = tramos.map(t => 0.35 / tramos.length + 0.65 * (t.z1 - t.z0) / (tramos[tramos.length - 1].z1 || 1));
-    let p = P_TUNEL;
-    tramos.forEach((t, k) => {
-      t.p0 = p;
-      p += pesos[k] * (P_FIN_TUNEL - P_TUNEL);
-      t.p1 = p;
-      nodos.push([p, t.z1]);
-    });
-    nodos.push([P_SALIDA, largo + 4], [1, cartelZ - 2.6]);
-    // Entre punto y punto, una curva suave que nunca retrocede (Fritsch–Carlson): la cámara cambia
-    // de velocidad poco a poco entre un tramo y otro, y al final frena delante del cartel.
+    let p = P_HORAS;
+    tramos.forEach((t, k) => { p += pesos[k] * (P_FIN_HORAS - P_HORAS); nodos.push([p, t.z1]); });
+    nodos.push([P_TUNEL, cartelZ - 5.5], [1, cartelZ - 2.6]);
+    // Entre punto y punto, una curva suave que nunca retrocede (Fritsch–Carlson)
     const xs = nodos.map(n => n[0]), ys = nodos.map(n => n[1]), nN = nodos.length;
     const pend = [];
     for (let k = 0; k < nN - 1; k++) pend.push((ys[k + 1] - ys[k]) / (xs[k + 1] - xs[k]));
@@ -794,163 +832,172 @@
       for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (camara(mid) < z) lo = mid; else hi = mid; }
       return (lo + hi) / 2;
     };
-    tramos.forEach(t => { t.p0 = enScroll(t.z0); t.p1 = enScroll(t.z1); });
 
-    // Las palabras que flotan en el camino, hechas de caracteres
-    const palabras = [];
-    const palabra = (lineas, z, ancho, objetivo, glifos, grueso = 1.35) => {
-      const t = puntosDeTexto(lineas, objetivo);
-      const g = new Uint16Array(t.n);
-      for (let k = 0; k < t.n; k++) g[k] = glifos.charCodeAt(Math.floor(Math.random() * glifos.length));
-      palabras.push({ ...t, z, ancho, glifos: g, tam: t.paso * ancho * grueso });
-    };
-    palabra(['fàcil'], camara(0.125) + 0.5, 1.5, 700, 'FACIL');
-    palabra([formato(totalHoras, 0) + ' h'], camara(0.2) + 0.3, 1.45, 800, '0123456789');
+    // Las paradas: cuándo se ve cada una (fracción del recorrido) y qué la acompaña en la escena
+    const estaciones = [
+      { clave: 'pregunta', tipo: 'cifra', de: 0.055, a: 0.115, lineas: ['fàcil?'], glifos: 'FACIL?' },
+      { clave: 'hores', tipo: 'cifra', de: 0.13, a: 0.19, lineas: [formato(totalHoras, 0) + ' h'], glifos: '0123456789' },
+    ];
     tramos.forEach(t => {
-      palabra([t.nombre], t.z0 + Math.min(2, 0.55 * (t.z1 - t.z0)), t.nombre.length > 8 ? 1.6 : 1.25, 650,
-        t.nombre.toUpperCase().replace(/[^A-Z]/g, ''));
+      estaciones.push({
+        clave: t.nombre, tipo: 'panel', de: Math.max(0.205, enScroll(t.z0 - ADELANTO)), a: enScroll(t.z1 - ADELANTO) - 0.003,
+        valores: iconoEnCuadros(CODIGOS[t.nombre] || t.nombre.slice(0, 2), 12, 10),
+      });
     });
-    palabra(['La Importància', 'Del Temps'], cartelZ, 2.3, 4200, '#&@%$80', 1.6);
-    palabras.sort((a, b) => b.z - a.z);              // de lejos a cerca
-
-    // El polvo: caracteres sueltos en el pasillo, que caen despacio
-    const P = 1100, z0p = Z_INICIO - 2, z1p = cartelZ + 4;
-    const polvo = { n: P, x: new Float32Array(P), y: new Float32Array(P), z: new Float32Array(P), v: new Float32Array(P), g: new Uint16Array(P) };
-    const zs = Array.from({ length: P }, () => z0p + Math.random() * (z1p - z0p)).sort((a, b) => a - b);
-    for (let k = 0; k < P; k++) {
-      polvo.x[k] = (Math.random() * 2 - 1) * 1.2;
-      polvo.y[k] = Math.random();                     // de 0 (arriba) a 1 (el suelo)
-      polvo.z[k] = zs[k];
-      polvo.v[k] = 0.02 + Math.random() * 0.05;
-      polvo.g[k] = LLUVIA.charCodeAt(Math.floor(Math.random() * LLUVIA.length));
-    }
-
-    // Ruido suave y siempre igual (para que el pasillo no cambie de una visita a otra)
-    const azarFijo = (i, j) => {
-      let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0;
-      h = Math.imul(h ^ (h >>> 13), 1274126177);
-      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-    };
-    const ondas = (x, y) => {
-      const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
-      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-      const a = azarFijo(i, j), b = azarFijo(i + 1, j), c = azarFijo(i, j + 1), d = azarFijo(i + 1, j + 1);
-      return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
-    };
-    const ruidoSuave = (x, y) => 0.55 * ondas(x, y) + 0.3 * ondas(x * 2.1 + 5.2, y * 2.1 + 1.3) + 0.15 * ondas(x * 4.3 + 9.1, y * 4.3 + 7.7);
+    estaciones.push({ clave: 'dies', tipo: 'texto', de: 0.865, a: 0.93 });
+    estaciones.push({ clave: 'final', tipo: 'texto', de: 0.945, a: 2 });
     let semilla = 7;
     const azar = () => { semilla = (Math.imul(semilla, 1103515245) + 12345) | 0; return ((semilla >>> 8) & 0xffff) / 65536; };
+    estaciones.forEach(st => {
+      if (st.tipo === 'cifra') {
+        Object.assign(st, puntosDeTexto(st.lineas, W_CIFRA_PUNTOS()));
+        st.semillas = new Float32Array(st.n * 4);
+        for (let k = 0; k < st.semillas.length; k++) st.semillas[k] = azar();
+        st.g = new Uint16Array(st.n);
+        for (let k = 0; k < st.n; k++) st.g[k] = st.glifos.charCodeAt(Math.floor(azar() * st.glifos.length));
+      }
+      if (st.tipo === 'panel') {
+        st.semillas = new Float32Array(120 * 4);
+        for (let k = 0; k < st.semillas.length; k++) st.semillas[k] = azar();
+      }
+    });
 
-    // Los baches del camino: cada hora, un poco más arriba o más abajo y un poco de lado
-    const bacheY = new Float32Array(N), bacheX = new Float32Array(N);
+    // El cartel del fondo del túnel (también es la portada de la web)
+    const cartel = puntosDeTexto(['La Importància', 'Del Temps'], 4200);
+    cartel.g = new Uint16Array(cartel.n);
+    for (let k = 0; k < cartel.n; k++) cartel.g[k] = '#&@%$80'.charCodeAt(Math.floor(azar() * 7));
+    cartel.ancho = 2.3; cartel.tam = cartel.paso * cartel.ancho * 1.6;
+
+    // ---- El terreno: una malla con el valle en el centro (las paredes suben a los lados), lomas y
+    // baches. Cerca del túnel, las paredes se cierran. Se guarda la altura, la luz y la fase de las vetas.
+    const zT0 = Z_INICIO - 1, zT1 = zTunel + 4;
+    const NXT = Math.round(2 * X_TERRENO / DX_TERRENO) + 1;
+    const filasT = Math.ceil((zT1 - zT0) / DZ_TERRENO) + 1;
+    const nT = filasT * NXT;
+    const tU = new Float32Array(nT), tH = new Float32Array(nT), tL = new Float32Array(nT), tF = new Float32Array(nT);
+    const alto = (u, z) => {
+      const au = Math.abs(u);
+      const cierre = suave(zTunel - 3, zTunel + 1.5, z);
+      const pared = (1.75 + 1.4 * cierre) * (1 - Math.exp(-Math.pow(Math.max(0, au - 0.75 + 0.35 * cierre) / 1.5, 1.85)));
+      const lomas = (ruidoSuave(u * 0.42 + 3.1, z * 0.21 + 1.7) - 0.5) * (0.1 + 0.42 * Math.min(1, au / 2.2));
+      const baches = (ruidoSuave(u * 1.9 + 8.3, z * 1.3 + 2.2) - 0.5) * 0.07;
+      return pared + lomas + baches;
+    };
+    for (let r = 0; r < filasT; r++) {
+      const z = zT0 + r * DZ_TERRENO;
+      for (let k = 0; k < NXT; k++) {
+        const q = r * NXT + k;
+        const u = -X_TERRENO + k * DX_TERRENO + (azar() - 0.5) * DX_TERRENO * 0.7;
+        tU[q] = u; tH[q] = alto(u, z);
+      }
+    }
+    const LUZ = (() => { const v = [-0.45, 0.6, -0.65]; const n = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / n); })();
+    for (let r = 0; r < filasT; r++) {
+      const z = zT0 + r * DZ_TERRENO;
+      for (let k = 0; k < NXT; k++) {
+        const q = r * NXT + k;
+        const kA = Math.max(0, k - 1), kB = Math.min(NXT - 1, k + 1);
+        const dhdu = (tH[r * NXT + kB] - tH[r * NXT + kA]) / ((tU[r * NXT + kB] - tU[r * NXT + kA]) || 1);
+        const rA = Math.max(0, r - 1), rB = Math.min(filasT - 1, r + 1);
+        const dhdz = (tH[rB * NXT + k] - tH[rA * NXT + k]) / (((rB - rA) * DZ_TERRENO) || 1);
+        let nx = -dhdu, ny = 1, nz = -dhdz;
+        const nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        nx /= nl; ny /= nl; nz /= nl;
+        tL[q] = Math.max(0, nx * LUZ[0] + ny * LUZ[1] + nz * LUZ[2]);
+        // Las vetas siguen las curvas de nivel, un poco onduladas: parecen hilos de seda o de humo
+        tF[q] = tH[q] * 6.5 + 1.2 * ruidoSuave(tU[q] * 0.7 + 2, z * 0.35 + 5);
+      }
+    }
+    const terreno = { zT0, filas: filasT, nx: NXT, u: tU, h: tH, l: tL, f: tF };
+
+    // La altura del fondo del valle en cada hora (para que las horas se apoyen en el terreno)
+    const bacheX = new Float32Array(N), altoHora = new Float32Array(N);
     for (let k = 0; k < N; k++) {
-      const d = Math.floor(k / 24), h = k % 24;
-      bacheY[k] = 0.07 * (ruidoSuave(h * 0.35 + 3, d * 0.22) - 0.5) + 0.012 * (azar() - 0.5);
+      const d = Math.floor(k / 24), h = k % 24, z = d * SEP;
       bacheX[k] = 0.02 * (azar() - 0.5);
+      altoHora[k] = alto((h - 11.5) * ANCHO_HORA + bacheX[k], z) + 0.012;
     }
 
-    // El pasillo de cada tramo: tan alto como las horas de su programa (y un poco más ancho)
-    const largoMax = Math.max(...tramos.map(t => t.z1 - t.z0)) || 1;
-    const medida = (z, fuera, dentro) => {
-      let v = fuera;
-      for (const t of tramos) {
-        const q = (t.z1 - t.z0) / largoMax;
-        v += (dentro(q) - fuera) * (suave(t.z0 - 0.9, t.z0 + 0.9, z) - suave(t.z1 - 0.9, t.z1 + 0.9, z));
-      }
-      return v;
-    };
-    const altoTecho = z => medida(z, 1.0, q => 0.85 + 1.0 * q);
-    const anchoPasillo = z => medida(z, 1.3, q => 1.2 + 0.4 * q);
-
-    // La nube de puntos: anillos con forma de pasillo (suelo plano, paredes y techo redondeados),
-    // deformados con ruido, con agujeros y con trozos que salen disparados en los bordes de los agujeros.
-    // Al principio el pasillo aparece poco a poco; al final se deshace antes del cartel.
-    const zMin = Z_INICIO - 1, zMax = cartelZ + VISTA;
-    const nx = [], ny = [], nz = [], nb = [];
-    const DZN = 0.125, NT = 96;
-    for (let zb = zMin; zb < zMax; zb += DZN) {
-      const dens = suave(-7.5, -2, zb) * (1 - suave(cartelZ - 3.4, cartelZ - 1.4, zb));
-      if (dens <= 0) continue;
-      const techo = altoTecho(zb), ancho = anchoPasillo(zb);
-      for (let k = 0; k < NT; k++) {
-        if (azar() > dens) continue;
-        const th = (k + azar()) / NT * TAU, z = zb + azar() * DZN;
-        const c = Math.cos(th), sn = Math.sin(th);
-        const b = sn > 0 ? SUELO : techo;              // hacia abajo, el suelo; hacia arriba, el techo
-        const r0 = 1 / Math.pow(Math.pow(Math.abs(c / ancho), 3.2) + Math.pow(Math.abs(sn / b), 3.2), 1 / 3.2);
-        const n = ruidoSuave(c * 1.8 + z * 0.35 + 11, sn * 1.8 - z * 0.27 + 4);
-        const suelo = sn > 0.62;
-        let x = c * r0, y = sn * r0;
-        if (suelo) {
-          // El suelo: con baches pero firme; en el camino de horas no hay puntos (allí están las horas)
-          if (z >= -0.2 && z <= largo + 0.2 && Math.abs(x) < 1.06) continue;
-          y += 0.06 * (n - 0.5);
-        } else {
-          // Paredes y techo: orgánicos, con agujeros y bordes rotos
-          const hueco = ruidoSuave(c * 2.6 + z * 0.42 + 31, sn * 2.6 + z * 0.18 + 7);
-          if (hueco < 0.41) continue;
-          let f = 1 + 0.55 * (n - 0.5) + 0.05 * (azar() - 0.5);
-          if (hueco < 0.5) f += azar() * azar() * 1.1;  // los bordes del agujero se deshacen hacia fuera
-          x *= f; y *= f;
-        }
-        const luz = suelo ? 0.5 + 0.35 * n : sn < -0.55 ? 0.22 + 0.45 * n : 0.3 + 0.55 * n;
-        const brillo = Math.min(1, luz * (0.75 + 0.5 * azar()));
-        nx.push(x); ny.push(y); nz.push(z); nb.push(brillo);
+    // ---- El túnel del final: anillos de caracteres en espiral, con hilos retorcidos
+    const tun = [];
+    const NA = 84;
+    for (let z = zTunel - 1; z < cartelZ + 7; z += 0.09) {
+      const entrada = suave(zTunel - 1, zTunel + 3, z);
+      for (let k = 0; k < NA; k++) {
+        if (azar() > 0.4 + 0.6 * entrada) continue;
+        const th = (k + azar()) / NA * TAU;
+        const n = ruidoSuave(Math.cos(th) * 1.5 + z * 0.3, Math.sin(th) * 1.5 - z * 0.2);
+        const hilo = Math.abs(((th / TAU * 28 - z * 0.42) % 1 + 1) % 1 - 0.5);   // 0.5 en el centro del hilo
+        tun.push(z, th, 1.95 * (1 + 0.16 * (n - 0.5)) + 2.2 * (1 - entrada), (0.18 + 0.4 * n) * entrada, hilo > 0.43 ? 1 : 0);
       }
     }
-    // Ordenados por z, con el primer punto de cada fila del camino (de SEP en SEP)
-    const orden = Array.from(nz.keys()).sort((i, j) => nz[i] - nz[j]);
-    const nn = orden.length;
-    const nube = {
-      n: nn, x: new Float32Array(nn), y: new Float32Array(nn), z: new Float32Array(nn), b: new Float32Array(nn),
-      r0: Math.floor(zMin / SEP), filas: 0, inicio: null,
-    };
-    orden.forEach((i, k) => { nube.x[k] = nx[i]; nube.y[k] = ny[i]; nube.z[k] = nz[i]; nube.b[k] = nb[i]; });
-    nube.filas = Math.ceil(zMax / SEP) - nube.r0 + 2;
-    nube.inicio = new Int32Array(nube.filas + 1);
-    for (let r = 0, k = 0; r <= nube.filas; r++) {
-      const zr = (nube.r0 + r) * SEP - SEP / 2;        // la fila r va de zr a zr + SEP
-      while (k < nn && nube.z[k] < zr) k++;
-      nube.inicio[r] = k;
+    const tunel = { n: tun.length / 5, d: Float32Array.from(tun), z0: zTunel - 1 };
+
+    // ---- El polvo: puntos que flotan por encima del valle y suben despacio
+    const P = 1500, z0p = Z_INICIO - 2, z1p = cartelZ + 6;
+    const polvo = { n: P, x: new Float32Array(P), y: new Float32Array(P), z: new Float32Array(P), v: new Float32Array(P), s: new Float32Array(P) };
+    const zs = Array.from({ length: P }, () => z0p + azar() * (z1p - z0p)).sort((a, b) => a - b);
+    for (let k = 0; k < P; k++) {
+      polvo.x[k] = (azar() * 2 - 1) * 3.4;
+      polvo.y[k] = azar();
+      polvo.z[k] = zs[k];
+      polvo.v[k] = 0.02 + azar() * 0.05;
+      polvo.s[k] = azar();
     }
 
-    mundo = { N, dias, largo, letra, brillo, bacheX, bacheY, tramos, palabras, polvo, nube, camara, enScroll, cartelZ };
+    mundo = { N, dias, largo, letra, brillo, bacheX, altoHora, tramos, estaciones, cartel, terreno, tunel, polvo, camara, enScroll, cartelZ, zTunel };
     return mundo;
   }
+  // Cuántos puntos tiene una cifra de partículas (menos en el móvil)
+  const W_CIFRA_PUNTOS = () => (window.innerWidth < 720 ? 650 : 1100);
 
-  // ---- Una vista del mundo en un canvas: el viaje, o la imagen fija de la web
+  // ---- Una vista del mundo en un canvas: el viaje, la portada o la imagen fija de la web
   function crearVista(lienzo) {
     const ctx = lienzo.getContext('2d');
     const m = crearMundo();
     const CIFRADO = RAMPA_ESCENA.slice(1);
     const azar = s => s.charCodeAt(Math.floor(Math.random() * s.length));
     const ruido = new Uint8Array(m.N), cod = new Uint16Array(m.N);   // parpadeo de cada hora
-    let W = 0, H = 0, dpr = 1, F = 1, atlas = [];
-    // La rejilla de caracteres donde se pinta la nube de puntos (como el reloj de arena de la entrada)
+    let W = 0, H = 0, dpr = 1, F = 1, atlas = [], movil = false;
+    // La rejilla de caracteres donde se pinta el terreno y el túnel
     const G = { cols: 0, filas: 0, cw: 1, ch: 1, tam: 10, prof: null, luz: null, vineta: null, lineas: null };
+    // El humo: una imagen pequeña con la luz del terreno, borrosa, que se estira a toda la pantalla
+    const HUMO = 10;
+    const humo = { w: 0, h: 0, v: null, t: null, lienzo: document.createElement('canvas'), img: null };
+    const hctx = humo.lienzo.getContext('2d');
+    // El rastro del ratón y las ondas de los clics, en la misma resolución que el humo
+    let rastro = null;
+    const clics = [];
+    const estado = new Map();                         // cómo va la animación de cada parada
+    let previo = 0;
 
     function medir() {
       const r = lienzo.getBoundingClientRect();
       W = r.width; H = r.height;
       if (W < 1 || H < 1) return false;
+      movil = W < 720;
       dpr = Math.min(2, window.devicePixelRatio || 1);
       lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
       F = 0.9 * Math.min(W, H * 1.15);               // la distancia focal
-      const tamR = W < 720 ? 8.5 : Math.max(10, Math.min(13.5, W / 108));
+      const tamR = movil ? 8.5 : Math.max(10, Math.min(13, W / 112));
       ctx.font = `500 ${tamR}px ${FUENTE_MOSAICO}`;
       G.tam = tamR; G.cw = ctx.measureText('M').width; G.ch = tamR * 1.22;
       G.cols = Math.ceil(W / G.cw); G.filas = Math.ceil(H / G.ch);
       G.prof = new Float32Array(G.cols * G.filas); G.luz = new Float32Array(G.cols * G.filas);
-      // Hacia los bordes de la pantalla la nube se apaga (allí están la cabecera, el logo y el marcador)
+      // Hacia los bordes de la pantalla se apaga un poco (allí están los textos pequeños)
       G.vineta = new Float32Array(G.cols * G.filas);
       for (let f = 0; f < G.filas; f++) {
         for (let c = 0; c < G.cols; c++) {
           const ex = ((c + 0.5) / G.cols - 0.5) * 2, ey = ((f + 0.5) / G.filas - 0.5) * 2;
-          G.vineta[f * G.cols + c] = (1 - 0.5 * suave(0.75, 1.3, Math.sqrt(ex * ex * 0.8 + ey * ey))) * (1 - 0.6 * suave(-0.8, -0.95, ey));
+          G.vineta[f * G.cols + c] = (1 - 0.45 * suave(0.8, 1.35, Math.sqrt(ex * ex * 0.8 + ey * ey))) * (1 - 0.6 * suave(-0.82, -0.97, ey));
         }
       }
-      // Una línea de texto por fila y por gris: la fuente es monoespaciada, así cada carácter cae en su casilla
-      G.lineas = [0, 1, 2].map(() => new Uint16Array(G.cols));
+      G.lineas = [0, 1, 2, 3].map(() => new Uint16Array(G.cols));
+      humo.w = Math.ceil(W / HUMO) + 1; humo.h = Math.ceil(H / HUMO) + 1;
+      humo.v = new Float32Array(humo.w * humo.h); humo.t = new Float32Array(humo.w * humo.h);
+      humo.lienzo.width = humo.w; humo.lienzo.height = humo.h;
+      humo.img = hctx.createImageData(humo.w, humo.h);
+      rastro = new Float32Array(humo.w * humo.h);
       atlas = TAMS.map(B => ({
         B, tabla: new Int32Array(256).fill(-1),
         atlas: crearAtlas(B, B, (c, x, y, codigo) => {
@@ -965,15 +1012,14 @@
     }
 
     // Un punto («·») se pinta como un cuadradito: es lo mismo que el carácter y cuesta mucho menos
+    let alfa = 1;
     function punto(X, Y, s, a) {
       a = Math.round(a * 48) / 48;
       if (a !== alfa) { ctx.globalAlpha = a; alfa = a; }
-      const T = Math.max(1, s * 0.13 * dpr);
+      const T = Math.max(1, s * dpr);
       ctx.fillRect(X * dpr - T / 2, Y * dpr - T / 2, T, T);
     }
-
     // Copia un carácter del atlas más parecido a su tamaño
-    let alfa = 1;
     function glifo(c, X, Y, s, a) {
       const T = s * dpr;
       let b = 0;
@@ -987,53 +1033,243 @@
       ctx.drawImage(at.atlas.lienzo, k & 0xffff, k >>> 16, at.B, at.B, X * dpr - T / 2, Y * dpr - T / 2, T, T);
     }
 
-    // e = { z, ahora, px, py (puntero, o -1e4), par: {x, y} (paralaje), velocidad, quieto }
+    // Una onda que sale de donde se ha clicado
+    function onda(x, y) {
+      clics.push({ x, y, t: performance.now() });
+      if (clics.length > 4) clics.shift();
+    }
+
+    // e = { z, p, ahora, px, py (puntero, o -1e4), par: {x, y} (paralaje), velocidad, quieto }
     function pintar(e) {
       if (!W) return;
-      const cz = e.z, ahora = e.ahora;
-      const camX = ejeX(cz) + e.par.x * 0.22, camY = ejeY(cz) + e.par.y * 0.16;
-      // La cámara se inclina un poco en las curvas
-      const giro = Math.max(-0.2, Math.min(0.2, (ejeX(cz) - ejeX(cz + 2)) * 0.4)) + e.par.x * 0.03;
+      const cz = e.z, ahora = e.ahora, t = ahora / 1000;
+      const dt = previo ? Math.min(0.1, Math.max(0, (ahora - previo) / 1000)) : 0;
+      previo = ahora;
+      const camX = ejeX(cz) + e.par.x * 0.18, camY = ejeY(cz) + e.par.y * 0.1;
+      // La cámara se inclina un poco en las curvas y se mece despacio
+      const giro = Math.max(-0.16, Math.min(0.16, (ejeX(cz) - ejeX(cz + 2)) * 0.35)) + e.par.x * 0.03 + (e.quieto ? 0 : 0.015 * Math.sin(t * 0.35));
       const cg = Math.cos(giro), sg = Math.sin(giro);
-      const W2 = W / 2, H2 = H / 2;
-      const cifra = e.quieto ? 0 : Math.min(0.12, e.velocidad * 0.01);    // el polvo y las palabras, deprisa, se cifran
-      const R = W < 720 ? 70 : 110, R2 = R * R;
+      const W2 = W / 2, H2 = H * 0.45;                // el horizonte, un poco por encima del centro
+      const cifra = e.quieto ? 0 : Math.min(0.12, e.velocidad * 0.012);    // deprisa, los caracteres se cifran
+      const R = movil ? 80 : 130, R2 = R * R;
       const px = e.px, py = e.py;
+      const conPuntero = !e.quieto && px > -1e3;
+      const proyectar = (x, y, dz) => {
+        const inv = F / dz;
+        const sx = (x - camX) * inv, sy = (y - camY) * inv;
+        return [W2 + sx * cg - sy * sg, H2 + sx * sg + sy * cg, inv];
+      };
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1; alfa = 1;
-      ctx.fillStyle = '#fff';
       ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      G.prof.fill(1e9); G.luz.fill(0);
+      humo.v.fill(0);
+      const cols = G.cols, filas = G.filas, hw = humo.w;
 
-      // Proyecta un punto del mundo y lo dibuja (devuelve false si no se ve)
+      // Escribe un punto en la rejilla (la casilla se queda con el más cercano) y en el humo
+      const sembrar = (X, Y, dz, luz, rx, ry, k, luzHumo = luz) => {
+        const hx = Math.floor(X / HUMO), hy = Math.floor(Y / HUMO);
+        if (hx >= 0 && hx < hw && hy >= 0 && hy < humo.h) humo.v[hy * hw + hx] += luzHumo;
+        const col = Math.floor(X / G.cw), fil = Math.floor(Y / G.ch);
+        if (luz < 0.04 || col < -rx || col >= cols + rx || fil < -ry || fil >= filas + ry) return;
+        const f0 = Math.max(0, fil - ry), f1 = Math.min(filas - 1, fil + ry);
+        const c0 = Math.max(0, col - rx), c1 = Math.min(cols - 1, col + rx);
+        for (let f = f0; f <= f1; f++) {
+          for (let q = f * cols + c0, qf = f * cols + c1; q <= qf; q++) {
+            if (dz >= G.prof[q]) continue;
+            let v = Math.imul(k ^ Math.imul(q, -1640531535), -2048144789);
+            v = Math.imul(v ^ (v >>> 13), -1028477387);
+            v = ((v ^ (v >>> 16)) >>> 0) / 4294967296;
+            G.prof[q] = dz; G.luz[q] = (rx > 1 && v < 0.3) ? 0 : luz * (0.8 + 0.4 * v);
+          }
+        }
+      };
+      // El ratón levanta el terreno (y lo que hay encima) y lo enciende
+      const levantar = (X, Y) => {
+        if (!conPuntero) return [X, Y, 0];
+        const dx = X - px, dy = Y - py, d2 = dx * dx + dy * dy;
+        if (d2 >= R2) return [X, Y, 0];
+        const f = 1 - Math.sqrt(d2) / R, f2 = f * f;
+        return [X + dx * f2 * 0.25, Y - f2 * R * 0.32, f2];
+      };
+
+      // 1 · El terreno
+      const T = m.terreno;
+      const ondaZ = cz + 1 + ((t * 1.55) % 12);       // una onda de luz que avanza por el valle
+      const rIni = Math.max(0, Math.floor((cz + CERCA - T.zT0) / DZ_TERRENO));
+      const rFin = Math.min(T.filas - 1, Math.floor((cz + VISTA - T.zT0) / DZ_TERRENO));
+      const pasoX = movil ? 2 : 1;
+      for (let r = rIni; r <= rFin; r++) {
+        const z = T.zT0 + r * DZ_TERRENO, dz = z - cz;
+        if (dz < CERCA) continue;
+        const ex = ejeX(z), ey = ejeY(z) + SUELO;
+        // De cerca, el suelo es sobre todo humo; los caracteres salen a media distancia
+        const lejos = 1 - suave(VISTA * 0.45, VISTA, dz);
+        const niebla = suave(0.7, 3.4, dz) * lejos, nieblaHumo = suave(0.2, 1.2, dz) * lejos;
+        if (nieblaHumo <= 0.01) continue;
+        const pulso = e.quieto ? 0 : Math.exp(-Math.pow((z - ondaZ) * 1.4, 2)) * 0.45;
+        const inv = F / dz;
+        const rx = Math.min(3, Math.floor(DX_TERRENO * pasoX * inv / G.cw * 0.5)), ry = Math.min(2, Math.floor(DZ_TERRENO * 0.6 * inv / G.ch));
+        for (let k = r * T.nx, kf = k + T.nx; k < kf; k += pasoX) {
+          const u = T.u[k];
+          const ola = e.quieto ? 0 : 0.035 * Math.sin(z * 1.1 + u * 0.7 - t * 1.55);
+          let [X, Y] = proyectar(ex + u, ey - T.h[k] + ola, dz);
+          if (X < -60 || X > W + 60 || Y < -60 || Y > H + 60) continue;
+          let alza;
+          [X, Y, alza] = levantar(X, Y);
+          // La veta: cerca de cada curva de nivel, más luz (y fluye despacio)
+          const s = T.f[k] + (e.quieto ? 0 : t * 0.07), fr = s - Math.floor(s), d = Math.min(fr, 1 - fr);
+          const veta = d < 0.08 ? (1 - d / 0.08) * 0.55 : 0;
+          const foco = 0.55 + 0.45 * Math.exp(-u * u * 0.18);
+          const base = foco * (0.08 + 0.5 * T.l[k] + veta + pulso * (0.4 + T.l[k]));
+          const fondo = Math.abs(u) < 1.1 ? 0.45 : 1;          // en el fondo del valle mandan las horas
+          sembrar(X, Y, dz, niebla * base * fondo + alza * 0.7, rx, ry, k, nieblaHumo * base);
+        }
+      }
+
+      // 2 · El túnel del final: gira despacio y por él corren pulsos de luz hacia la cámara
+      const TU = m.tunel;
+      if (cz + VISTA > TU.z0) {
+        const d = TU.d, rotacion = e.quieto ? 0 : -t * 0.21;
+        for (let k = 0; k < TU.n; k++) {
+          const o = k * 5, z = d[o], dz = z - cz;
+          if (dz < 0.3 || dz > VISTA) continue;
+          const th = d[o + 1] + rotacion, rr = d[o + 2];
+          const x = ejeX(z) + Math.cos(th) * rr, y = ejeY(z) - 0.05 + Math.sin(th) * rr * 0.92;
+          let [X, Y, inv] = proyectar(x, y, dz);
+          if (X < -40 || X > W + 40 || Y < -40 || Y > H + 40) continue;
+          let alza;
+          [X, Y, alza] = levantar(X, Y);
+          const niebla = suave(0.9, 4.9, dz) * (1 - suave(VISTA * 0.55, VISTA, dz));
+          const fase = ((z + (e.quieto ? 0 : t * 4.5)) / 4) % 1;
+          const pulso = Math.max(0, 1 - Math.abs(fase - 0.5) * 6) * 0.6;
+          const luz = niebla * (d[o + 3] + d[o + 4] * (0.55 + pulso)) + alza * 0.6;
+          const rx = Math.min(2, Math.floor(0.03 * inv / G.cw)), ry = Math.min(1, Math.floor(0.03 * inv / G.ch));
+          sembrar(X, Y, dz, luz, rx, ry, k + 7);
+        }
+      }
+
+      // 3 · El humo: la luz del terreno, emborronada, con jirones que se mueven despacio
+      const hv = humo.v, ht = humo.t, hh = humo.h;
+      for (let pasada = 0; pasada < 2; pasada++) {
+        for (let y = 0; y < hh; y++) {                 // horizontal
+          let suma = 0;
+          for (let x = -3; x < hw; x++) {
+            if (x + 3 < hw) suma += hv[y * hw + x + 3];
+            if (x - 4 >= 0) suma -= hv[y * hw + x - 4];
+            if (x >= 0) ht[y * hw + x] = suma / 7;
+          }
+        }
+        for (let x = 0; x < hw; x++) {                 // vertical
+          let suma = 0;
+          for (let y = -3; y < hh; y++) {
+            if (y + 3 < hh) suma += ht[(y + 3) * hw + x];
+            if (y - 4 >= 0) suma -= ht[(y - 4) * hw + x];
+            if (y >= 0) hv[y * hw + x] = suma / 7;
+          }
+        }
+      }
+      const data = humo.img.data, escalaHumo = movil ? 0.42 : 0.55;
+      for (let y = 0, q = 0; y < hh; y++) {
+        for (let x = 0; x < hw; x++, q++) {
+          const jiron = e.quieto ? 0.7 : 0.35 + 0.75 * ondas(x * 0.07 + t * 0.06, y * 0.13 - t * 0.04);
+          const v = Math.min(1, hv[q] * escalaHumo * jiron);
+          const o = q * 4;
+          data[o] = data[o + 1] = data[o + 2] = 235;
+          data[o + 3] = v * 120;
+        }
+      }
+      hctx.putImageData(humo.img, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(humo.lienzo, 0, 0, humo.w, humo.h, 0, 0, humo.w * HUMO * dpr, humo.h * HUMO * dpr);
+
+      // 4 · El rastro del ratón y las ondas de los clics (encienden y cifran los caracteres)
+      if (!e.quieto) {
+        const caida = Math.exp(-dt * 2.2);
+        for (let q = 0; q < rastro.length; q++) rastro[q] *= caida;
+        if (conPuntero) {
+          const cx = px / HUMO, cy = py / HUMO, rr = (movil ? 50 : 70) / HUMO;
+          for (let y = Math.max(0, Math.floor(cy - rr)); y <= Math.min(hh - 1, Math.ceil(cy + rr)); y++) {
+            for (let x = Math.max(0, Math.floor(cx - rr)); x <= Math.min(hw - 1, Math.ceil(cx + rr)); x++) {
+              const dd = Math.hypot(x - cx, y - cy) / rr;
+              if (dd < 1) rastro[y * hw + x] = Math.max(rastro[y * hw + x], (1 - dd) * 0.8);
+            }
+          }
+        }
+        for (let i = clics.length - 1; i >= 0; i--) {
+          const c = clics[i], edad = (ahora - c.t) / 1000;
+          if (edad > 1.05) { clics.splice(i, 1); continue; }
+          const radio = edad * 900 / HUMO, ancho = 30 / HUMO, fuerza = 1 - edad / 1.05;
+          const cx = c.x / HUMO, cy = c.y / HUMO;
+          for (let y = Math.max(0, Math.floor(cy - radio - ancho)); y <= Math.min(hh - 1, Math.ceil(cy + radio + ancho)); y++) {
+            for (let x = Math.max(0, Math.floor(cx - radio - ancho)); x <= Math.min(hw - 1, Math.ceil(cx + radio + ancho)); x++) {
+              const dd = Math.abs(Math.hypot(x - cx, y - cy) - radio);
+              if (dd < ancho) rastro[y * hw + x] = Math.max(rastro[y * hw + x], (1 - dd / ancho) * fuerza);
+            }
+          }
+        }
+      }
+
+      // 5 · La rejilla, fila a fila: una línea de texto por cada gris, con espacios donde no hay nada
+      const rampa = RAMPA_ESCENA, NR = rampa.length - 1;
+      const GRISES = ['#3a3a3a', '#6a6a6a', '#a6a6a6', '#ffffff'];
+      ctx.globalAlpha = 1; alfa = 1;
+      ctx.font = `500 ${G.tam * dpr}px ${FUENTE_MOSAICO}`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const Ls = G.lineas;
+      const textos = [[], [], [], []];
+      for (let f = 0; f < filas; f++) {
+        for (const L of Ls) L.fill(32);
+        let hay = 0;
+        const hy = Math.min(hh - 1, Math.floor((f + 0.5) * G.ch / HUMO));
+        for (let cc = 0, q = f * cols; cc < cols; cc++, q++) {
+          let l = G.luz[q] * G.vineta[q];
+          const ra = e.quieto ? 0 : rastro[hy * hw + Math.min(hw - 1, Math.floor((cc + 0.5) * G.cw / HUMO))];
+          if (ra > 0.05 && l > 0.04) l += ra * 0.6;
+          if (l < 0.1) continue;
+          const nivel = l < 0.2 ? 0 : l < 0.36 ? 1 : l < 0.6 ? 2 : 3;
+          let c = rampa.charCodeAt(Math.max(1, Math.min(NR, Math.round(Math.pow(Math.min(1, l), 0.9) * NR))));
+          if (ra > 0.3 || (cifra && Math.random() < cifra)) c = azar(CIFRADO);
+          Ls[nivel][cc] = c;
+          hay |= 1 << nivel;
+        }
+        for (let n = 0; n < 4; n++) if (hay & (1 << n)) textos[n].push(f, String.fromCharCode.apply(null, Ls[n]));
+      }
+      for (let n = 0; n < 4; n++) {
+        ctx.fillStyle = GRISES[n];
+        const tx = textos[n];
+        for (let i = 0; i < tx.length; i += 2) ctx.fillText(tx[i + 1], 0, Math.round((tx[i] + 0.5) * G.ch * dpr));
+      }
+      ctx.fillStyle = '#fff';
+
+      // ¿Lo tapa el terreno? (si en su casilla hay algo bastante más cerca)
+      const tapado = (X, Y, dz) => {
+        const col = Math.floor(X / G.cw), fil = Math.floor(Y / G.ch);
+        if (col < 0 || col >= cols || fil < 0 || fil >= filas) return false;
+        return G.prof[fil * cols + col] < dz - 0.35;
+      };
+      // Proyecta un punto del mundo y lo dibuja
       const dibujar = (x, y, z, tam, c, brillo, propio) => {
         const dz = z - cz;
         if (dz < CERCA || dz > VISTA) return;
-        if (brillo > 1) brillo = Math.min(1, (5.5 - dz) / 2);   // las palabras aparecen al acercarse
-        if (brillo <= 0) return;
-        const inv = F / dz;
-        const sx = (x - camX) * inv, sy = (y - camY) * inv;
-        let X = W2 + sx * cg - sy * sg, Y = H2 + sx * sg + sy * cg;
-        const s = Math.min(170, tam * inv);
+        let [X, Y, inv] = proyectar(x, y, dz);
+        const s = Math.min(propio >= 0 ? 34 : 170, tam * inv);
         if (s < 1 || X < -s || X > W + s || Y < -s || Y > H + s) return;
-        let a = brillo * Math.min(1, (VISTA - dz) / (VISTA * 0.55)) * Math.min(1, (dz - CERCA) / 0.5);
+        if (tapado(X, Y, dz)) return;
+        let a = brillo * Math.min(1, (VISTA - dz) / (VISTA * 0.5)) * Math.min(1, (dz - CERCA) / 1.1);
         if (a < 0.03) return;
         if (!e.quieto) {
           if (propio >= 0) { if (ruido[propio]) { ruido[propio]--; c = cod[propio]; } }
           else if (cifra && Math.random() < cifra) c = azar(CIFRADO);
-          // Cerca del puntero: se apartan y se descifran
-          const dx = X - px, dy = Y - py, d2 = dx * dx + dy * dy;
-          if (d2 < R2) {
-            const dist = Math.sqrt(d2) || 1, f = 1 - dist / R;
-            X += dx / dist * f * f * R * 0.5; Y += dy / dist * f * f * R * 0.5;
-            if (Math.random() < 0.4) c = azar(CIFRADO);
-            a = Math.max(a, 0.9);
-          }
+          let alza;
+          [X, Y, alza] = levantar(X, Y);
+          if (alza > 0.05) { a = Math.max(a, 0.9); if (Math.random() < 0.4) c = azar(CIFRADO); }
         }
-        if (c === 183) punto(X, Y, s, a); else glifo(c, X, Y, s, a);
+        if (c === 183) punto(X, Y, Math.max(1, s * 0.18), a); else glifo(c, X, Y, s, a);
       };
 
-      // Unos cuantos caracteres del camino parpadean
+      // 6 · Las horas, por el fondo del valle (de lejos a cerca)
       if (!e.quieto) {
         const cuantas = 30 + Math.min(260, e.velocidad * 26);       // deprisa, más horas cifradas
         for (let n = 0; n < cuantas; n++) {
@@ -1042,125 +1278,215 @@
           cod[i] = azar(CIFRADO);
         }
       }
+      const dLejos = Math.min(m.dias - 1, Math.floor((cz + VISTA) / SEP)), dCerca = Math.max(0, Math.floor((cz + CERCA) / SEP));
+      for (let d = dLejos; d >= dCerca; d--) {
+        const z = d * SEP, ox = ejeX(z), suelo = ejeY(z) + SUELO;
+        const ola = e.quieto ? 0 : 0.035 * Math.sin(z * 1.1 - t * 1.55);
+        for (let h = 0; h < 24; h++) {
+          const i = d * 24 + h;
+          if (i >= m.N) break;
+          dibujar(ox + (h - 11.5) * ANCHO_HORA + m.bacheX[i], suelo - m.altoHora[i] + ola, z, TAM_HORA, m.letra[i], m.brillo[i], i);
+        }
+      }
 
-      // 1 · El polvo del pasillo (cae despacio hasta el suelo y vuelve a empezar arriba)
+      // 7 · El polvo: sube despacio y se mece
+      ctx.fillStyle = '#fff';
       const P = m.polvo;
       for (let k = 0; k < P.n; k++) {
         const z = P.z[k];
         if (z < cz + CERCA) continue;
         if (z > cz + VISTA) break;
-        const caida = e.quieto ? 0 : (ahora / 1000) * P.v[k];
-        const y = ((P.y[k] + caida) % 1) * (SUELO + 1) - 1;
-        dibujar(P.x[k] + ejeX(z), y + ejeY(z), z, 0.05, P.g[k], 0.45, -1);
+        const sube = e.quieto ? 0 : (t * P.v[k]) % 1;
+        const yy = ((P.y[k] - sube + 1) % 1);          // de 0 (arriba) a 1 (abajo)
+        const x = ejeX(z) + P.x[k] + (e.quieto ? 0 : 0.08 * Math.sin(t * 0.5 + P.s[k] * 20));
+        const y = ejeY(z) - 1.4 + yy * (SUELO + 1.4);
+        const dz = z - cz;
+        const [X, Y, inv] = proyectar(x, y, dz);
+        if (X < 0 || X > W || Y < 0 || Y > H) continue;
+        const a = 0.55 * Math.min(1, yy * 4) * Math.min(1, (VISTA - dz) / 6) * Math.min(1, dz / 0.8);
+        punto(X, Y, Math.min(4, Math.max(1, (0.6 + P.s[k] * 1.6) * inv * 0.0045)), a);
       }
 
-      // 2 · La nube de puntos del pasillo, en la rejilla de caracteres. Cada casilla se queda con el
-      // punto más cercano (así las paredes tapan lo que hay detrás y se ven sólidas); de cerca, un
-      // punto ocupa varias casillas. El carácter sale de la luz: «.» apagado, «N» encendido.
-      const M = m.nube;
-      G.prof.fill(1e9); G.luz.fill(0);
-      const kIni = M.inicio[Math.max(0, Math.floor((cz + CERCA) / SEP) - M.r0)];
-      const kFin = M.inicio[Math.min(M.filas, Math.max(0, Math.floor((cz + VISTA) / SEP) - M.r0 + 1))];
-      const cols = G.cols, filas = G.filas;
-      let filaK = -1, ex = 0, ey = 0;
-      for (let k = kIni; k < kFin; k++) {
-        const z = M.z[k], dz = z - cz;
-        if (dz < CERCA || dz > VISTA) continue;
-        const fk = Math.round(z / SEP);                 // el eje del camino, una vez por fila
-        if (fk !== filaK) { filaK = fk; ex = ejeX(fk * SEP); ey = ejeY(fk * SEP); }
-        const inv = F / dz;
-        const sx = (ex + M.x[k] - camX) * inv, sy = (ey + M.y[k] - camY) * inv;
-        const X = W2 + sx * cg - sy * sg, Y = H2 + sx * sg + sy * cg;
-        const col = Math.floor(X / G.cw), fil = Math.floor(Y / G.ch);
-        const rx = Math.min(3, Math.floor(0.045 * inv / G.cw)), ry = Math.min(2, Math.floor(0.045 * inv / G.ch));
-        if (col < -rx || col >= cols + rx || fil < -ry || fil >= filas + ry) continue;
-        // La luz: la del punto, que se apaga con la distancia (como una linterna) y con la niebla
-        const luz = M.b[k] * Math.min(1, (VISTA - dz) / (VISTA * 0.55)) * Math.min(1, (dz - CERCA) / 0.4) * Math.min(1, Math.pow(2.3 / dz, 0.8));
-        const f0 = Math.max(0, fil - ry), f1 = Math.min(filas - 1, fil + ry);
-        const c0 = Math.max(0, col - rx), c1 = Math.min(cols - 1, col + rx);
-        for (let f = f0; f <= f1; f++) {
-          for (let q = f * cols + c0, qf = f * cols + c1; q <= qf; q++) {
-            if (dz >= G.prof[q]) continue;
-            // Cada casilla, un poco distinta, para que un punto grande no repita el mismo carácter;
-            // y algunas, vacías, para que de cerca la pared sea porosa como un escaneo
-            let v = Math.imul(k ^ Math.imul(q, -1640531535), -2048144789);
-            v = Math.imul(v ^ (v >>> 13), -1028477387);
-            v = ((v ^ (v >>> 16)) >>> 0) / 4294967296;
-            G.prof[q] = dz; G.luz[q] = (rx > 1 && v < 0.25) ? 0 : luz * (0.8 + 0.4 * v);
-          }
-        }
+      // 8 · Las paradas: cifras de partículas y paneles de cuadraditos
+      const pr = e.p == null ? m.enScroll(cz) : e.p;
+      for (const st of m.estaciones) {
+        if (st.tipo === 'texto') continue;
+        let s = estado.get(st);
+        if (!s) { s = { f: 0, modo: 'entra' }; estado.set(st, s); }
+        const activa = pr >= st.de && pr <= st.a;
+        if (activa && s.modo !== 'entra') { s.modo = 'entra'; if (s.f <= 0) s.f = 0; }
+        if (!activa && s.modo === 'entra' && s.f > 0) s.modo = 'sale';
+        if (e.quieto) s.f = activa ? 1 : 0;
+        else if (s.modo === 'entra' && activa) s.f = Math.min(1, s.f + dt / (st.tipo === 'panel' ? 1.1 : 0.9));
+        else s.f = Math.max(0, s.f - dt / (st.tipo === 'panel' ? 1.0 : 1.4));
+        if (s.f <= 0) continue;
+        if (st.tipo === 'cifra') pintarCifra(st, s, t, e.quieto, proyectar, cz, levantar);
+        else pintarPanel(st, s, t, e.quieto, proyectar, cz, levantar);
       }
-      // Se pinta fila a fila: una línea de texto por cada gris (apagado, medio y encendido), con espacios
-      // donde no hay nada. Cerca del puntero, los caracteres se cifran y se encienden.
-      const rampa = RAMPA_ESCENA, NR = rampa.length - 1;
-      const pr = R * 0.8, pr2 = pr * pr;
-      const conPuntero = !e.quieto && px > -1e3;
-      const GRISES = ['#575757', '#9e9e9e', '#ffffff'];
-      ctx.globalAlpha = 1; alfa = 1;
-      ctx.font = `500 ${G.tam * dpr}px ${FUENTE_MOSAICO}`;
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      const [L0, L1, L2] = G.lineas, Ls = G.lineas;
-      const textos = [[], [], []];
-      for (let f = 0; f < filas; f++) {
-        L0.fill(32); L1.fill(32); L2.fill(32);
-        let hay0 = false, hay1 = false, hay2 = false;
-        const dy = (f + 0.5) * G.ch - py, dy2 = dy * dy;
-        for (let cc = 0, q = f * cols; cc < cols; cc++, q++) {
-          const l = G.luz[q] * G.vineta[q];
-          if (l < 0.12) continue;
-          let nivel = l < 0.25 ? 0 : l < 0.5 ? 1 : 2;
-          let c = rampa.charCodeAt(Math.max(1, Math.min(NR, Math.round(Math.pow(l, 0.95) * NR))));
-          if (conPuntero && dy2 < pr2) {
-            const dx = (cc + 0.5) * G.cw - px;
-            if (dx * dx + dy2 < pr2) { nivel = 2; c = azar(CIFRADO); }
-          }
-          if (cifra && Math.random() < cifra) c = azar(CIFRADO);
-          Ls[nivel][cc] = c;
-          if (nivel === 0) hay0 = true; else if (nivel === 1) hay1 = true; else hay2 = true;
-        }
-        if (hay0) textos[0].push(f, String.fromCharCode.apply(null, L0));
-        if (hay1) textos[1].push(f, String.fromCharCode.apply(null, L1));
-        if (hay2) textos[2].push(f, String.fromCharCode.apply(null, L2));
-      }
-      for (let nivel = 0; nivel < 3; nivel++) {
-        ctx.fillStyle = GRISES[nivel];
-        const t = textos[nivel];
-        for (let i = 0; i < t.length; i += 2) ctx.fillText(t[i + 1], 0, Math.round((t[i] + 0.5) * G.ch * dpr));
-      }
-      ctx.fillStyle = '#fff';
 
-      // 3 · El camino de horas y las palabras, fila a fila (de lejos a cerca)
-      const rLejos = Math.min(M.r0 + M.filas - 1, Math.floor((cz + VISTA) / SEP));
-      const rCerca = Math.max(M.r0, Math.floor((cz + CERCA) / SEP));
-      let w = 0;
-      const pal = m.palabras;
-      const palabrasHasta = zLimite => {
-        while (w < pal.length && pal[w].z > zLimite) {
-          const p = pal[w++];
-          const ox = ejeX(p.z), oy = ejeY(p.z) - 0.18;
-          for (let k = 0; k < p.n; k++) {
-            dibujar(ox + p.pts[2 * k] * p.ancho, oy + p.pts[2 * k + 1] * p.ancho, p.z, p.tam, p.glifos[k], 2, -1);
-          }
-        }
-      };
-      for (let r = rLejos; r >= rCerca; r--) {
-        const z = r * SEP;
-        palabrasHasta(z);
-        const ox = ejeX(z), suelo = ejeY(z) + SUELO;
-        // El suelo del camino: las 24 horas del día (fuera de los datos, un suelo de puntos apagado)
-        if (r >= 0 && r < m.dias) {
-          for (let h = 0; h < 24; h++) {
-            const i = r * 24 + h;
-            if (i >= m.N) break;
-            dibujar(ox + (h - 11.5) * ANCHO_HORA + m.bacheX[i], suelo + m.bacheY[i], z, TAM_HORA, m.letra[i], m.brillo[i], i);
-          }
-        }
+      // 9 · El cartel del fondo del túnel
+      const C = m.cartel, cdz = m.cartelZ - cz;
+      if (cdz > CERCA && cdz < VISTA) {
+        const ox = ejeX(m.cartelZ), oy = ejeY(m.cartelZ) - 0.12;
+        const brilloCartel = Math.min(1, (6.5 - cdz) / 2.5);
+        for (let k = 0; k < C.n; k++) dibujar(ox + C.pts[2 * k] * C.ancho, oy + C.pts[2 * k + 1] * C.ancho, m.cartelZ, C.tam, C.g[k], brilloCartel, -1);
       }
-      palabrasHasta(-Infinity);
       ctx.globalAlpha = 1; alfa = 1;
     }
 
-    return { medir, pintar, mundo: m };
+    // Una cifra hecha de partículas: salen del suelo, suben y se juntan (al irse, vuelven a caer)
+    function pintarCifra(st, s, t, quieto, proyectar, cz, levantar) {
+      const D = 4.4;                                  // va por delante de la cámara
+      const z0 = cz + D, ox = ejeX(z0), oy = ejeY(z0) - 0.32, suelo = ejeY(z0) + SUELO;
+      const ancho = movil ? 1.55 : 2.4, tam = st.paso * ancho * 1.3;
+      const sd = st.semillas;
+      for (let k = 0; k < st.n; k++) {
+        const a1 = sd[4 * k], a2 = sd[4 * k + 1], a3 = sd[4 * k + 2], a4 = sd[4 * k + 3];
+        let pE = Math.min(1, Math.max(0, (s.f - a4 * 0.35) / 0.65));
+        pE = 1 - Math.pow(1 - pE, 4);
+        const e2 = pE * pE * (3 - 2 * pE);
+        const wig = quieto ? 0 : 0.012 * pE;
+        const x = lerp(ox + (a1 * 2 - 1) * 3.4, ox + st.pts[2 * k] * ancho, e2) + wig * Math.sin(t * 1.7 + a1 * 13);
+        const y = lerp(suelo + 0.05 + a2 * 0.3, oy + st.pts[2 * k + 1] * ancho, e2) + wig * Math.cos(t * 1.3 + a2 * 7);
+        const dz = lerp(D + (a3 * 2 - 1) * 2.6, D, e2);
+        if (dz < 0.4) continue;
+        let [X, Y, inv] = proyectar(x, y, dz);
+        const sz = Math.min(120, tam * inv);
+        if (X < -sz || X > W + sz || Y < -sz || Y > H + sz) continue;
+        let a = Math.max(0.15 * Math.min(1, s.f * 4), suave(0.2, 1, pE)) * 0.95;
+        let c = st.g[k];
+        if (!quieto) {
+          let alza;
+          [X, Y, alza] = levantar(X, Y);
+          if (pE < 0.85 || alza > 0.05 || Math.random() < 0.01) c = azar(CIFRADO);
+        }
+        if (pE < 0.5) punto(X, Y, Math.max(1, sz * 0.2), a);
+        else glifo(c, X, Y, sz, a);
+      }
+    }
+
+    // El panel de un programa: 12 × 10 cuadraditos curvados que entran girando y, al salir,
+    // giran hacia el otro lado y se separan. Cada cuadradito lleva un carácter según su luz.
+    function pintarPanel(st, s, t, quieto, proyectar, cz, levantar) {
+      const CX = 12, CY = 10;
+      const D = 3.1 - (quieto ? 0 : 0.25 * s.f);
+      const z0 = cz + D, ox = ejeX(z0), oy = ejeY(z0) - (movil ? 0.22 : 0.3);
+      const w = movil ? 1.25 : 1.6, h = w * 0.75;
+      const ent = s.modo === 'entra' ? 1 - Math.pow(1 - s.f, 3) : 1;
+      const sal = s.modo === 'sale' ? 1 - s.f : 0;
+      const sal2 = sal * sal;
+      const ang = 1.54 * (1 - ent) - 1.75 * (sal < 1 ? sal * sal * (3 - 2 * sal) : 1);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const esc = 0.55 + 0.45 * ent;
+      const sd = st.semillas, vals = st.valores;
+      const tw = w / CX, th = h / CY, hueco = 0.035;
+      const esquina = (lx, ly, k) => {
+        const lz = 0.2 * Math.pow(lx / (w / 2), 2) - 0.1;   // el panel está un poco curvado
+        let x = (lx * ca + lz * sa) * esc, z = (-lx * sa + lz * ca) * esc, y = ly * esc;
+        if (sal > 0) {
+          x += (sd[4 * k] - 0.5) * 2.4 * sal2; y += (sd[4 * k + 1] - 0.6) * 1.6 * sal2; z += (sd[4 * k + 2] - 0.3) * 2.2 * sal2;
+        }
+        const dz = D + z;
+        return dz > 0.25 ? proyectar(ox + x, oy + y, dz) : null;
+      };
+      ctx.lineWidth = 1;
+      for (let j = 0; j < CY; j++) {
+        for (let i = 0; i < CX; i++) {
+          const k = j * CX + i;
+          const aparece = suave(0, 0.6, ent * 1.5 - sd[4 * k + 3] * 0.5);
+          const a = aparece * (1 - suave(0.2, 1, sal));
+          if (a < 0.02) continue;
+          const x0 = -w / 2 + i * tw + tw * hueco, x1 = x0 + tw * (1 - 2 * hueco);
+          const y0 = -h / 2 + j * th + th * hueco, y1 = y0 + th * (1 - 2 * hueco);
+          const p0 = esquina(x0, y0, k), p1 = esquina(x1, y0, k), p2 = esquina(x1, y1, k), p3 = esquina(x0, y1, k);
+          if (!p0 || !p1 || !p2 || !p3) continue;
+          const mx = (p0[0] + p2[0]) / 2, my = (p0[1] + p2[1]) / 2;
+          if (mx < -100 || mx > W + 100 || my < -100 || my > H + 100) continue;
+          const [, , alza] = levantar(mx, my);
+          let v = vals[k] + (quieto ? 0 : 0.06 * Math.sin(t * 2.2 + k * 0.7)) + alza * 0.5;
+          v = Math.min(1, Math.max(0, v));
+          // El cuadradito: un cristal gris con borde
+          ctx.globalAlpha = alfa = a * (0.06 + 0.62 * v * v);
+          ctx.beginPath();
+          ctx.moveTo(p0[0] * dpr, p0[1] * dpr); ctx.lineTo(p1[0] * dpr, p1[1] * dpr);
+          ctx.lineTo(p2[0] * dpr, p2[1] * dpr); ctx.lineTo(p3[0] * dpr, p3[1] * dpr);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = alfa = a * 0.35;
+          ctx.strokeStyle = '#fff';
+          ctx.stroke();
+          // y su carácter
+          const lado = Math.min(Math.abs(p1[0] - p0[0]), Math.abs(p3[1] - p0[1]));
+          if (lado > 4) {
+            let c = RAMPA_ESCENA.charCodeAt(Math.max(1, Math.min(RAMPA_ESCENA.length - 1, Math.round(v * (RAMPA_ESCENA.length - 1)))));
+            if (!quieto && (ent < 0.9 || sal > 0 || alza > 0.1 || Math.random() < 0.004)) c = azar(CIFRADO);
+            glifo(c, mx, my, lado * 0.95, a * (v > 0.6 ? 0.35 : 0.3 + 0.5 * v));
+          }
+        }
+      }
+    }
+
+    return { medir, pintar, onda, mundo: m };
+  }
+
+  // ---- Las letras de las paradas giran al entrar y al salir (como en el referente) y, mientras giran,
+  // pasan por caracteres cifrados. data-vol = ms entre una letra y la siguiente.
+  function prepararVuelo(el) {
+    const nodos = [];
+    const recorrido = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = recorrido.nextNode(); n; n = recorrido.nextNode()) nodos.push(n);
+    const lector = document.createElement('span');
+    lector.className = 'sr-only';
+    lector.textContent = el.textContent.replace(/\s+/g, ' ').trim();
+    const letras = [];
+    for (const nodo of nodos) {
+      if (!nodo.textContent.trim()) continue;
+      const envoltorio = document.createElement('span');
+      envoltorio.setAttribute('aria-hidden', 'true');
+      nodo.textContent.replace(/\s+/g, ' ').split(' ').forEach((trozo, i) => {
+        if (i > 0) envoltorio.append(' ');
+        if (!trozo) return;
+        const pal = document.createElement('span');
+        pal.className = 'pal';
+        for (const c of trozo) {
+          const sp = document.createElement('span');
+          sp.className = 'vl';
+          sp.dataset.c = c;
+          sp.textContent = c;
+          pal.append(sp);
+          letras.push(sp);
+        }
+        envoltorio.append(pal);
+      });
+      nodo.replaceWith(envoltorio);
+    }
+    el.prepend(lector);
+    // Se miden sin el giro (girada, la letra ocupa otra cosa)
+    letras.forEach(sp => { sp.style.transform = 'none'; });
+    fijarAnchos(letras);
+    letras.forEach(sp => { sp.style.transform = ''; });
+    const paso = parseFloat(el.dataset.vol) || 20;
+    letras.forEach((sp, i) => sp.style.setProperty('--d', Math.round(i * paso)));
+    el._vuelo = letras;
+  }
+  const cifrando = new Set();
+  let bucleVuelo = false;
+  function cifrarVuelo(el, retardo) {
+    if (!el._vuelo) return;
+    const inicio = performance.now() + retardo, paso = parseFloat(el.dataset.vol) || 20;
+    el._vuelo.forEach((sp, i) => { sp._t0 = inicio + i * paso; cifrando.add(sp); });
+    if (!bucleVuelo) { bucleVuelo = true; requestAnimationFrame(pasoVuelo); }
+  }
+  function pasoVuelo(ahora) {
+    for (const sp of cifrando) {
+      const e = ahora - sp._t0;
+      if (e >= 420) { sp.textContent = sp.dataset.c; cifrando.delete(sp); continue; }
+      if (e >= -120 && Math.random() < 0.55) {
+        const { rampa } = rampaDe(sp.dataset.c);
+        sp.textContent = rampa[Math.floor(Math.random() * Math.min(rampa.length - 2, 48))];
+      }
+    }
+    if (cifrando.size) requestAnimationFrame(pasoVuelo); else bucleVuelo = false;
   }
 
   // ---- El viaje: el scroll mueve la cámara, aparecen las paradas y se actualiza el marcador
@@ -1174,21 +1500,48 @@
     const m = vista.mundo;
     const pantallaFinal = crearPantallaFinal();
 
-    // Cuándo se ve cada parada (fracción del recorrido)
+    // Cuándo se ve cada parada (fracción del recorrido): lo dice el mundo, que también sabe qué la
+    // acompaña en la escena (una cifra de partículas o un panel)
     const paradas = $$('.parada', escena).map(el => {
-      const nombre = el.dataset.parada, prog = el.dataset.programa;
-      let de = 0, a = 0;
-      if (nombre === 'inici') { de = -1; a = 0.045; }
-      else if (nombre === 'pregunta') { de = 0.06; a = 0.12; }
-      else if (nombre === 'hores') { de = 0.135; a = 0.205; }
-      else if (nombre === 'dies') { de = 0.87; a = 0.925; }
-      else if (nombre === 'final') { de = 0.945; a = 2; }
-      else if (prog) {
-        const t = m.tramos.find(x => x.nombre === prog);
-        if (t) { de = Math.max(0.215, m.enScroll(t.z0 - ADELANTO)); a = m.enScroll(t.z1 - ADELANTO) - 0.003; }
-      }
-      return { el, de, a, textos: $$('[data-decode]', el), visible: false };
+      const clave = el.dataset.parada === undefined ? el.dataset.programa : el.dataset.parada;
+      const st = m.estaciones.find(x => x.clave === clave);
+      const de = clave === 'inici' ? -1 : st ? st.de : 2, a = clave === 'inici' ? 0.045 : st ? st.a : 2;
+      const textos = $$('[data-vol]', el);
+      if (!sinMovimiento) textos.forEach(prepararVuelo);
+      return { el, de, a, textos, visible: false, temporizador: 0 };
     });
+    function verParada(q, ver) {
+      clearTimeout(q.temporizador);
+      if (ver) {
+        q.el.classList.remove('fuera');
+        q.el.classList.add('visible');
+        if (!sinMovimiento) q.textos.forEach((el, i) => cifrarVuelo(el, 80 + i * 110));
+      } else if (sinMovimiento) {
+        q.el.classList.remove('visible');
+      } else {
+        q.el.classList.add('fuera');
+        q.temporizador = setTimeout(() => q.el.classList.remove('visible', 'fuera'), 750);
+      }
+    }
+
+    // Arriba a la izquierda, cómo va el viaje; abajo, en el centro, una regla con dónde estás
+    const estat = $('.viatge__estat', escena), regla = $('.viatge__progres', escena);
+    const RAYAS = 31;
+    const rayas = [];
+    if (regla) for (let k = 0; k < RAYAS; k++) { const r = document.createElement('i'); regla.append(r); rayas.push(r); }
+    let estatPrevio = '', rayaPrevia = -1;
+    function hud(p) {
+      const texto = p < 0.045 ? "DESPLAÇA'T PER ENDINSAR-T'HI" : p < 0.84 ? 'CONTINUA' : "GAIREBÉ HI ETS";
+      if (estat && texto !== estatPrevio) { estatPrevio = texto; estat.textContent = texto; }
+      const a = Math.round(Math.min(1, Math.max(0, p)) * (RAYAS - 1));
+      if (a === rayaPrevia) return;
+      rayaPrevia = a;
+      rayas.forEach((r, k) => {
+        const d = Math.abs(k - a);
+        r.style.transform = `scaleY(${Math.max(0.22, 1 - d * 0.16).toFixed(2)})`;
+        r.classList.toggle('aqui', k === a);
+      });
+    }
 
     const marca = n => $(`[data-marca="${n}"]`, escena);
     const mDia = marca('dia'), mHora = marca('hora'), mBarra = marca('barra'), mProg = marca('programa'), mTotal = marca('total');
@@ -1208,19 +1561,17 @@
     }
 
     function mostrarParadas(p) {
-      const nuevas = [];
       for (const q of paradas) {
         const ver = p >= q.de && p <= q.a;
         if (ver === q.visible) continue;
         q.visible = ver;
-        q.el.classList.toggle('visible', ver);
-        if (ver && !sinMovimiento) nuevas.push(...q.textos);
+        verParada(q, ver);
         const nombre = q.el.dataset.parada;
         if (nombre === 'inici') seccion.classList.toggle('al-inici', ver);
         // Al llegar al final sale la pantalla del reloj de arena; si se vuelve a subir, se va
         if (nombre === 'final' && pantallaFinal) { if (ver) pantallaFinal.mostrar(); else pantallaFinal.ocultar(); }
       }
-      if (nuevas.length) decodificarVarios(nuevas, (el, i) => i * 140);
+      hud(p);
     }
 
     // Qué parte del viaje se ha recorrido según el scroll
@@ -1235,6 +1586,12 @@
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       raton.x = e.clientX; raton.y = e.clientY; raton.t = performance.now();
+    }, { passive: true });
+    // Al clicar el valle, sale una onda
+    window.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (!enPantalla || terminado || sinMovimiento || !document.documentElement.classList.contains('en-viatge')) return;
+      vista.onda(e.clientX, e.clientY);
     }, { passive: true });
 
     let pR = progreso(), zPrevia = m.camara(pR), velocidad = 0, avance = 0, salida = null;
@@ -1263,7 +1620,8 @@
       const conRaton = ahora - raton.t < 3000;
       par.x = lerp(par.x, conRaton ? (raton.x / window.innerWidth - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
       par.y = lerp(par.y, conRaton ? (raton.y / window.innerHeight - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
-      vista.pintar({ z, ahora, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad, quieto: false });
+      const tapado = !salida && pantallaFinal && pantallaFinal.tapa();
+      if (!tapado) vista.pintar({ z, p: salida ? 2 : pR, ahora, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad, quieto: false });
       if (!salida) { mostrarParadas(pR); marcador(z); }
       else if (!salida.hecha && ahora - salida.t0 >= (salida.final ? 650 : 950)) {
         salida.hecha = true;
@@ -1290,7 +1648,7 @@
       if (q === quietaPrevia) return;
       quietaPrevia = q;
       const z = m.camara(ancla);
-      vista.pintar({ z, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true });
+      vista.pintar({ z, p: ancla, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true });
       marcador(z);
     }
 
@@ -1324,7 +1682,7 @@
   }
 
   // ---- La portada de la web: la misma pantalla del final del viaje
-  // La cámara está donde acaba el viaje, delante del cartel, al final del pasillo. El polvo cae y los
+  // La cámara está donde acaba el viaje, delante del cartel, al final del túnel. El polvo cae y los
   // caracteres se apartan del ratón. Al bajar hacia Investigació, la cámara atraviesa el cartel.
   // desde = { par } si se viene del final del viaje: sigue igual, sin corte.
   let portadaIniciada = false;
@@ -1335,7 +1693,7 @@
     portadaIniciada = true;
     const vista = crearVista(lienzo);
     const z0 = vista.mundo.camara(1);
-    const quieta = { z: z0, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true };
+    const quieta = { z: z0, p: 2, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true };
 
     if (sinMovimiento) {
       new ResizeObserver(() => { if (vista.medir()) vista.pintar(quieta); }).observe(seccion);
@@ -1368,7 +1726,7 @@
       par.x = lerp(par.x, conRaton ? (raton.x / window.innerWidth - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
       par.y = lerp(par.y, conRaton ? (raton.y / window.innerHeight - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
       vista.pintar({
-        z, ahora, par, velocidad: Math.abs(avance), quieto: false,
+        z, p: 2, ahora, par, velocidad: Math.abs(avance), quieto: false,
         px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y - arriba : -1e4,
       });
       requestAnimationFrame(cuadro);
@@ -1390,11 +1748,11 @@
     vista.medir();
     pasoPrevio = z0 + 3.2 * Math.pow(bajada(), 2);
     paso = bajada();
-    vista.pintar({ z: pasoPrevio, ahora: performance.now(), par, velocidad: 0, quieto: false, px: -1e4, py: -1e4 });
+    vista.pintar({ z: pasoPrevio, p: 2, ahora: performance.now(), par, velocidad: 0, quieto: false, px: -1e4, py: -1e4 });
     arrancar();
   }
 
-  // ---- La imagen fija del pasillo en la web (sección Conceptualització)
+  // ---- La imagen fija del valle en la web (sección Conceptualització)
   function iniciarTunelQuieto() {
     const caja = $('.concepte__tunel');
     if (!caja || !programas.length) return;
@@ -1783,7 +2141,10 @@
       if (sinMovimiento) pintarQuieto();
     });
 
-    return { mostrar, ocultar };
+    // Cuando la pantalla ya está del todo encima (es opaca), el viaje de detrás no hace falta pintarlo
+    const tapa = () => fase === 'lista' && performance.now() - t0 > 700;
+
+    return { mostrar, ocultar, tapa };
   }
 
   /* ---------- 3c. Hora en directo del pie (como el reloj de aino.agency) ---------- */

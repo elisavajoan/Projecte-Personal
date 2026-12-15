@@ -161,6 +161,24 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El viaje calcado de Mesh 3D
+
+QUIERO: «me gustaría que el mapa que hemos creado como de viaje fuese mucho más táctil y básicamente tuviese esa estructura que usan ellos, que también tiene como humo y tal, y ya por encima podemos meter pues nuestro estilo de codificación, pero me gustaría que calcases el viaje que ellos hacen y las animaciones» (con el enlace a The state of the gallery y un vídeo de 40 s del viaje).
+
+SERÁ BUENO SI:
+- La estructura es la de su viaje: la cámara vuela bajo por un valle, con niebla, humo, polvo que sube y ondas de luz.
+- Es táctil: el ratón levanta el terreno y deja un rastro, y al clicar sale una onda.
+- Las animaciones son las suyas: las letras entran girando, las cifras se forman con partículas que salen del suelo, cada programa tiene un panel de cuadraditos que entra girando y se deshace, y al final hay un túnel en espiral; arriba, un aviso que cambia, y abajo, una regla que marca por dónde vas.
+- Encima va nuestro estilo: blanco y negro, todo de caracteres, y el camino son las 6.486 horas de verdad.
+- El principio (el título partido en dos) y el final (el reloj de arena y clicar para entrar) se quedan igual.
+
+NO SIRVE SI:
+- Hay color o 3D realista.
+- El humo o el polvo tapan los textos, el marcador o la cabecera.
+- Va a tirones en el ordenador o en el móvil.
+
+LO SABRÉ PORQUE: comparo capturas de cada parada con los fotogramas del vídeo de Joan, mido los fps con el mismo script que el pasillo y hago el viaje entero en el ordenador, en el móvil y con «reducir movimiento».
+
 ## 15/12 · Principio y final del viaje
 
 QUIERO: «vull que la pantalla de carga la treguis i sigui la pantalla final del viatge i hagis de clicar per entrar a la web final, en canvi el viatge vull que comenic amb aquesta composició» (el principio, como la captura de The state of the gallery) y «en esta pantalla pon el boton en el medio debajo del titulo, i quita el texto ese de la izquierda eliminalo».
