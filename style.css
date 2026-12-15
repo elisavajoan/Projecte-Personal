@@ -221,7 +221,7 @@ body {
 
 .viatge {
   position: relative;
-  height: 1850vh;                     /* lo largo del viaje: unas 17 pantallas de scroll (desde el 15/12, con los comentarios) */
+  height: 2200vh;                     /* lo largo del viaje: unas 21 pantallas de scroll (desde el 15/12, con los comentarios bien separados) */
   background: var(--negro);
   color: var(--blanco);
 }
@@ -493,7 +493,7 @@ body {
    ========================================================= */
 
 @media (max-width: 720px) {
-  .viatge { height: 1600vh; }
+  .viatge { height: 1900vh; }
   .parada { padding-bottom: 8rem; }
   .parada--programa { padding-bottom: 8rem; }
   .parada__titol { font-size: clamp(1.6rem, 7.5vw, 2.4rem); }

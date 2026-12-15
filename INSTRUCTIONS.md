@@ -161,6 +161,19 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Más espacio al principio del viaje
+
+QUIERO: «vale treu lo del iman pero que hi hagi mes distancia entre estacions del principi perque tenen poc espai i es facil de saltartels».
+
+SERÁ BUENO SI:
+- No hay imán: el scroll va libre.
+- Las paradas del principio duran más scroll y hay más distancia entre ellas, y los programas no pierden scroll.
+
+NO SIRVE SI:
+- Alguna parada del principio aún se salta con un gesto normal, o los programas quedan más cortos.
+
+LO SABRÉ PORQUE: capturo cada parada del principio y el primer programa y pruebo el viaje entero hasta la web en el ordenador y en el móvil.
+
 ## 15/12 · Una sola pantalla y la arena
 
 QUIERO: «m'agradaria que la animacio per entrar a la web ja no sigui aquesta cortina o cascada si no que sigui com algo mes orginal i m'agradaria fer una web que sigui nomes una home i que quan et quedes un rato a la web es vagin formant missatges fent valorar el labor del dissenyador i es vagi formant de diferents formes».

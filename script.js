@@ -841,7 +841,7 @@
     // cámara entra despacio en el túnel (la parada «270 dies») y, con el reloj ya a la vista a lo lejos,
     // se acerca hasta quedarse delante de él.
     // (desde el 15/12, el camino empieza más tarde: antes van los comentarios y «el que no es veu»)
-    const P_HORAS = 0.34, P_FIN_HORAS = 0.84, P_RELOJ = 0.93;
+    const P_HORAS = 0.42, P_FIN_HORAS = 0.84, P_RELOJ = 0.93;
     const nodos = [[0, Z_INICIO], [P_HORAS, 0]];
     const pesos = tramos.map(t => 0.35 / tramos.length + 0.65 * (t.z1 - t.z0) / (tramos[tramos.length - 1].z1 || 1));
     let p = P_HORAS;
@@ -875,11 +875,12 @@
     // Las paradas: cuándo se ve cada una (fracción del recorrido) y qué la acompaña en la escena
     const estaciones = [
       // Desde el 15/12: tres paradas con lo que suelen decir a quien estudia diseño, y lo que no se ve
-      { clave: 'comentari-1', tipo: 'texto', de: 0.045, a: 0.09 },
-      { clave: 'comentari-2', tipo: 'texto', de: 0.1, a: 0.145 },
-      { clave: 'pregunta', tipo: 'cifra', de: 0.155, a: 0.2, lineas: ['fàcil?'], glifos: 'FACIL?' },
-      { clave: 'no-es-veu', tipo: 'texto', de: 0.215, a: 0.265 },
-      { clave: 'hores', tipo: 'cifra', de: 0.28, a: 0.33, lineas: [formato(totalHoras, 0) + ' h'], glifos: '0123456789' },
+      // (separadas: cada una se ve más de una pantalla de scroll y entre una y otra hay casi media pantalla)
+      { clave: 'comentari-1', tipo: 'texto', de: 0.055, a: 0.115 },
+      { clave: 'comentari-2', tipo: 'texto', de: 0.135, a: 0.195 },
+      { clave: 'pregunta', tipo: 'cifra', de: 0.215, a: 0.275, lineas: ['fàcil?'], glifos: 'FACIL?' },
+      { clave: 'no-es-veu', tipo: 'texto', de: 0.295, a: 0.355 },
+      { clave: 'hores', tipo: 'cifra', de: 0.37, a: 0.415, lineas: [formato(totalHoras, 0) + ' h'], glifos: '0123456789' },
     ];
     tramos.forEach(t => {
       estaciones.push({
@@ -1638,8 +1639,6 @@
 
   // ---- El viaje: el scroll mueve la cámara, aparecen las paradas y se actualiza el marcador
   let viaje = null;
-  // El imán: dónde (scrollY) se para el scroll al bajar por el viaje, una vez en cada parada (15/12)
-  const imanesDelViaje = () => (viaje && viaje.imanes && document.documentElement.classList.contains('en-viatge') ? viaje.imanes() : null);
   function iniciarViatge() {
     const seccion = $('#viatge');
     if (!seccion || !programas.length || viaje) return;
@@ -1654,7 +1653,7 @@
     const paradas = $$('.parada', escena).map(el => {
       const clave = el.dataset.parada === undefined ? el.dataset.programa : el.dataset.parada;
       const st = m.estaciones.find(x => x.clave === clave);
-      const de = clave === 'inici' ? -1 : st ? st.de : 2, a = clave === 'inici' ? 0.035 : st ? st.a : 2;
+      const de = clave === 'inici' ? -1 : st ? st.de : 2, a = clave === 'inici' ? 0.04 : st ? st.a : 2;
       const textos = $$('[data-vol]', el);
       if (!sinMovimiento) textos.forEach(prepararVuelo);
       return { el, de, a, textos, visible: false, temporizador: 0, final: clave === 'final' };
@@ -1819,36 +1818,7 @@
       arrancar();
     }
 
-    // El imán: el centro de cada parada (sin el principio ni el final), en píxeles de scroll
-    function imanes() {
-      const max = seccion.offsetHeight - window.innerHeight, top = seccion.offsetTop;
-      return paradas.filter(q => q.de >= 0 && q.a <= 1 && !q.final)
-        .map(q => Math.round(top + (q.de + q.a) / 2 * max)).sort((a, b) => a - b);
-    }
-
-    // En el móvil (con el dedo), al bajar: si el scroll pasa una parada, vuelve a ella y se queda quieto
-    // un momento, aunque el dedo haya lanzado la página (al subir, libre)
-    if (!sinMovimiento) {
-      let conDedo = false, yPrevia = window.scrollY, paradaFija = -1, hasta = 0;
-      window.addEventListener('touchstart', () => { conDedo = true; }, { passive: true });
-      window.addEventListener('wheel', () => { conDedo = false; }, { passive: true });
-      window.addEventListener('scroll', () => {
-        const y = window.scrollY, ahora = performance.now();
-        if (conDedo && !terminado) {
-          if (ahora < hasta && paradaFija >= 0) {
-            if (y > paradaFija) window.scrollTo(0, paradaFija);          // mientras dura la parada, no se pasa
-          } else if (y > yPrevia) {
-            const ims = imanesDelViaje() || [];
-            const cruzada = ims.find(v => v > yPrevia + 1 && v <= y);
-            if (cruzada !== undefined) { paradaFija = cruzada; hasta = ahora + 650; window.scrollTo(0, cruzada); }
-          }
-        }
-        yPrevia = window.scrollY;
-      }, { passive: true });
-    }
-
     viaje = {
-      imanes,
       // Salida hacia la web. Desde el final: la cámara atraviesa el reloj hasta el cartel y se pasa a la
       // portada, que es la misma pantalla. Si se salta a medias: la cámara se lanza hacia delante y se funde a negro.
       salir(fin, deGolpe) {
@@ -2289,11 +2259,7 @@
     let actual = window.scrollY, objetivo = actual, escrito = actual;
     let animando = false, previo = 0;
     let viaje = null;                                       // { desde, hasta, inicio, dur } al seguir un enlace
-    // El imán del viaje (15/12): al bajar, el scroll va hasta la parada siguiente y se queda ahí hasta que
-    // la rueda (o la inercia del trackpad) se suelta un momento. Al subir, libre.
-    let iman = null, parado = null, ultimaRueda = 0;
-
-    const parar = () => { animando = false; viaje = null; iman = null; };
+    const parar = () => { animando = false; viaje = null; };
 
     function paso(ahora) {
       if (!animando) return;
@@ -2311,11 +2277,7 @@
       }
       window.scrollTo(0, actual);
       escrito = window.scrollY;
-      if (!viaje && actual === objetivo) {
-        if (iman !== null && objetivo === iman) parado = { llegada: ahora };   // ya está en la parada
-        iman = null;
-        animando = false; return;
-      }
+      if (!viaje && actual === objetivo) { animando = false; return; }
       requestAnimationFrame(paso);
     }
 
@@ -2334,24 +2296,7 @@
       const factor = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;     // líneas o páginas → px
       if (!animando) { actual = objetivo = escrito = window.scrollY; }
       if (viaje) { viaje = null; objetivo = actual; }                                          // la rueda manda sobre un enlace en curso
-      const dy = e.deltaY * factor, ahora = performance.now();
-      const ims = dy > 0 ? imanesDelViaje() : null;
-      if (ims) {
-        const ultima = ultimaRueda;
-        ultimaRueda = ahora;
-        if (iman !== null) return;                                                             // de camino a una parada
-        if (parado) {
-          if (ahora - parado.llegada < 450 || ahora - ultima < 200) return;                    // quieto en la parada
-          parado = null;
-        }
-        const siguiente = ims.find(v => v > objetivo + 1);
-        let nuevo = limitar(objetivo + dy);
-        if (siguiente !== undefined && nuevo >= siguiente) { nuevo = siguiente; iman = siguiente; }
-        objetivo = nuevo;
-      } else {
-        iman = null; parado = null;
-        objetivo = limitar(objetivo + dy);
-      }
+      objetivo = limitar(objetivo + e.deltaY * factor);
       arrancar();
     }, { passive: false });
 
