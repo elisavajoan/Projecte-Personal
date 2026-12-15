@@ -161,6 +161,21 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Una pantalla de viaje más limpia
+
+QUIERO: «treu el titol de la portada inicial», «quita el reloj de arena de arriba izquierda» y «el boton de salta el viatge no lo quiero tmp».
+
+SERÁ BUENO SI:
+- La primera pantalla del viaje no tiene el título grande; se ve el pasillo, con «Les Hores En El Disseny» en pequeño y la pista para bajar.
+- No hay reloj de arena arriba a la izquierda en ningún momento (el de la pantalla de entrada se queda).
+- Durante el viaje no hay «Salta el viatge»; al final, «Entra a la web» sigue funcionando y la portada sigue siendo la misma pantalla.
+
+NO SIRVE SI:
+- Queda un hueco o algo descolocado donde estaban el título, el reloj o el botón.
+- Los lectores de pantalla se quedan sin el título de la página.
+
+LO SABRÉ PORQUE: miro el principio y el final del viaje y la portada en el ordenador, en el móvil y con «reducir movimiento».
+
 ## 14/12 · El camino como un escaneo de nube de puntos
 
 QUIERO: «busques más una estetica como este referente el cual crea un camino más tangible y organico con curvas i imperfecciones en el terreno pero codificado en blanco i negro» (dos imágenes: un pasillo y un vagón de metro escaneados como nubes de puntos, con los bordes rotos).
@@ -202,7 +217,7 @@ QUIERO: «que la pantalla del inicio sea la pantalla del final del viaje» (la p
 SERÁ BUENO SI:
 - La portada es la misma pantalla en la que acaba el viaje: el cartel de caracteres, la frase del final y el marcador, en el mismo sitio.
 - Al pulsar «Entra a la web» no hay corte: solo se va el botón y aparece la pista de las secciones.
-- Si se llega a la web de otra forma («Salta el viatge» o un enlace), la portada es la misma.
+- Si se llega a la web de otra forma (un enlace; hasta el 15/12, también «Salta el viatge»), la portada es la misma.
 
 NO SIRVE SI:
 - La frase o el cartel saltan de sitio o de tamaño al entrar en la web.
