@@ -178,3 +178,9 @@ Cambios: [1c18845](https://github.com/elisavajoan/Projecte-Personal/commit/1c188
 Petición: «quiero las letras en BOLD».
 Criterio: INSTRUCTIONS · 15/12 «Principio y final del viaje». «Les Hores / En El Disseny» pasa a Bricolage Grotesque en bold (800), un poco más pequeño para que quepa igual. 1 vuelta. 🟡 En revisión en la [PR #16](https://github.com/elisavajoan/Projecte-Personal/pull/16).
 Cambios: [5189d4f](https://github.com/elisavajoan/Projecte-Personal/commit/5189d4f) · [PR #16](https://github.com/elisavajoan/Projecte-Personal/pull/16)
+
+## 15/12 · Al final, la foto de Joan hecha de caracteres
+Petición: «PODRIAMOS SUBSTIRUIR EL RELOJ DEL FINAL POR UNA FOTO MIA CON EL EFECTO ESTE DE CODIFIACION?» (con un retrato en blanco y negro).
+Criterio: INSTRUCTIONS · 15/12 «Principio y final del viaje». En la pantalla del final, el reloj de arena se cambia por la foto de Joan dibujada con caracteres: cuanta más luz, más denso y más blanco es el carácter. El fondo claro de la foto queda en negro para que se vea la figura, como antes el reloj. Al salir la pantalla, los caracteres se descodifican de arriba abajo entre ruido, de vez en cuando alguno vuelve a cifrarse y el ratón los alborota. La foto va en `images/joan.webp`, ya preparada (gris, 300 × 400, el fondo en negro). 2 vueltas (con la foto tal cual, la cara oscura salía vacía y el fondo claro, lleno de caracteres). 🟡 En revisión en la [PR #16](https://github.com/elisavajoan/Projecte-Personal/pull/16).
+Aprendido: una foto con el fondo claro y la persona oscura no se lee con caracteres blancos sobre negro; hay que quitar el fondo y subir el contraste de la persona.
+Cambios: [98af51d](https://github.com/elisavajoan/Projecte-Personal/commit/98af51d) · [PR #16](https://github.com/elisavajoan/Projecte-Personal/pull/16)
