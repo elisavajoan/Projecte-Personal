@@ -28,6 +28,7 @@
 }
 
 :root {
+  --debajo-cartel: 62%;   /* el botón del final y la pista de la portada: en el centro, debajo del cartel */
   --negro: #000;
   --blanco: #fff;
   --gris-sobre-negro: #9a9a9a;
@@ -219,18 +220,19 @@ body {
   width: 100%;
   height: 100%;
 }
+/* En el centro, debajo del cartel: el mismo sitio que el botón «Entra a la web» del final del viaje */
 .portada__final {
   position: absolute;
   left: var(--margen);
-  bottom: var(--margen);
-  width: min(36rem, 46vw);
+  right: var(--margen);
+  top: var(--debajo-cartel);
+  text-align: center;
   text-shadow: 0 0 18px #000, 0 0 4px #000;
 }
-.portada__final .parada__titol { font-size: clamp(1.7rem, 2.8vw, 2.8rem); }
 
 /* La pista ocupa lo mismo que el botón «Entra a la web», así la frase no se mueve al entrar */
 .portada__pista {
-  margin: 1.6rem 0 0;
+  margin: 0;
   padding: .8em 0;
   border: 1px solid transparent;
   font-size: clamp(1rem, 1.3vw, 1.2rem);
@@ -272,8 +274,6 @@ body {
   transition: opacity .7s ease .25s;
 }
 .viatge.saliendo .viatge__escena { opacity: 0; }
-/* Al entrar desde el final, solo se va el botón: lo demás sigue igual en la portada */
-.viatge.asentando .viatge__entrar { opacity: 0; transition: opacity .4s ease; }
 
 .viatge__lienzo {
   position: absolute;
@@ -354,19 +354,48 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* La primera parada, en el centro: el nombre del proyecto y la pista para bajar.
-   Sin título grande (lo pidió Joan el 15/12): el título solo lo leen los lectores de pantalla. */
+/* La primera parada, con la composición del referente (Mesh 3D, 15/12): el título grande partido
+   en dos, «Les Hores» arriba a la izquierda y «En El Disseny» abajo a la derecha, y en el centro
+   un texto pequeño en mayúsculas. */
 .parada--inici {
   inset: 0;
   width: auto;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.2rem;
-  padding: var(--cabecera) var(--margen);
+  padding: var(--margen);
   text-align: center;
 }
+.inici__titol {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-size: clamp(3.4rem, 11.5vw, 13rem);
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: var(--t-xl);
+  pointer-events: none;
+}
+.inici__dalt,
+.inici__baix {
+  position: absolute;
+  white-space: nowrap;
+}
+.inici__dalt { top: .1em; left: calc(var(--margen) - .05em); }
+.inici__baix { bottom: .22em; right: var(--margen); }
+.inici__text {
+  position: relative;
+  margin: 0;
+  max-width: 34rem;
+  font-size: clamp(.78rem, .95vw, .95rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+/* Al principio, el marcador no se ve: el título ocupa su sitio */
+.viatge.al-inici .viatge__marcador { opacity: 0; }
+.viatge__marcador { transition: opacity .5s ease; }
 .parada__petit {
   margin: 0;
   font-size: clamp(.85rem, 1vw, 1rem);
@@ -374,25 +403,6 @@ body {
   letter-spacing: var(--t-s);
 }
 
-/* El final: el botón para entrar en la web */
-.parada--final .parada__titol { font-size: clamp(1.7rem, 2.8vw, 2.8rem); }
-.viatge__entrar {
-  margin-top: 1.6rem;
-  padding: .8em 1.5em;
-  font: inherit;
-  font-size: clamp(1rem, 1.3vw, 1.2rem);
-  line-height: 1.3;
-  letter-spacing: var(--t-s);
-  color: var(--negro);
-  background: var(--blanco);
-  border: 1px solid var(--blanco);
-  border-radius: var(--radio-boton);
-  cursor: pointer;
-  text-shadow: none;
-  transition: background-color .25s var(--ease-out), color .25s var(--ease-out);
-}
-.viatge__entrar:hover,
-.viatge__entrar:focus-visible { background: var(--negro); color: var(--blanco); font-style: italic; }
 
 /* ---------- El marcador: en qué día y en qué hora del viaje estás ---------- */
 .viatge__marcador {
@@ -670,8 +680,7 @@ body {
 
 @media (max-width: 720px) {
   .viatge { height: 1300vh; }
-  .parada,
-  .portada__final { left: var(--margen); right: var(--margen); width: auto; }
+  .parada { left: var(--margen); right: var(--margen); width: auto; }
   .parada__titol { font-size: clamp(1.55rem, 7vw, 2.3rem); }
   .parada__nom { font-size: clamp(2.6rem, 14vw, 4rem); }
   .viatge__ombra {
@@ -711,7 +720,7 @@ body {
    ========================================================= */
 
 @media (max-width: 720px) {
-  :root { --cabecera: 4.25rem; }
+  :root { --cabecera: 4.25rem; --debajo-cartel: 57%; }
 
   /* Los tres botones de la cabecera caben en una fila */
   .cabecera__menu { gap: .9rem; padding-top: 1.25rem; }
@@ -809,25 +818,25 @@ body {
 }
 
 /* =========================================================
-   PANTALLA DE ENTRADA
-   Se queda tapando la web hasta hacer clic. Si el JavaScript no llegara a arrancarla,
-   se esconde sola a los 4 s para no dejar la web bloqueada.
+   PANTALLA DEL FINAL DEL VIAJE (la antigua pantalla de carga, desde el 15/12)
+   Aparece al llegar al final del viaje y tapa el cartel hasta hacer clic. Si se vuelve a subir,
+   se va. Con el clic, la cascada de caracteres descubre la web.
    ========================================================= */
 
-.entrada { display: none; }
-.js .entrada {
+.entrada {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: block;
+  display: none;
   /* sin fondo propio: el negro lo pinta el canvas, para que la web se vea por donde la cascada ya ha pasado */
   color: var(--blanco);
-  touch-action: none;
-  transition: opacity .45s ease;
+  touch-action: pan-y;              /* se puede seguir haciendo scroll hacia arriba */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s ease, visibility 0s .6s;
 }
-.js .entrada:not([data-activa]) { animation: ocultarEntrada 0s 4s forwards; }
-@keyframes ocultarEntrada { to { visibility: hidden; pointer-events: none; } }
-.entrada.fuera { opacity: 0; pointer-events: none; }
+.js .entrada { display: block; }
+.entrada.visible { opacity: 1; visibility: visible; transition: opacity .6s ease, visibility 0s 0s; }
 
 .entrada__lienzo {
   position: absolute;
@@ -853,6 +862,3 @@ body {
 .entrada__boton:disabled { cursor: progress; }
 .entrada__boton:focus-visible { outline: none; }
 
-/* Mientras está la pantalla de entrada no se puede hacer scroll */
-html.cargando,
-html.cargando body { overflow: hidden; }
