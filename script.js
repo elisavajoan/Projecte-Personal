@@ -6,7 +6,7 @@
       (como el wordmark de aino.agency), recortados con la forma exacta
       de la tipografía, hasta convertirse en la letra real
    3. El viaje, calcado de The state of the gallery (Mesh 3D): un valle de humo
-      hecho de caracteres, con polvo, ondas y un túnel en espiral al final; por el
+      hecho de caracteres naranjas (donde ellos usan el verde), con polvo, ondas y un túnel en espiral al final; por el
       fondo van las 6.486 horas, un carácter por hora, y se recorre con el scroll
       (canvas). Al final, la entrada a la web
    4. Arranque: datos, modo (viaje o web) y aparición al entrar en pantalla
@@ -676,6 +676,11 @@
   const SUELO = 0.6;                                 // a qué distancia por debajo de la cámara está el fondo del valle
   const ANCHO_HORA = 0.08;                           // separación entre dos horas de un mismo día
   const TAMS = [10, 20, 40, 80, 160];                // tamaños de los atlas (px): se usa el más cercano
+  // El color del viaje: naranja, como Mesh 3D usa el verde (terreno, humo, partículas y paneles).
+  // Los textos de encima son blancos y van sin sombra. De más oscuro a más claro:
+  const NARANJAS = ['#5e2300', '#a3420b', '#f2691c', '#ffb37a'];
+  const NARANJA_CLARO = '#ffb37a';                   // partículas, horas, polvo y paneles
+  const NARANJA_HUMO = [255, 102, 18];               // el humo (RGB)
   const ADELANTO = 1;
   const DZ_TERRENO = 0.1, DX_TERRENO = 0.075, X_TERRENO = 4.6;   // la malla del terreno
   const LARGO_TUNEL = 17;
@@ -1007,7 +1012,7 @@
       atlas = TAMS.map(B => ({
         B, tabla: new Int32Array(256).fill(-1),
         atlas: crearAtlas(B, B, (c, x, y, codigo) => {
-          c.fillStyle = '#fff';
+          c.fillStyle = NARANJA_CLARO;
           c.font = `500 ${B * 0.9}px ${FUENTE_MOSAICO}`;
           c.textAlign = 'center';
           c.textBaseline = 'middle';
@@ -1182,7 +1187,7 @@
           const jiron = e.quieto ? 0.7 : 0.35 + 0.75 * ondas(x * 0.07 + t * 0.06, y * 0.13 - t * 0.04);
           const v = Math.min(1, hv[q] * escalaHumo * jiron);
           const o = q * 4;
-          data[o] = data[o + 1] = data[o + 2] = 235;
+          data[o] = NARANJA_HUMO[0]; data[o + 1] = NARANJA_HUMO[1]; data[o + 2] = NARANJA_HUMO[2];
           data[o + 3] = v * 120;
         }
       }
@@ -1217,7 +1222,6 @@
 
       // 5 · La rejilla, fila a fila: una línea de texto por cada gris, con espacios donde no hay nada
       const rampa = RAMPA_ESCENA, NR = rampa.length - 1;
-      const GRISES = ['#3a3a3a', '#6a6a6a', '#a6a6a6', '#ffffff'];
       ctx.globalAlpha = 1; alfa = 1;
       ctx.font = `500 ${G.tam * dpr}px ${FUENTE_MOSAICO}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -1241,11 +1245,11 @@
         for (let n = 0; n < 4; n++) if (hay & (1 << n)) textos[n].push(f, String.fromCharCode.apply(null, Ls[n]));
       }
       for (let n = 0; n < 4; n++) {
-        ctx.fillStyle = GRISES[n];
+        ctx.fillStyle = NARANJAS[n];
         const tx = textos[n];
         for (let i = 0; i < tx.length; i += 2) ctx.fillText(tx[i + 1], 0, Math.round((tx[i] + 0.5) * G.ch * dpr));
       }
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = NARANJA_CLARO;
 
       // ¿Lo tapa el terreno? (si en su casilla hay algo bastante más cerca)
       const tapado = (X, Y, dz) => {
@@ -1294,7 +1298,7 @@
       }
 
       // 7 · El polvo: sube despacio y se mece
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = NARANJA_CLARO;
       const P = m.polvo;
       for (let k = 0; k < P.n; k++) {
         const z = P.z[k];
@@ -1409,7 +1413,8 @@
           const [, , alza] = levantar(mx, my);
           let v = vals[k] + (quieto ? 0 : 0.06 * Math.sin(t * 2.2 + k * 0.7)) + alza * 0.5;
           v = Math.min(1, Math.max(0, v));
-          // El cuadradito: un cristal gris con borde
+          // El cuadradito: un cristal naranja con borde
+          ctx.fillStyle = NARANJA_CLARO;
           ctx.globalAlpha = alfa = a * (0.06 + 0.62 * v * v);
           ctx.beginPath();
           ctx.moveTo(p0[0] * dpr, p0[1] * dpr); ctx.lineTo(p1[0] * dpr, p1[1] * dpr);
@@ -1417,7 +1422,7 @@
           ctx.closePath();
           ctx.fill();
           ctx.globalAlpha = alfa = a * 0.35;
-          ctx.strokeStyle = '#fff';
+          ctx.strokeStyle = NARANJA_CLARO;
           ctx.stroke();
           // y su carácter
           const lado = Math.min(Math.abs(p1[0] - p0[0]), Math.abs(p3[1] - p0[1]));

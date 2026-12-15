@@ -44,7 +44,7 @@ El listón: antes de entregar, pregúntate «¿esto podría estar en la web de u
 ## Nunca
 - Subir nada de p5 a GitHub, ni pedirme o usar contraseñas.
 - Subir directamente a `main`.
-- Añadir colores, sombras, degradados o una segunda tipografía: blanco y negro y Bricolage Grotesque (la monoespaciada solo para los caracteres de código).
+- Añadir colores, sombras, degradados o una segunda tipografía: blanco y negro y Bricolage Grotesque (la monoespaciada solo para los caracteres de código). La excepción es el naranja del viaje, que pedí el 15/12: va en el mundo del viaje (terreno, humo, partículas, paneles y túnel), nunca en los textos ni en la web.
 - Dejar un efecto que vaya a tirones: mide los fps antes y después, y si no va fluido, quítalo.
 - Copiar cómo resuelven los compañeros su proyecto.
 

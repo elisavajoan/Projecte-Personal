@@ -10,7 +10,7 @@
 SERÁ BUENO SI:
 - Cuenta el concepto del tiempo invisible.
 - Está al nivel de una web de estudio de referencia (aino.agency, Pinnacl, Mesh 3D).
-- Respeta la identidad nolla.: blanco y negro, Bricolage Grotesque y textos en catalán.
+- Respeta la identidad nolla.: blanco y negro (desde el 15/12, con naranja solo en el mundo del viaje), Bricolage Grotesque y textos en catalán.
 - Va fluido, y está medido en fps antes y después.
 - Se ha probado en el ordenador, en el móvil y con «reducir movimiento», con capturas.
 - Respeta las normas de cada clase: web con rama y PR, nada de p5 en GitHub y en p5 solo lo que se ha visto en clase.
@@ -160,6 +160,22 @@ NO SIRVE SI:
 - En el móvil el texto tapa la escena o la escena tapa el texto.
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
+
+## 15/12 · Naranja en el viaje
+
+QUIERO: «Me gustaria usar un color para el viaje aparte para combinarlo con el negro i blanco asi puedo hacer que los textos no tengan el efecto de sombra, mira el referente i usa el color naranja como ellos usan el verde».
+
+SERÁ BUENO SI:
+- El naranja va donde Mesh 3D pone el verde: el terreno, el humo, las partículas, el polvo, los paneles y el túnel, de más oscuro a más claro.
+- Los textos son blancos, sin sombra, y se leen encima del naranja.
+- Se combina con el negro y el blanco: el fondo sigue negro y la web de después, en blanco y negro.
+
+NO SIRVE SI:
+- Algún texto no se lee sin la sombra.
+- El naranja se sale del viaje (la web, la cabecera o los textos).
+- Va más lento que en gris.
+
+LO SABRÉ PORQUE: comparo las capturas con los fotogramas del vídeo de Mesh 3D, miro cada parada en el ordenador y en el móvil, y mido los fps con el mismo script.
 
 ## 15/12 · El viaje calcado de Mesh 3D
 

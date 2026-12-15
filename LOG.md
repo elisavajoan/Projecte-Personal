@@ -197,3 +197,10 @@ Criterio: INSTRUCTIONS · 15/12 «El viaje calcado de Mesh 3D». Joan aprobó ab
 Fps (mismo script que el pasillo): ordenador, 36–60 en el viaje (en retina, 37–48; el pasillo, 40–61) y 46–53 en el final con el reloj; móvil, 56–61.
 Aprendido: con acceso a la web del referente, Claude puede leer sus números (velocidades, tiempos y tamaños) en lugar de adivinarlos con capturas. Lo que queda tapado del todo no hace falta pintarlo, y una imagen borrosa que se estira a toda la pantalla es mejor dejársela al navegador: hay que medir también con pantallas retina.
 Cambios: PR #17
+
+## 15/12 · Naranja en el viaje, como el verde de Mesh 3D
+Petición: «Me gustaria usar un color para el viaje aparte para combinarlo con el negro i blanco asi puedo hacer que los textos no tengan el efecto de sombra, mira el referente i usa el color naranja como ellos usan el verde».
+Criterio: INSTRUCTIONS · 15/12 «Naranja en el viaje». En el código de Mesh 3D, el verde está en el mundo: el terreno (de un verde oliva oscuro a un verde lima), la luz, las partículas, las ondas y el túnel; los textos son de un blanco grisáceo y no tienen sombra. Aquí, lo mismo en naranja: el terreno de caracteres pasa de cuatro grises a cuatro naranjas (`#5e2300`, `#a3420b`, `#f2691c` y `#ffb37a`), el humo es naranja (`rgb(255, 102, 18)`) y las horas, las partículas de las cifras, el polvo, los paneles y el túnel van en naranja claro. El fondo sigue negro y los textos, blancos: se quita la sombra de las paradas, del marcador y de la pista de la portada. «Tram N de 7» pasa de gris a blanco, porque en gris no se leía encima del naranja. La portada y la imagen fija de Conceptualització también son naranjas, porque son el mismo viaje; la pantalla del reloj de arena y la web siguen en blanco y negro. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
+Fps (mismo script): ordenador, 48–62 (antes, 36–60; sin la sombra de los textos va un poco más rápido) y, en retina, 40–46; móvil, 61.
+Aprendido: un color de acento en el mundo y el texto en blanco puro se leen sin sombra; el gris de los textos secundarios no.
+Cambios: PR #17
