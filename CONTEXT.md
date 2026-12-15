@@ -66,7 +66,7 @@ Una imagen: «un reloj de arena hecho de código: el tiempo que no se ve, cayend
   1. `#entrada`: pantalla de carga negra con el reloj de arena de caracteres que gira, la barra «=», «CARREGANT n %», «CLICA PER COMENÇAR» y una cascada de caracteres que descubre el viaje.
   2. Cabecera fija. Durante el viaje, vacía (desde el 15/12 no hay «Salta el viatge»); en la web, tres enlaces: Investigació (`#investigacio`) · Contextualització (`#contextualitzacio`) · Conceptualització (`#conceptualitzacio`).
   3. `#viatge` (el viaje, unas 14 pantallas de scroll): desde el 14/12, un pasillo de caracteres que parece escaneado, como una nube de puntos (antes, un valle como el viaje de Mesh 3D). Paredes y techo con curvas, agujeros y bordes rotos. Por el suelo, con baches, va el camino: 6.486 caracteres, uno por hora; cada fila es un día de 24 horas (las de la noche, más oscuras) y cada programa es un tramo, tan largo como sus horas y hecho con las letras de su nombre. El techo de cada tramo es tan alto como las horas de su programa. La cámara avanza con el scroll. Por el camino:
-     - «Les Hores En El Disseny» en pequeño y «Desplaça't per endinsar-t'hi ↓», con el pasillo detrás. Desde el 15/12 no hay título grande: «Un viatge per les hores que no es veuen» solo lo leen los lectores de pantalla.
+     - Solo «Desplaça't per endinsar-t'hi ↓», con el pasillo detrás. Desde el 15/12 no hay ningún título: «Un viatge per les hores que no es veuen» solo lo leen los lectores de pantalla.
      - La pregunta, con la palabra «fàcil» hecha de caracteres.
      - «“Fàcil” són 6.486,48 hores», con «6.486 h» al principio del camino.
      - Cada programa: su nombre flotando en el pasillo y una parada con sus horas, su parte del total, sus días y una frase de su ficha.

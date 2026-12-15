@@ -21,7 +21,7 @@
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 15 | ✅ Publicado (PR #14): sin título al empezar y sin «Salta el viatge» |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 16 | 🟡 En revisión (PR #15): sin ningún título al empezar |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
 | ↕ | El recorrido del scroll (toda la página) | 7 | 5 | ✅ Publicado (PR #14): sin el reloj de arena pequeño |
 
@@ -243,6 +243,7 @@
 | 13 · 14/12 | Capturas | Hileras de caracteres iguales («33333»); la nube, demasiado uniforme y clara, tapaba el marcador y la cabecera | Mejor azar por casilla, más contraste y más agujeros, y sombra detrás del marcador y la cabecera |
 | 14 · 14/12 | Capturas en el móvil, con «reducir movimiento» y del paso a la portada | Se lee el pasillo; la portada sigue siendo la pantalla del final | ✅ [PR #13](https://github.com/elisavajoan/Projecte-Personal/pull/13) |
 | 15 · 15/12 | Joan pide quitar el título del principio y «Salta el viatge». El título solo queda para los lectores de pantalla y la cabecera del viaje queda vacía ([2179118](https://github.com/elisavajoan/Projecte-Personal/commit/2179118)) | Capturas del principio y del final del viaje y de la portada, en el ordenador, en el móvil y con «reducir movimiento» | ✅ [PR #14](https://github.com/elisavajoan/Projecte-Personal/pull/14) |
+| 16 · 15/12 | Joan aclara que quería quitar el título por completo: fuera también «Les Hores En El Disseny» ([448c860](https://github.com/elisavajoan/Projecte-Personal/commit/448c860)) | Al principio solo queda «Desplaça't per endinsar-t'hi ↓» | 🟡 [PR #15](https://github.com/elisavajoan/Projecte-Personal/pull/15) |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.

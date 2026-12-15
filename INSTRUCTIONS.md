@@ -166,7 +166,7 @@ LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro captu
 QUIERO: «treu el titol de la portada inicial», «quita el reloj de arena de arriba izquierda» y «el boton de salta el viatge no lo quiero tmp».
 
 SERÁ BUENO SI:
-- La primera pantalla del viaje no tiene el título grande; se ve el pasillo, con «Les Hores En El Disseny» en pequeño y la pista para bajar.
+- La primera pantalla del viaje no tiene ningún título, ni grande ni pequeño («quiero que quites el titulo por completo no que lo hgs pequeño»); solo el pasillo y la pista para bajar.
 - No hay reloj de arena arriba a la izquierda en ningún momento (el de la pantalla de entrada se queda).
 - Durante el viaje no hay «Salta el viatge»; al final, «Entra a la web» sigue funcionando y la portada sigue siendo la misma pantalla.
 

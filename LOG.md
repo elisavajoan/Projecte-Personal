@@ -161,3 +161,9 @@ Petición: «treu el titol de la portada inicial», «quita el reloj de arena de
 Criterio: INSTRUCTIONS · 15/12 «Una pantalla de viaje más limpia». La primera pantalla del viaje ya no tiene el título grande «Un viatge per les hores que no es veuen»: quedan «Les Hores En El Disseny» en pequeño y «Desplaça't per endinsar-t'hi ↓», con el pasillo detrás. El título sigue en el código solo para los lectores de pantalla. Se quita el reloj de arena pequeño de arriba a la izquierda (el de la entrada se queda). Se quita «Salta el viatge»: durante el viaje la cabecera está vacía y a la web se llega con «Entra a la web» al final del viaje o con un enlace a una sección. La sombra de arriba se queda para que el final del viaje y la portada sigan siendo la misma pantalla. 1 vuelta. ✅ Publicado el 15/12: Joan eligió que lo fusionara Claude.
 Aprendido: cuando se quita un título visible, se deja para los lectores de pantalla, así la página sigue teniendo su título principal.
 Cambios: [2179118](https://github.com/elisavajoan/Projecte-Personal/commit/2179118) · [PR #14](https://github.com/elisavajoan/Projecte-Personal/pull/14)
+
+## 15/12 · Sin ningún título al empezar el viaje
+Petición: «quiero que quites el titulo por completo no que lo hgs pequeño».
+Criterio: INSTRUCTIONS · 15/12 «Una pantalla de viaje más limpia». En la entrada anterior Claude quitó solo el título grande y dejó «Les Hores En El Disseny» en pequeño; Joan lo quería sin ningún título. Ahora la primera pantalla del viaje solo tiene «Desplaça't per endinsar-t'hi ↓» con el pasillo detrás. 1 vuelta. 🟡 En revisión en la [PR #15](https://github.com/elisavajoan/Projecte-Personal/pull/15).
+Aprendido: cuando Joan pide quitar el título, es todo el texto del título, también el pequeño; si hay duda, mejor preguntar qué se queda.
+Cambios: [448c860](https://github.com/elisavajoan/Projecte-Personal/commit/448c860) · [PR #15](https://github.com/elisavajoan/Projecte-Personal/pull/15)
