@@ -161,21 +161,6 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
-## 15/12 · La cabeza de robot del final
-
-QUIERO: «pon la silueta de una cabeza humana calva como si fuese un robot pero que no tenga expresiones ni ojo» (en lugar del reloj de arena de la pantalla del final).
-
-SERÁ BUENO SI:
-- Se lee como una cabeza humana calva, con cuello y hombros, hecha de caracteres como el resto del viaje.
-- No tiene ojos, ni boca, ni ninguna expresión; lo de robot son juntas y orejas en disco.
-- Se mueve con el ratón, se descodifica al salir y se deshace con la cascada al clicar.
-
-NO SIRVE SI:
-- Parece un huevo o un peón, o alguna línea parece unos ojos.
-- Va a saltos o tapa «CLICA PER ENTRAR A LA WEB», la barra o la hora.
-
-LO SABRÉ PORQUE: miro la pantalla del final en 1440 px, en el iPhone 13 y con «reducir movimiento», la giro con el ratón, mido los fps con el mismo script que el reloj y clico para entrar en la web.
-
 ## 15/12 · Principio y final del viaje
 
 QUIERO: «vull que la pantalla de carga la treguis i sigui la pantalla final del viatge i hagis de clicar per entrar a la web final, en canvi el viatge vull que comenic amb aquesta composició» (el principio, como la captura de The state of the gallery) y «en esta pantalla pon el boton en el medio debajo del titulo, i quita el texto ese de la izquierda eliminalo».
