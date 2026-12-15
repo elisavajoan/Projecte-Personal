@@ -285,3 +285,10 @@ Criterio: INSTRUCTIONS · 15/12 «Lo que nos dicen, antes de las horas». La par
 Fps (mismo script): en las paradas nuevas, 40–52.
 Aprendido: el viaje cuenta primero lo que se oye y después lo que no se ve.
 Cambios: PR #17
+
+## 15/12 · El imán: el viaje se para en cada parada
+Petición: «hauries de fer que cada cop que faci scroll amb l'efecte de iman es pari en cada estacio del viatge aixi no em salto cap, de tornada no cal el iman».
+Criterio: INSTRUCTIONS · 15/12 «El imán del viaje». Al bajar con la rueda o el trackpad, el scroll va hasta el centro de la parada siguiente y se queda ahí: la rueda y la inercia del trackpad no hacen nada hasta que se sueltan un momento (como mínimo 0,45 s). Con el dedo, si el scroll pasa una parada, vuelve a ella y se queda quieto 0,65 s. Al subir, libre. Con «reducir movimiento», no hay imán (la cámara ya salta de parada en parada). 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
+Comprobado: 14 ráfagas de rueda de 1 s se paran, una a una, en las 13 paradas y en el final; al subir, libre.
+Aprendido: para que no se salte nada, la parada tiene que aguantar la inercia del trackpad.
+Cambios: PR #17

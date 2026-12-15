@@ -161,6 +161,19 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El imán del viaje
+
+QUIERO: «hauries de fer que cada cop que faci scroll amb l'efecte de iman es pari en cada estacio del viatge aixi no em salto cap, de tornada no cal el iman».
+
+SERÁ BUENO SI:
+- Al bajar, el scroll se para en cada parada, también con la inercia del trackpad o con el dedo.
+- Al subir, va libre.
+
+NO SIRVE SI:
+- Se salta alguna parada o se queda atascado.
+
+LO SABRÉ PORQUE: mando ráfagas de rueda y miro en qué parada se queda cada vez, pruebo con el dedo en el móvil y el viaje entero hasta la web.
+
 ## 15/12 · Lo que nos dicen, antes de las horas
 
 QUIERO: «antes de que salgan las horas en los programas vayan saliendo comentarios que suelen hacer a los estudiantes de diseño, como la de i tu de que treballaras... puedes poner más? son preguntas que menosprecian el trabajo i los estudios. i luego despues de 3 paradas con comentarios negativos quiero que muestres de una parad que diga, Aixo es el que la gent no veu del que nosaltres ens esforcem per allo que acaba sent un resultat momentani», «i despues ya sigue el viaje con las paradas de los programas» y, de la pantalla del reloj, «quita esto» (la barra, el título y la hora).
