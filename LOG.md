@@ -292,3 +292,9 @@ Criterio: INSTRUCTIONS · 15/12 «El imán del viaje». Al bajar con la rueda o 
 Comprobado: 14 ráfagas de rueda de 1 s se paran, una a una, en las 13 paradas y en el final; al subir, libre.
 Aprendido: para que no se salte nada, la parada tiene que aguantar la inercia del trackpad.
 Cambios: PR #17
+
+## 15/12 · Una web de una sola pantalla y una entrada nueva
+Petición: «m'agradaria que la animacio per entrar a la web ja no sigui aquesta cortina o cascada si no que sigui com algo mes orginal i m'agradaria fer una web que sigui nomes una home i que quan et quedes un rato a la web es vagin formant missatges fent valorar el labor del dissenyador i es vagi formant de diferents formes».
+Criterio: INSTRUCTIONS · 15/12 «Una sola pantalla y la arena». (1) La entrada: en lugar de la cascada, al clicar delante del reloj, el reloj se vacía. Del cuello cae un hilo de arena hecho de caracteres y la arena, blanca, sube desde abajo, con un montón debajo del hilo y granos sueltos en la superficie, hasta tapar la pantalla (3 s). Entonces se cambia a la web, que es blanca, y la arena se funde con ella. (2) La web es solo una pantalla: fuera la portada (el cartel «La Importància Del Temps») y el pie; queda la escena del torbellino, sin scroll, con «Torna a fer el viatge» arriba. (3) Los mensajes son ahora ocho que hacen valorar el trabajo de quien diseña, y cada uno se forma de una manera (`data-forma`): sale del torbellino, cae de arriba como lluvia, cae de un punto y se apila desde abajo, se junta desde toda la pantalla, se escribe de izquierda a derecha o sale del medio. El aviso dice «NOMÉS ES FORMA SI ET QUEDES.». Los mensajes son una propuesta. 2 vueltas (la superficie de la arena hacía escalones demasiado marcados: ahora es más suave). 🟡 Pendiente de que Joan lo vea (PR #17).
+Aprendido: una entrada con sentido (el reloj que se vacía y llena la pantalla de arena) es más original que un efecto de pantalla.
+Cambios: PR #17

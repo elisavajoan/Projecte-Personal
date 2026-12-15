@@ -204,44 +204,6 @@ body {
 .let.oc { -webkit-text-fill-color: transparent; }
 
 /* =========================================================
-   PANTALLA 1 · Portada: la misma pantalla del final del viaje
-   El lienzo (el túnel y el cartel de caracteres) ocupa toda la pantalla, como la escena del viaje;
-   la frase y la pista van donde estaban la frase del final y «Entra a la web», y el marcador, igual.
-   ========================================================= */
-
-.portada {
-  height: 100vh;
-  height: 100svh;
-  padding: 0;
-}
-.portada__lienzo {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-/* En el centro, debajo del cartel: el mismo sitio que el botón «Entra a la web» del final del viaje */
-.portada__final {
-  position: absolute;
-  left: var(--margen);
-  right: var(--margen);
-  top: var(--debajo-cartel);
-  text-align: center;
-}
-
-/* La pista ocupa lo mismo que el botón «Entra a la web», así la frase no se mueve al entrar */
-.portada__pista {
-  margin: 0;
-  padding: .8em 0;
-  border: 1px solid transparent;
-  font-size: clamp(1rem, 1.3vw, 1.2rem);
-  font-style: italic;
-  line-height: 1.3;
-  letter-spacing: var(--t-s);
-}
-
-/* =========================================================
    MODOS · primero el viaje y, al final, la web
    Sin JavaScript solo se ve la web. Con JavaScript, la clase de <html> (en-viatge o en-web)
    la pone el script del <head> según el enlace, antes de pintar nada.
@@ -250,7 +212,6 @@ body {
 .viatge { display: none; }
 .en-viatge .viatge { display: block; }
 .en-viatge .web,
-.en-viatge .pie,
 .en-viatge .cabecera__menu--web { display: none; }
 
 /* =========================================================
@@ -511,7 +472,19 @@ body {
   transform: translate(-50%, 0);
   transition: opacity .9s ease, transform .9s var(--ease-out), visibility 0s;
 }
-.temps__boto { color: var(--negro); text-decoration: none; white-space: nowrap; }
+.temps__boto {
+  display: inline-block;
+  padding: .55em 1.15em;
+  border: 1px solid currentColor;
+  border-radius: var(--radio-boton);
+  font-size: clamp(.85rem, 1.1vw, 1rem);
+  line-height: 1.1;
+  letter-spacing: var(--t-s);
+  color: var(--negro);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .25s var(--ease-out), color .25s var(--ease-out);
+}
 .temps__boto:hover,
 .temps__boto:focus-visible { background: var(--negro); color: var(--blanco); }
 
@@ -564,97 +537,6 @@ body {
 }
 
 /* =========================================================
-   PIE · estructura del pie de aino.agency
-   ========================================================= */
-
-.pie {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(3rem, 8vw, 7rem);
-}
-
-.pie__explora {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--margen);
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--linea);
-  align-items: start;
-}
-.pie__etiqueta,
-.pie__meta {
-  margin: 0;
-  font-size: clamp(.8rem, 1vw, .95rem);
-  font-weight: var(--peso);
-  line-height: 1.15;
-  letter-spacing: var(--t-s);
-}
-.pie__lista {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: .3em;
-  font-size: clamp(1.15rem, 1.7vw, 1.6rem);
-  line-height: 1.08;
-  letter-spacing: var(--t-m);
-}
-.pie a {
-  color: inherit;
-  text-decoration: none;
-}
-.pie__lista a:hover,
-.pie__lista a:focus-visible { font-style: italic; }
-
-.pie__cta p {
-  margin: 0 0 1.4rem;
-  max-width: 13em;
-  font-size: clamp(1.3rem, 2.3vw, 2.2rem);
-  line-height: 1.02;
-  letter-spacing: var(--t-l);
-}
-.pie__boton {
-  display: inline-block;
-  padding: .55em 1.15em;
-  border: 1px solid currentColor;
-  border-radius: var(--radio-boton);
-  font-size: clamp(.85rem, 1.1vw, 1rem);
-  line-height: 1.1;
-  letter-spacing: var(--t-s);
-  transition: background-color .25s var(--ease-out), color .25s var(--ease-out);
-}
-.pie__boton:hover,
-.pie__boton:focus-visible { background: var(--blanco); color: var(--negro); }
-
-/* Desde el 15/12, en lugar del nombre gigante, la pregunta: ocupa todo el ancho en varias líneas */
-.pie__marca {
-  margin: 0;
-  max-width: 17em;
-  font-size: 5.6vw;
-  font-weight: var(--peso);
-  line-height: .92;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.pie__meta {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--margen);
-}
-.pie__reloj { font-variant-numeric: tabular-nums; }
-
-@media (max-width: 720px) {
-  .pie__marca { font-size: 9.6vw; }
-}
-@media (max-width: 900px) {
-  .pie__explora,
-  .pie__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
-  .pie__etiqueta { grid-column: 1 / -1; }
-}
-
-/* =========================================================
    EL FINAL DEL VIAJE (la antigua pantalla de carga, desde el 15/12)
    Desde el 15/12 el reloj está dentro del propio viaje: esta capa, transparente, solo pone encima los
    textos y hace de botón. Aparece al llegar delante del reloj y, si se vuelve a subir, se va. Con el
@@ -702,10 +584,7 @@ body {
 
 /* Los textos pequeños de la web: Helvetica regular con -5 % de espaciado (lo pidió Joan el 15/12).
    Va al final de la hoja para ganar a las reglas de cada texto. */
-.temps__final p,
-.portada__pista,
-.pie__etiqueta,
-.pie__meta {
+.temps__final p {
   font-family: var(--fuente-petita);
   font-weight: 400;
   font-style: normal;

@@ -10,19 +10,19 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261215z">
+  <link rel="stylesheet" href="style.css?v=20261216b">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
-       lleva a una sección de la web (#portada, #el-temps…), la web directamente. -->
-  <script>document.documentElement.classList.add('js', /^#(web|portada|el-temps|pie)$/.test(location.hash) ? 'en-web' : 'en-viatge');</script>
+       lleva a la web (#web o #el-temps), la web directamente. -->
+  <script>document.documentElement.classList.add('js', /^#(web|el-temps)$/.test(location.hash) ? 'en-web' : 'en-viatge');</script>
 </head>
 <body>
 
   <!-- ============ El final del viaje ============
        Desde el 15/12, el reloj de arena de siempre (de caracteres, acanalado y retorcido) está dentro del propio viaje,
        al fondo del túnel. Esta capa solo pone encima «CLICA PER ENTRAR A LA WEB»
-       (desde el 15/12, sin la barra, el título ni la hora). Al hacer clic, una cascada de caracteres baja mientras la cámara
-       atraviesa el reloj hasta la portada, y la web se descubre detrás.
+       (desde el 15/12, sin la barra, el título ni la hora). Al hacer clic, el reloj se vacía: del cuello cae
+       un hilo de arena blanca hecha de caracteres que llena la pantalla desde abajo, y la pantalla blanca es la web.
        (El dibujo lo hace script.js; el botón ocupa toda la pantalla y sirve también con el teclado.) -->
   <div class="entrada" id="entrada">
     <canvas class="entrada__lienzo" aria-hidden="true"></canvas>
@@ -153,51 +153,39 @@
     </div>
   </section>
 
-  <!-- ============ LA WEB · toda la información ============ -->
+  <!-- ============ LA WEB · una sola pantalla (desde el 15/12) ============ -->
   <main class="web" id="web">
 
-    <!-- Portada: la misma pantalla del final del viaje. Al fondo del túnel, el cartel
-         «La Importància Del Temps» hecho de caracteres (lo dibuja script.js) y el marcador con el
-         viaje completo. Donde estaba «Entra a la web» (en el centro, debajo del cartel), la pista de lo que viene.
-         El título de verdad está escondido para los lectores de pantalla: el que se ve es el del lienzo. -->
-    <section class="banda banda--oscura portada" id="portada">
-      <canvas class="portada__lienzo" aria-hidden="true"></canvas>
-      <div class="viatge__ombra" aria-hidden="true"></div>
-      <h1 class="sr-only" tabindex="-1">La Importància Del Temps</h1>
-
-      <div class="portada__final">
-        <p class="portada__pista" data-decode data-velocidad="8" data-duracion="500">Queda't una estona ↓</p>
-      </div>
-    </section>
-
-    <!-- ============ Dins de la web: el temps de qui mira ============
-         Des del 15/12. La web no ensenya dades (van a la memòria): és una sola escena, un torbellí de
-         caràcters on, amb el temps que s'hi passa, es van formant unes reflexions sobre la pressa amb què
-         vivim i sobre el poc valor que es dona al disseny i a estudiar-ne. No va més ràpid si es baixa:
-         només si es queda. Si es mou el ratolí o es fa scroll amb pressa, el que s'estava formant es desfà.
-         El temps només compta mentre l'escena es veu i la pestanya està oberta: si te'n vas aviat, no veus
-         gairebé res. Ho dibuixa script.js (iniciarTemps). Les frases són aquí, en ordre (data-reflexio),
-         i també les llegeixen els lectors de pantalla. A data-plantilla, {hores} i {temps} es canvien per
-         les hores de les dades i pel temps que porta qui mira. -->
+    <!-- ============ La web: el temps de qui mira ============
+         Des del 15/12, la web és només aquesta pantalla (sense portada ni peu). No ensenya dades (van a
+         la memòria): és un torbellí de caràcters on, amb el temps que s'hi passa, es van formant missatges
+         que fan valorar la feina de qui dissenya. Cada missatge es forma d'una manera diferent (data-forma):
+           remoli = surt del torbellí · pluja = cau de dalt · sorra = cau d'un punt i s'apila des de baix ·
+           dispersio = s'ajunta des de tota la pantalla · escombrat = s'escriu d'esquerra a dreta ·
+           centre = surt del mig.
+         Només es forma si es queda: amb pressa (moure el ratolí de pressa o la roda) es desfà, i el temps
+         només compta mentre la pestanya està oberta. Ho dibuixa script.js (iniciarTemps). A data-plantilla,
+         {hores} i {temps} es canvien per les hores de les dades i pel temps que porta qui mira. -->
     <section class="banda banda--clara temps" id="el-temps" aria-label="El temps de qui mira">
+      <h1 class="sr-only" tabindex="-1">Les Hores En El Disseny</h1>
       <canvas class="temps__lienzo" aria-hidden="true"></canvas>
       <ol class="sr-only">
-        <li data-reflexio>Ho volem tot ara.</li>
-        <li data-reflexio>Mirem un cartell un segon i passem al següent.</li>
-        <li data-reflexio>Per això sembla que el disseny es fa sol.</li>
-        <li data-reflexio>«El que fas tu és fàcil, no?»</li>
-        <li data-reflexio>Darrere d'un segon hi ha hores de provar i desfer.</li>
-        <li data-reflexio>Estudiar disseny és tornar a aprendre cada any.</li>
-        <li data-reflexio data-plantilla="Jo hi he posat {hores} hores. Tu, {temps}.">Jo hi he posat <span data-total-enter>6.486</span> hores. Tu, el temps que portes mirant això.</li>
-        <li data-reflexio>El que val la pena necessita temps.</li>
+        <li data-reflexio data-forma="remoli">Darrere de cada cartell hi ha hores que no es veuen.</li>
+        <li data-reflexio data-forma="pluja">Un logo no és un moment: són dies de provar i desfer.</li>
+        <li data-reflexio data-forma="sorra">Dissenyar és pensar, no només fer-ho bonic.</li>
+        <li data-reflexio data-forma="dispersio">Cada programa s'aprèn i es torna a aprendre.</li>
+        <li data-reflexio data-forma="escombrat">El que sembla fàcil és el que més ha costat.</li>
+        <li data-reflexio data-forma="centre" data-plantilla="Jo hi he posat {hores} hores. Tu, {temps}.">Jo hi he posat <span data-total-enter>6.486</span> hores. Tu, el temps que portes mirant això.</li>
+        <li data-reflexio data-forma="pluja">Valora el temps que no es veu.</li>
+        <li data-reflexio data-forma="remoli">El que val la pena necessita temps.</li>
       </ol>
-      <p class="temps__avis" aria-hidden="true">NO VA MÉS RÀPID SI BAIXES. NOMÉS SI ET QUEDES.</p>
+      <p class="temps__avis" aria-hidden="true">NOMÉS ES FORMA SI ET QUEDES.</p>
       <p class="temps__pressa" aria-hidden="true">MÉS A POC A POC.</p>
       <p class="temps__compte" aria-hidden="true">PORTES <span data-temps-aqui>00:00</span> AQUÍ</p>
       <p class="temps__progres" aria-hidden="true"><span data-temps-barra>[····················]</span> <span data-temps-n>0</span>/<span data-temps-total>8</span></p>
       <div class="temps__final">
         <p>Gràcies per quedar-te.</p>
-        <a class="pie__boton temps__boto" href="./">Torna a fer el viatge ↺</a>
+        <a class="temps__boto" href="./">Torna a fer el viatge ↺</a>
       </div>
     </section>
 
@@ -215,42 +203,8 @@
 
   </main>
 
-  <!-- ============ Pie ============
-       Estructura del pie de aino.agency: fila «explora» en cuatro columnas, nombre gigante
-       y una última fila con la hora en directo. -->
-  <footer class="banda banda--oscura pie" id="pie" lang="ca">
-    <div class="pie__explora">
-      <h2 class="pie__etiqueta" data-decode data-velocidad="10" data-duracion="500">Explora</h2>
-
-      <nav class="pie__columna" aria-label="La web">
-        <ul class="pie__lista">
-          <li><a href="#el-temps" data-decode data-velocidad="8" data-duracion="500">El temps de qui mira</a></li>
-        </ul>
-      </nav>
-
-      <nav class="pie__columna" aria-label="El viatge">
-        <ul class="pie__lista">
-          <li><a href="./" data-decode data-velocidad="8" data-duracion="500">Torna a fer el viatge</a></li>
-        </ul>
-      </nav>
-
-      <div class="pie__cta">
-        <p data-decode data-velocidad="3" data-duracion="600">Quant de temps dediquen els dissenyadors a aprendre els programes de disseny?</p>
-        <a class="pie__boton" href="#portada" data-decode data-velocidad="10" data-duracion="500">Torna a l'inici</a>
-      </div>
-    </div>
-
-    <p class="pie__marca" data-decode data-velocidad="20" data-duracion="900">Com podem mostrar la nostra dedicació i constància en un món tan poc valorat?</p>
-
-    <div class="pie__meta">
-      <p><span>BCN</span> <span class="pie__reloj" data-reloj aria-hidden="true"></span></p>
-      <p>Elisava</p>
-      <p>El temps que no es veu</p>
-      <p>2026</p>
-    </div>
-  </footer>
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261215z"></script>
+  <script src="script.js?v=20261216b"></script>
 </body>
 </html>

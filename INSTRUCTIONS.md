@@ -161,6 +161,20 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Una sola pantalla y la arena
+
+QUIERO: «m'agradaria que la animacio per entrar a la web ja no sigui aquesta cortina o cascada si no que sigui com algo mes orginal i m'agradaria fer una web que sigui nomes una home i que quan et quedes un rato a la web es vagin formant missatges fent valorar el labor del dissenyador i es vagi formant de diferents formes».
+
+SERÁ BUENO SI:
+- Al entrar, ya no hay cascada: el reloj se vacía y la arena llena la pantalla hasta que es la web, sin corte.
+- La web es una sola pantalla, sin scroll, sin portada ni pie.
+- Mientras te quedas, se forman mensajes que hacen valorar el trabajo de quien diseña, cada uno de una manera distinta.
+
+NO SIRVE SI:
+- Hay un corte o un fundido a negro al entrar, o algún mensaje no se lee.
+
+LO SABRÉ PORQUE: capturo la entrada en varios momentos, cada mensaje formándose (con el tiempo acelerado) en el ordenador y en el móvil, y pruebo el viaje entero hasta la web sin errores ni scroll.
+
 ## 15/12 · El imán del viaje
 
 QUIERO: «hauries de fer que cada cop que faci scroll amb l'efecte de iman es pari en cada estacio del viatge aixi no em salto cap, de tornada no cal el iman».

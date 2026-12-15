@@ -655,7 +655,7 @@
       el.classList.add('in');
       if (!sinMovimiento && el.hasAttribute('data-decode')) nuevos.push(el);
     }
-    decodificarVarios(nuevos, retardoCascada);
+    decodificarVarios(nuevos, () => 0);
   }, { threshold: 0.2 });
 
   /* ---------- 3. El viaje ----------
@@ -1851,8 +1851,8 @@
       imanes,
       // Salida hacia la web. Desde el final: la cámara atraviesa el reloj hasta el cartel y se pasa a la
       // portada, que es la misma pantalla. Si se salta a medias: la cámara se lanza hacia delante y se funde a negro.
-      salir(fin) {
-        if (sinMovimiento || !corriendo) { terminado = true; fin(null); return; }
+      salir(fin, deGolpe) {
+        if (sinMovimiento || !corriendo || deGolpe) { terminado = true; fin(null); return; }
         const final = paradas.some(q => q.el.dataset.parada === 'final' && q.visible);
         seccion.classList.add(final ? 'asentando' : 'saliendo');
         salida = { t0: performance.now(), final, zDesde: zPrevia, fin: estado => { terminado = true; fin(estado); }, hecha: false };
@@ -1860,96 +1860,13 @@
     };
   }
 
-  // ---- La portada de la web: donde acaba el vuelo del final del viaje
-  // La cámara está delante del cartel, al final del túnel (ya ha atravesado el reloj). El polvo cae y los
-  // caracteres se apartan del ratón. Al bajar hacia Investigació, la cámara atraviesa el cartel.
-  // desde = { par } si se viene del final del viaje: sigue igual, sin corte.
-  let portadaIniciada = false;
-  function iniciarPortada(desde) {
-    const seccion = $('#portada');
-    const lienzo = seccion && $('.portada__lienzo', seccion);
-    if (!lienzo || !programas.length || portadaIniciada) return;
-    portadaIniciada = true;
-    const vista = crearVista(lienzo);
-    const z0 = vista.mundo.zPortada;
-    const quieta = { z: z0, p: 2, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true };
-
-    if (sinMovimiento) {
-      new ResizeObserver(() => { if (vista.medir()) vista.pintar(quieta); }).observe(seccion);
-      return;
-    }
-
-    const raton = { x: -1e4, y: -1e4, t: -1e4 };
-    window.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      raton.x = e.clientX; raton.y = e.clientY; raton.t = performance.now();
-    }, { passive: true });
-
-    const par = desde ? desde.par : { x: 0, y: 0 };
-    let paso = 0, pasoPrevio = 0, avance = 0;
-    let enPantalla = true, corriendo = false, previo = 0;
-
-    // Cuánto se ha bajado desde la portada (0 arriba, 1 cuando ya no se ve)
-    const bajada = () => Math.min(1, Math.max(0, window.scrollY / Math.max(1, seccion.offsetHeight)));
-
-    function cuadro(ahora) {
-      if (!enPantalla) { corriendo = false; return; }
-      const dt = Math.min(0.05, Math.max(0.001, (ahora - previo) / 1000));
-      previo = ahora;
-      paso = lerp(paso, bajada(), 1 - Math.exp(-dt * 6));
-      const z = z0 + 3.2 * paso * paso;
-      avance = lerp(avance, (z - pasoPrevio) / dt, 1 - Math.exp(-dt * 6));
-      pasoPrevio = z;
-      const conRaton = ahora - raton.t < 3000;
-      const arriba = lienzo.getBoundingClientRect().top;
-      par.x = lerp(par.x, conRaton ? (raton.x / window.innerWidth - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
-      par.y = lerp(par.y, conRaton ? (raton.y / window.innerHeight - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
-      vista.pintar({
-        z, p: 2, ahora, par, velocidad: Math.abs(avance), quieto: false,
-        px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y - arriba : -1e4,
-      });
-      requestAnimationFrame(cuadro);
-    }
-    function arrancar() {
-      if (corriendo) return;
-      corriendo = true;
-      previo = performance.now();
-      requestAnimationFrame(cuadro);
-    }
-
-    new ResizeObserver(() => { if (vista.medir() && !corriendo) arrancar(); }).observe(seccion);
-    new IntersectionObserver(([e]) => {
-      enPantalla = e.isIntersecting;
-      if (enPantalla) arrancar();
-    }).observe(seccion);
-
-    // Se pinta ya, en este mismo fotograma: así no hay ni un fotograma negro al pasar del viaje
-    vista.medir();
-    pasoPrevio = z0 + 3.2 * Math.pow(bajada(), 2);
-    paso = bajada();
-    vista.pintar({ z: pasoPrevio, p: 2, ahora: performance.now(), par, velocidad: 0, quieto: false, px: -1e4, py: -1e4 });
-    arrancar();
-  }
-
-  // ---- La imagen fija del valle en la web (sección Conceptualització)
   /* ---------- 3b. El final del viaje: el reloj y la entrada a la web ----------
      Como en aino.agency: una barra de «=» que se llena, una figura 3D hecha de caracteres que gira
      con el ratón, y no se pasa a la web hasta hacer clic. Desde el 15/12 la figura es un reloj de
-     arena que está dentro del propio viaje, al fondo del túnel; al hacer clic, una cascada de
-     caracteres baja por la pantalla mientras la cámara lo atraviesa hasta la portada. */
+     arena que está dentro del propio viaje, al fondo del túnel; al hacer clic, el reloj se vacía y la
+     arena, blanca, llena la pantalla, que se convierte en la web. */
 
   const RAMPA_ESCENA = ' .-:/+=<>!?I73254689ON';   // de más claro a más denso
-  const ONDA_MS = 1900;                            // lo que tarda el frente de la cascada en cruzar la pantalla
-  const ONDA_BANDA = 14;                           // filas de caracteres sueltos que van delante del frente
-  let cascada = null;                              // { t0, ms, filas, ch, banda } mientras dura la cascada
-
-  // Cuándo (ms desde ahora) llega el frente de la cascada a la altura de un elemento
-  function retardoCascada(el) {
-    if (!cascada) return 0;
-    const fila = Math.max(0, el.getBoundingClientRect().top) / cascada.ch;
-    return Math.max(0, cascada.t0 + (fila / (cascada.filas + cascada.banda)) * cascada.ms - performance.now());
-  }
-
   /* El reloj de arena de caracteres: acanalado y retorcido, dibujado en una rejilla con una escala
      de caracteres (de claro a denso según la luz). Es el de siempre (el de la pantalla del final hasta
      el 15/12); desde el 15/12 está dentro del viaje, al fondo del túnel (ver «2b» en crearVista), en la
@@ -2084,9 +2001,11 @@
   /* El final del viaje. Desde el 15/12 el reloj está dentro del propio viaje, al fondo del
      túnel (ver «4b» en crearVista): ya no hay otra pantalla. Esta capa solo pone encima los textos
      (desde el 15/12, solo «CLICA PER ENTRAR A LA WEB»; antes, también la barra de «=», el título y la hora),
-     cada uno sobre su casilla negra para que se lea, y hace de botón en toda la pantalla. Al clicar,
-     una cascada de caracteres baja por la pantalla mientras la cámara atraviesa el reloj hasta el
-     cartel (la portada), y la web se descubre por donde ya ha pasado. Si se vuelve a subir, se va.
+     cada uno sobre su casilla negra para que se lea, y hace de botón en toda la pantalla. Al clicar
+     (desde el 15/12, en lugar de la cascada), el reloj se vacía: del cuello cae un hilo de arena hecha de
+     caracteres y la arena, blanca, llena la pantalla desde abajo, con un montón debajo del hilo. Cuando
+     lo ha tapado todo, se pasa a la web, que es blanca, y la arena se funde con ella. Si se vuelve a
+     subir antes de clicar, se va.
      Devuelve { mostrar(), ocultar() }. */
   function crearPantallaFinal() {
     const raiz = $('#entrada');
@@ -2197,28 +2116,29 @@
         }
       }
 
-      // --- Dibujo: debajo de la capa se ve el viaje (y, al entrar, la web) ---
-      let frente = -1e9;                                 // con la cascada: hasta qué fila ha llegado
-      if (fase === 'saliendo') frente = (ahora - tClic) / ONDA_MS * (filas + ONDA_BANDA);
+      // --- Dibujo: debajo de la capa se ve el viaje ---
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, lienzo.width, lienzo.height);
       ctx.globalAlpha = 1;
-      fondoTextos(Math.max(0, Math.ceil(frente)), filas);   // los textos que la cascada aún no ha alcanzado
-      for (let f = 0; f < filas; f++) {
-        const d = frente - f;                              // cuánto ha pasado el frente por esta fila
-        if (d >= ONDA_BANDA) continue;                     // ya ha pasado: no queda nada
-        for (let c = 0; c < cols; c++) {
-          let cod = celdas[f * cols + c];
-          if (d > 0) {                                     // dentro de la franja: caracteres sueltos que se apagan
-            if (Math.random() > 0.55 * (1 - d / ONDA_BANDA)) continue;
-            cod = RAMPA.charCodeAt(Math.floor(Math.random() * RAMPA.length));
-          }
-          if (!cod || cod === 32) continue;
-          pintarCaracter(cod, c, f);
-        }
+      if (arena && arena.fundido >= 0) {
+        // Ya en la web: la arena (blanca) se funde con la pantalla blanca de la web
+        const a = 1 - (ahora - arena.fundido) / FUNDIDO_MS;
+        if (a <= 0) { terminar(); return; }
+        ctx.globalAlpha = a;
+        ctx.fillStyle = arena.color;
+        ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+        requestAnimationFrame(cuadro);
+        return;
       }
-
-      if (fase === 'saliendo' && frente - filas >= ONDA_BANDA) { terminar(); return; }
+      fondoTextos(0, filas);
+      for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+        const cod = celdas[f * cols + c];
+        if (cod && cod !== 32) pintarCaracter(cod, c, f);
+      }
+      if (arena && pintarArena(ahora)) {
+        arena.fundido = ahora;
+        entrarWeb(true);                                  // la pantalla ya está blanca: se cambia a la web
+      }
       requestAnimationFrame(cuadro);
     }
 
@@ -2239,7 +2159,53 @@
       fase = 'oculta';
       raiz.classList.remove('visible');
       document.documentElement.classList.remove('con-reloj');
-      cascada = null;
+      arena = null;
+      corriendo = false;
+    }
+
+    // --- La arena del final: el reloj se vacía y la pantalla se llena de arena blanca ---
+    const ARENA_MS = 3000, FUNDIDO_MS = 900;
+    const GRANOS = '.,:;-=+*#%@';                          // de suelto a apretado
+    let arena = null;                                     // { t0, color, fundido }
+    // Pinta la arena; devuelve true cuando ya lo tapa todo
+    function pintarArena(ahora) {
+      const u = Math.min(1, (ahora - arena.t0) / ARENA_MS);
+      const e = u < 0.15 ? u * u / 0.3 : u - 0.075 + 0.075 * (u - 0.15) / 0.85;   // arranca suave y luego sube a ritmo
+      const cc = cols / 2, cuello = filas * 0.5;          // el hilo sale del cuello del reloj, en medio
+      const monton = 6 * (1 - e) + 1.5;                   // el montón de debajo del hilo, en filas
+      const base = (filas + monton + 2) * (1 - e) - monton - 4;
+      const t = ahora / 1000;
+      const sup = new Float32Array(cols);
+      for (let c = 0; c < cols; c++) {
+        const d = (c - cc) / (cols * 0.17);
+        sup[c] = base - monton * Math.exp(-d * d) + 0.45 * Math.sin(c * 0.12 + t * 2.4) + 0.2 * Math.sin(c * 0.41 - t * 1.9);
+      }
+      // El cuerpo de la arena: blanco
+      ctx.fillStyle = arena.color;
+      ctx.beginPath();
+      for (let c = 0; c < cols; c++) {
+        const y = Math.max(0, Math.ceil(sup[c] + 1) * ch * dpr);
+        ctx.rect(Math.floor(c * cw * dpr), y, Math.ceil(cw * dpr) + 1, lienzo.height - y);
+      }
+      ctx.fill();
+      // La superficie: granos sueltos encima, más apretados cuanto más abajo
+      for (let c = 0; c < cols; c++) {
+        const f1 = Math.ceil(sup[c] + 1);
+        for (let f = Math.max(0, f1 - 4); f < Math.min(filas, f1); f++) {
+          const prox = 1 - (f1 - f - 1) / 4;
+          if (Math.random() > 0.25 + 0.7 * prox) continue;
+          pintarCaracter(GRANOS.charCodeAt(Math.min(GRANOS.length - 1, Math.floor((prox * 0.8 + Math.random() * 0.3) * GRANOS.length))), c, f);
+        }
+      }
+      // El hilo de arena: del cuello del reloj hasta el montón, mientras aún se ve
+      const fondoHilo = Math.floor(sup[Math.round(cc)]);
+      for (let f = Math.ceil(cuello); f < Math.min(filas, fondoHilo); f++) {
+        for (let k = -2; k <= 2; k++) {
+          if (Math.random() > (k === 0 ? 0.9 : Math.abs(k) === 1 ? 0.55 : 0.18)) continue;
+          pintarCaracter(GRANOS.charCodeAt(Math.floor(Math.random() * 5)), Math.round(cc) + k, f);
+        }
+      }
+      return u >= 1;
     }
 
     function mostrar() {
@@ -2277,8 +2243,8 @@
       fase = 'saliendo';
       tClic = performance.now();
       congelado = tClic - t0;
-      cascada = { t0: tClic, ms: ONDA_MS, filas, ch, banda: ONDA_BANDA };
-      entrarWeb();
+      const color = getComputedStyle(document.documentElement).getPropertyValue('--blanco').trim() || '#fff';
+      arena = { t0: tClic, color, fundido: -1 };
     }
     boton.addEventListener('click', entrar);
     window.addEventListener('resize', () => {
@@ -2430,6 +2396,8 @@
     const K = frases.length;
     // Lo que tarda cada frase en formarse (s): cada una, más que la anterior. Y lo que se queda formada.
     const FORMAR = frases.map((_, k) => 6 + k * 1.4);
+    // Cada mensaje se forma de una manera (data-forma): remoli, pluja, sorra, dispersio, escombrat o centre
+    const FORMAS = frases.map(el => el.dataset.forma || 'remoli');
     const QUIETA = frases.map(el => 3.5 + el.textContent.length * 0.06);
     const DESFER = 1.4;
     // Sobre blanco: el torbellino en grises claros y la frase, negra
@@ -2604,6 +2572,7 @@
       const giroDisco = T * 0.07, ENROSCA = 2.4;
       const f = estado.f;
       const atenua = f > 0.25;                       // con la frase, el torbellino de detrás se apaga un poco
+      const forma = FORMAS[estado.k] || 'remoli';
       const poner = (X, Y, n, c) => {
         const col = Math.floor(X / cw), fil = Math.floor(Y / ch);
         if (col < 0 || col >= cols || fil < 0 || fil >= filas) return;
@@ -2625,13 +2594,31 @@
         if (atenua && Yt > banda.y0 && Yt < banda.y1) n = 0;
         const dq = destino[i];
         if (dq < 0) { poner(Xt, Yt, n, letra[i]); continue; }
-        // Si le toca la frase: sale del torbellino y vuela hasta su casilla
-        const e0 = Math.min(1, Math.max(0, (f - retraso[i] * 0.65) / 0.35));
-        const e = quieto ? (e0 >= 1 ? 1 : 0) : e0 * e0 * (3 - 2 * e0);
-        if (e <= 0) { poner(Xt, Yt, n, letra[i]); continue; }
+        // Si le toca la frase: sale de su sitio de partida (según la forma) y va hasta su casilla
         const Xd = ((dq % cols) + 0.5) * cw, Yd = (Math.floor(dq / cols) + 0.5) * ch;
-        const tiembla = e < 1 && !quieto ? (1 - e) * 14 : 0;
-        const X = lerp(Xt, Xd, e) + tiembla * Math.sin(t * 7 + i), Y = lerp(Yt, Yd, e) + tiembla * Math.cos(t * 6 + i * 1.3);
+        let Xo = Xt, Yo = Yt, orden = retraso[i], visibleAntes = true;
+        switch (forma) {
+          case 'pluja':                                   // cae de arriba, cada carácter en su columna
+            Xo = Xd; Yo = -ch * (2 + retraso[i] * 30); visibleAntes = false; break;
+          case 'sorra': {                                 // cae de un punto de arriba y se apila: primero las filas de abajo
+            Xo = cx + (retraso[i] - 0.5) * cw * 4; Yo = -ch * 2; visibleAntes = false;
+            orden = (1 - Yd / G.H) * 0.8 + retraso[i] * 0.2; break;
+          }
+          case 'dispersio':                               // de cualquier punto de la pantalla
+            Xo = fase[i] * G.W; Yo = ((vel[i] - 0.6) / 0.8) * G.H; break;
+          case 'escombrat':                               // de izquierda a derecha, como si se escribiera
+            Xo = Xd + cw * 6; Yo = Yd; visibleAntes = false;
+            orden = (Xd / G.W) * 0.85 + retraso[i] * 0.15; break;
+          case 'centre': {                                // sale del medio hacia fuera
+            Xo = cx + (fase[i] - 0.5) * cw * 3; Yo = cy + (retraso[i] - 0.5) * ch * 3; visibleAntes = false;
+            orden = Math.min(1, Math.hypot(Xd - cx, (Yd - cy) * 1.6) / (G.W * 0.5)) * 0.85 + retraso[i] * 0.15; break;
+          }
+        }
+        const e0 = Math.min(1, Math.max(0, (f - orden * 0.65) / 0.35));
+        const e = quieto ? (e0 >= 1 ? 1 : 0) : e0 * e0 * (3 - 2 * e0);
+        if (e <= 0) { if (visibleAntes) poner(Xt, Yt, n, letra[i]); continue; }
+        const tiembla = e < 1 && !quieto && forma !== 'escombrat' ? (1 - e) * 14 : 0;
+        const X = lerp(Xo, Xd, e) + tiembla * Math.sin(t * 7 + i), Y = lerp(Yo, Yd, e) + tiembla * Math.cos(t * 6 + i * 1.3);
         const c = e >= 1 ? DENSOS.charCodeAt((i * 7 + (quieto ? 0 : Math.floor(t * 1.5 + retraso[i] * 9))) % DENSOS.length) : letra[i];
         poner(X, Y, e >= 1 ? 3 : Math.max(n, 2), c);
       }
@@ -2700,12 +2687,12 @@
     const dentroDeWeb = el => !el.closest('.viatge');
     $$('[data-decode]').filter(el => !el.hasAttribute('data-manual') && dentroDeWeb(el)).forEach(el => observador.observe(el));
     $$('[data-reveal]').forEach(el => observador.observe(el));
-    iniciarPortada(desde);
     iniciarTemps();
   }
 
-  // Del viaje a la web: al acabar el viaje se cambia de modo y se sube arriba
-  function entrarWeb() {
+  // Del viaje a la web: al acabar el viaje se cambia de modo y se sube arriba.
+  // deGolpe: la pantalla ya está tapada (la arena del final), así que se cambia sin el vuelo de la cámara
+  function entrarWeb(deGolpe) {
     if (enWeb()) return;
     const cambiar = desde => {
       raizHtml.classList.remove('en-viatge');
@@ -2713,10 +2700,10 @@
       window.scrollTo(0, 0);
       history.replaceState(null, '', '#web');
       empezarWeb(desde);
-      const titulo = $('.portada h1');
+      const titulo = $('.web h1');
       if (titulo) titulo.focus({ preventScroll: true });
     };
-    if (viaje) viaje.salir(cambiar); else cambiar(null);
+    if (viaje) viaje.salir(cambiar, deGolpe); else cambiar(null);
   }
 
   function iniciar() {

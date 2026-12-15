@@ -266,6 +266,7 @@
 | 35 · 15/12 | Joan pide quitar del viaje el marcador DIA/HORA y el aviso «CONTINUA» | — | También fuera de la portada. 🟡 PR #17 |
 | 36 · 15/12 | Joan pide tres paradas con comentarios que menosprecian el diseño y una cuarta con «el que la gent no veu» antes de las horas; y quitar la barra, el título y la hora de la pantalla del reloj | Faltaba scroll antes de los programas | El camino empieza al 34 % y el viaje es más alto. 🟡 PR #17 |
 | 37 · 15/12 | Joan pide un imán que pare el scroll en cada parada al bajar | La inercia del trackpad se saltaba la parada | La parada aguanta hasta que la rueda se suelta un momento. 🟡 PR #17 |
+| 38 · 15/12 | Joan pide una entrada más original y una web de una sola pantalla donde se formen mensajes de formas distintas | La superficie de la arena hacía escalones | Ondas más suaves. 🟡 PR #17 |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
