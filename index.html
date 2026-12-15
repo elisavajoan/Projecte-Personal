@@ -10,7 +10,7 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261214a">
+  <link rel="stylesheet" href="style.css?v=20261215a">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
        lleva a una sección de la web (#portada, #investigacio…), la web directamente. -->
@@ -27,23 +27,16 @@
   </div>
 
   <!-- ============ Cabecera ============
-       Durante el viaje: «Salta el viatge», que lleva directo a la web.
+       Durante el viaje está vacía (sin «Salta el viatge» desde el 15/12: el viaje se hace entero).
        En la web: las tres fases, cada una lleva a su sección (como en el prototipo de Figma).
        Al pasar el ratón cambian a oblicua. El texto se ve blanco sobre negro y negro sobre blanco. -->
   <header class="cabecera">
-    <nav class="cabecera__menu cabecera__menu--viatge" aria-label="Viatge">
-      <a href="#web" data-entrar data-decode data-velocidad="14" data-duracion="700">Salta el viatge →</a>
-    </nav>
     <nav class="cabecera__menu cabecera__menu--web" aria-label="Fases del projecte">
       <a href="#investigacio" data-decode data-velocidad="14" data-duracion="700">Investigació</a>
       <a href="#contextualitzacio" data-decode data-velocidad="14" data-duracion="700">Contextualització</a>
       <a href="#conceptualitzacio" data-decode data-velocidad="14" data-duracion="700">Conceptualització</a>
     </nav>
   </header>
-
-  <!-- ============ Reloj de arena que acompaña el scroll ============
-       Arriba a la izquierda. Gira al hacer scroll y la arena cae a medida que avanzas (lo dibuja script.js). -->
-  <canvas class="reloj-scroll" aria-hidden="true"></canvas>
 
   <!-- ============ EL VIATGE ============
        Un pasillo hecho de caracteres, como un escaneo 3D de nube de puntos: paredes y techo orgánicos,
@@ -60,7 +53,7 @@
 
       <div class="parada parada--inici" data-parada="inici">
         <p class="parada__petit" data-decode data-manual data-velocidad="10" data-duracion="600">Les Hores En El Disseny</p>
-        <h1 class="parada__gran" data-decode data-manual data-velocidad="12" data-duracion="900">Un viatge per les hores que no es veuen</h1>
+        <h1 class="sr-only">Un viatge per les hores que no es veuen</h1>
         <p class="parada__petit parada__pista" data-decode data-manual data-velocidad="10" data-duracion="600">Desplaça't per endinsar-t'hi ↓</p>
       </div>
 
@@ -380,6 +373,6 @@
   </footer>
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261214a"></script>
+  <script src="script.js?v=20261215a"></script>
 </body>
 </html>

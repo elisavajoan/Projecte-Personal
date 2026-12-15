@@ -1425,8 +1425,8 @@
   }
 
   /* El reloj de arena de caracteres: acanalado y retorcido, dibujado en una rejilla con una escala
-     de caracteres (de claro a denso según la luz). Lo usan la pantalla de entrada y el reloj que
-     acompaña el scroll. NT, NTH y NC = cuántos puntos se calculan (más = más detalle).
+     de caracteres (de claro a denso según la luz). Lo usa la pantalla de entrada
+     (el reloj pequeño de arriba a la izquierda se quitó el 15/12). NT, NTH y NC = cuántos puntos se calculan (más = más detalle).
      dibujar(rejilla, forma, giro, inclina, arena):
        rejilla = { cols, filas, cw, ch, celdas, prof [, arena] [, zoom] }   (zoom < 1 deja más aire alrededor)
        arena   = 0..1 (opcional): cuánta arena ha caído. Sin arena, el reloj es macizo. */
@@ -1548,110 +1548,6 @@
     }
 
     return { dibujar };
-  }
-
-  /* ---------- 3e. Reloj de arena que acompaña el scroll ----------
-     El mismo reloj de arena de la entrada, en pequeño, arriba a la izquierda (en la cabecera,
-     donde iría un logo). Gira al hacer scroll
-     (más rápido cuanto más deprisa bajas; hacia atrás si subes) y la arena va cayendo a medida
-     que avanzas: arriba del todo de la página está lleno y al llegar al final ya ha caído toda. */
-
-  // Parte de la página recorrida: 0 arriba, 1 al final. Es la arena que ha caído en los dos relojes,
-  // con un mínimo para que el chorro ya caiga al llegar: el tiempo corre desde el principio.
-  function arenaCaida() {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    return Math.max(0.02, max > 0 ? Math.min(1, window.scrollY / max) : 0);
-  }
-
-  function iniciarRelojScroll() {
-    const lienzo = $('.reloj-scroll');
-    if (!lienzo) return;
-    const ctx = lienzo.getContext('2d');
-    const reloj = crearRelojArena(64, 120, 14);
-    let rejilla = null, atlas = null, dpr = 1;
-
-    function medir() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      const pequeno = window.innerWidth <= 720;
-      const tam = pequeno ? 3.6 : Math.max(4.5, Math.min(6.5, window.innerWidth * 0.0038));
-      const cols = 22, filas = 15;
-      ctx.font = `600 ${tam}px ${FUENTE_MOSAICO}`;
-      const cw = ctx.measureText('M').width + tam * 0.045;
-      const ch = tam * 1.25;
-      const W = cols * cw, H = filas * ch;
-      lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
-      lienzo.style.width = W + 'px'; lienzo.style.height = H + 'px';
-      rejilla = {
-        cols, filas, cw, ch,
-        celdas: new Uint16Array(cols * filas), prof: new Float32Array(cols * filas), arena: new Uint8Array(cols * filas),
-      };
-      const w = Math.max(1, Math.round(cw * dpr)), h = Math.max(1, Math.round(ch * dpr));
-      atlas = crearAtlas(w, h, (c, x, y, cod) => {
-        c.fillStyle = '#fff';
-        c.font = `600 ${tam * dpr}px ${FUENTE_MOSAICO}`;
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(String.fromCharCode(cod), x + w / 2, y + h / 2 + h * 0.04);
-      });
-    }
-
-    function pintar(giro, inclina, arena) {
-      reloj.dibujar(rejilla, 1, giro, inclina, arena);
-      const { cols, filas, cw, ch, celdas } = rejilla;
-      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-      for (let f = 0; f < filas; f++) {
-        for (let c = 0; c < cols; c++) {
-          const cod = celdas[f * cols + c];
-          if (!cod || cod === 32) continue;
-          const [sx, sy] = atlas.hueco(cod, cod);
-          ctx.drawImage(atlas.lienzo, sx, sy, atlas.w, atlas.h, Math.round(c * cw * dpr), Math.round(f * ch * dpr), atlas.w, atlas.h);
-        }
-      }
-    }
-
-    const recorrido = arenaCaida;
-
-    medir();
-    let tamanoPrevio = window.innerWidth;
-    window.addEventListener('resize', () => {
-      if (window.innerWidth === tamanoPrevio) return;
-      tamanoPrevio = window.innerWidth;
-      medir();
-      if (sinMovimiento) pintar(0.6, 0.45, recorrido());
-    });
-
-    if (sinMovimiento) {
-      // Sin movimiento: el reloj no gira; solo cambia la arena cuando haces scroll
-      let pendiente = false;
-      const repintar = () => { pendiente = false; pintar(0.6, 0.45, recorrido()); };
-      window.addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(repintar); } }, { passive: true });
-      repintar();
-      lienzo.classList.add('visible');
-      return;
-    }
-
-    let giro = 0, giroVel = 0.25, inclina = 0.4, arena = recorrido();
-    let previo = performance.now(), yPrevio = window.scrollY, velocidad = 0;
-    function cuadro(ahora) {
-      const dt = Math.min(0.05, Math.max(0.001, (ahora - previo) / 1000));
-      previo = ahora;
-      const y = window.scrollY;
-      // Velocidad del scroll (px/s), suavizada
-      velocidad = lerp(velocidad, (y - yPrevio) / dt, 1 - Math.exp(-dt * 10));
-      yPrevio = y;
-      const v = Math.max(-1, Math.min(1, velocidad / 2500));
-      // Quieto gira muy despacio; con el scroll se acelera, y al subir gira al revés
-      giroVel = lerp(giroVel, 0.25 + v * 7, 1 - Math.exp(-dt * 4));
-      giro += giroVel * dt;
-      // Al bajar deprisa se inclina un poco, como si lo arrastraras
-      inclina = lerp(inclina, 0.4 + v * 0.3, 1 - Math.exp(-dt * 5));
-      // La arena sigue a la parte recorrida, con un poco de retraso: cae
-      arena = lerp(arena, recorrido(), 1 - Math.exp(-dt * 3));
-      pintar(giro, inclina, arena);
-      requestAnimationFrame(cuadro);
-    }
-    requestAnimationFrame(cuadro);
-    lienzo.classList.add('visible');
   }
 
   const TEXTO_BOTON = 'CLICA PER COMENÇAR';
@@ -1993,7 +1889,7 @@
     webEmpezada = true;
     // Lo que estaba escondido durante el viaje se mide ahora que ya se ve
     remedirTodo();
-    const dentroDeWeb = el => !el.closest('.viatge') && !el.closest('.cabecera__menu--viatge');
+    const dentroDeWeb = el => !el.closest('.viatge');
     $$('[data-decode]').filter(el => !el.hasAttribute('data-manual') && dentroDeWeb(el)).forEach(el => observador.observe(el));
     $$('[data-reveal]').forEach(el => observador.observe(el));
     // La frase del final: si se viene del final del viaje ya estaba en pantalla y se queda; si no, se decodifica
@@ -2003,7 +1899,7 @@
     iniciarTunelQuieto();
   }
 
-  // Del viaje a la web: al acabar el viaje (o al saltarlo) se cambia de modo y se sube arriba
+  // Del viaje a la web: al acabar el viaje se cambia de modo y se sube arriba
   function entrarWeb() {
     if (enWeb()) return;
     const cambiar = desde => {
@@ -2052,7 +1948,7 @@
       }
     }
 
-    // «Entra a la web» y «Salta el viatge»
+    // «Entra a la web», al final del viaje
     document.addEventListener('click', e => {
       const boton = e.target.closest && e.target.closest('[data-entrar]');
       if (!boton) return;
@@ -2078,10 +1974,7 @@
 
     // Lo que se anima cuando ya se ha entrado (si hay pantalla de entrada): el viaje o la web
     const empezar = () => {
-      iniciarRelojScroll();
       if (enWeb()) { empezarWeb(); return; }
-      const saltar = $('.cabecera__menu--viatge [data-decode]');
-      if (saltar) observador.observe(saltar);
       iniciarViatge();
     };
     iniciarReloj();
