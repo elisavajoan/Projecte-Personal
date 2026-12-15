@@ -161,6 +161,22 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El reloj de arena de siempre, dentro del viaje
+
+QUIERO: «pon el reloj que ya teniamos en versiones anteriores hasta ahora, olvidate de los de hoy, unicamente pon ese pero adaptado al nuevo formato de web».
+
+SERÁ BUENO SI:
+- Es el mismo reloj de arena de la web publicada (el de caracteres, acanalado y retorcido), sin cambiarle la forma.
+- Está dentro del viaje, al fondo del túnel, y se ve venir de lejos después de «270 dies», sin otra pantalla.
+- Delante, se ve como en la pantalla de antes: grande, en medio, blanco, girando con el ratón.
+- Al clicar, se entra en la web sin corte, como antes.
+
+NO SIRVE SI:
+- Queda algo de los relojes de hoy (el de pared o el de arena realista).
+- El túnel de detrás no deja leer la forma, o la tapa se corta.
+
+LO SABRÉ PORQUE: lo comparo con la captura del reloj de la web publicada, capturo el reloj a lo lejos y de cerca en el ordenador, en retina, en el móvil y con «reducir movimiento», clico para entrar en la web y mido los fps con el mismo script.
+
 ## 15/12 · El reloj de arena, más realista
 
 QUIERO: «vuelve al reloj de arena de antes pero hazlo más realista a un reloj de arena porque ahora mismo no se entiende del todo».

@@ -239,3 +239,10 @@ Criterio: INSTRUCTIONS · 15/12 «El reloj de arena, más realista». Se quita e
 Fps (mismo script): delante del reloj, 30 (el de pared, 32); a lo lejos, 38; en retina, 18,5 (el de pared, 18); en el móvil, 50–61. El resto del viaje, igual.
 Aprendido: para que un objeto se entienda, cuentan más sus piezas de verdad (base, tapa, columnas, cristal y arena) que el detalle, y lo que tiene detrás se tiene que apagar.
 Cambios: PR #17
+
+## 15/12 · El reloj de arena de siempre, dentro del viaje
+Petición: «pon el reloj que ya teniamos en versiones anteriores hasta ahora, olvidate de los de hoy, unicamente pon ese pero adaptado al nuevo formato de web».
+Criterio: INSTRUCTIONS · 15/12 «El reloj de arena de siempre, dentro del viaje». Se quitan los dos relojes de hoy (el de pared y el de arena realista) y vuelve el de la web publicada: el reloj de arena de caracteres, acanalado y retorcido, con el mismo código (el de la pantalla del final hasta el 15/12, sin tocar la forma). Adaptado al viaje: se dibuja en la misma rejilla de caracteres que el valle, en blanco, al fondo del túnel; se ve venir de lejos después de «270 dies», abriéndose desde una línea como antes, y, cuando la cámara se para delante, tiene el tamaño de la pantalla de antes (un 10 % más pequeño, para que no choque con los textos de arriba). Gira solo y el ratón lo acelera y lo inclina, y cerca del ratón sus caracteres se alborotan, como antes. Tapa el túnel que tiene detrás, y el túnel y su humo se apagan a su alrededor. Con «reducir movimiento», quieto. El resto (los textos encima, el clic que lo atraviesa hasta la portada, el valle duplicado arriba) no cambia. 2 vueltas (la primera quedaba más arriba que antes y la tapa se cortaba: ahora queda en medio de la pantalla, como antes). 🟡 Pendiente de que Joan lo vea (PR #17).
+Fps (mismo script): delante del reloj, 40 (el de arena realista, 30; el de pared, 32); a lo lejos, 34–47; en retina, 25; en el móvil, 58–61. El resto del viaje, igual.
+Aprendido: lo que ya funcionaba y era de Joan se recupera tal cual y solo se adapta el sitio; un reloj nuevo no tiene que sustituirlo si Joan no lo pide.
+Cambios: PR #17
