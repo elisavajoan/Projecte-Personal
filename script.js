@@ -2365,17 +2365,21 @@
     const FORMAS = frases.map(el => el.dataset.forma || 'remoli');
     const QUIETA = frases.map(el => 3.5 + el.textContent.length * 0.06);
     const DESFER = 1.4;
-    // Sobre blanco: el torbellino en grises claros y la frase, negra
-    const TONOS = ['#c6c6c6', '#8a8a8a', '#5a5a5a', '#000000'];
+    // Sobre blanco: el torbellino en grises (desde el 15/12, más oscuros: las estelas, los brazos y el centro)
+    // y la frase, negra
+    const TONOS = ['#a8a8a8', '#555555', '#222222', '#000000'];
     const LIGEROS = ':-=+*/';
     const DENSOS = 'N0O98$#@';
 
-    const G = { W: 0, H: 0, dpr: 1, cols: 0, filas: 0, cw: 4, ch: 8, f: 7, movil: false, celdas: null, nivel: null, lineas: null };
+    const G = { left: 0, top: 0, W: 0, H: 0, dpr: 1, cols: 0, filas: 0, cw: 4, ch: 8, f: 7, movil: false, celdas: null, nivel: null, lineas: null };
     // Las partículas: en el torbellino (brazo, fase, desvío, velocidad) y, si les toca, su sitio en la frase
     const MAX = 24000, BRAZOS = 3;
     const fase = new Float32Array(MAX), desvio = new Float32Array(MAX), vel = new Float32Array(MAX);
     const retraso = new Float32Array(MAX), letra = new Uint16Array(MAX);
-    const banda = { y0: 0, y1: 0 };                    // la franja de la frase: ahí el torbellino se apaga un poco
+    const orbita = new Float32Array(MAX);           // los sueltos (uno de cada ocho) giran en su órbita, sin caer
+    // Alrededor de las letras de la frase, un margen: ahí el torbellino se apaga (desde el 15/12; antes, en toda
+    // la franja de la frase), así la frase se lee y el torbellino sigue entero alrededor
+    let halo = null;
     const destino = new Int32Array(MAX).fill(-1);    // casilla de destino (o -1: se queda en el torbellino)
     let nTorbellino = 0, nFrase = 0;
     let semilla = 11;
@@ -2395,13 +2399,14 @@
       G.celdas = new Uint16Array(G.cols * G.filas); G.nivel = new Int8Array(G.cols * G.filas);
       G.lineas = TONOS.map(() => new Uint16Array(G.cols));
       // El torbellino: más partículas en pantallas grandes
-      nTorbellino = Math.min(10000, Math.round(G.cols * G.filas * 0.16));
+      nTorbellino = Math.min(16000, Math.round(G.cols * G.filas * (G.movil ? 0.4 : 0.28)));
       for (let i = 0; i < MAX; i++) {
         fase[i] = azar();
-        desvio[i] = (azar() - 0.5) * (0.35 + 0.9 * azar());
+        desvio[i] = (azar() - 0.5) * (0.08 + 0.34 * azar());  // brazos más definidos
         vel[i] = 0.6 + 0.8 * azar();
         retraso[i] = azar();
         letra[i] = LIGEROS.charCodeAt(Math.floor(azar() * LIGEROS.length));
+        orbita[i] = 0.06 + 0.94 * Math.pow(azar(), 0.7);
       }
       prepararFrase(estado.k);
       return true;
@@ -2443,7 +2448,6 @@
       g.lineWidth = fs * 0.04; g.lineJoin = 'round';      // un poco más gruesas: en la rejilla se leen mejor
       g.textAlign = 'center'; g.textBaseline = 'middle';
       const inter = fs * 0.98, y0 = G.H * 0.47 - (lineas.length - 1) * inter / 2;
-      banda.y0 = y0 - fs * 0.6; banda.y1 = y0 + (lineas.length - 1) * inter + fs * 0.6;
       lineas.forEach((l, i) => { g.fillText(l, G.W / 2, y0 + i * inter); g.strokeText(l, G.W / 2, y0 + i * inter); });
       const d = g.getImageData(0, 0, c.width, c.height).data;
       const celdas = [];
@@ -2453,6 +2457,14 @@
         for (let col = 0; col < G.cols; col++) {
           const x = Math.floor((col + 0.5) * G.cw);
           if (x < c.width && d[(y * c.width + x) * 4 + 3] > 110) celdas.push(f * G.cols + col);
+        }
+      }
+      halo = new Uint8Array(G.cols * G.filas);
+      const MX = G.movil ? 2 : 3, MY = G.movil ? 1 : 2;
+      for (const q of celdas) {
+        const f0 = Math.floor(q / G.cols), c0 = q % G.cols;
+        for (let f = Math.max(0, f0 - MY); f <= Math.min(G.filas - 1, f0 + MY); f++) {
+          for (let c = Math.max(0, c0 - MX); c <= Math.min(G.cols - 1, c0 + MX); c++) halo[f * G.cols + c] = 1;
         }
       }
       // Cada casilla de la frase la ocupa una partícula (las del final de la lista; las primeras son el torbellino)
@@ -2466,7 +2478,7 @@
     }
 
     // Estado: qué frase, en qué fase (formando, quieta o deshaciéndose) y cuánto formada (f, 0–1)
-    const estado = { k: 0, fase: 'formant', f: 0, t: 0, visto: 0, prisa: 0, giro: 0 };
+    const estado = { k: 0, fase: 'formant', f: 0, t: 0, visto: 0, prisa: 0, giro: 0, ox: 0, oy: 0 };
 
     function tiempoEnPalabras(s) {
       s = Math.floor(s);
@@ -2512,7 +2524,12 @@
         if (s.f <= 0) { s.f = 0; s.k++; s.fase = 'formant'; prepararFrase(s.k); }
       }
       sec.classList.toggle('acabat', s.k === K - 1 && s.fase === 'quieta');
-      s.giro += dt * (1 + 7 * s.prisa);            // el reloj del torbellino: despacio; con prisa, deprisa
+      s.giro += dt * (1 + 7 * s.prisa);            // el reloj del torbellino; con prisa, mucho más deprisa
+      // El centro del torbellino se va un poco hacia el ratón (o el dedo)
+      const conPuntero = ultimoPuntero && performance.now() - ultimoPuntero.t < 4000;
+      const ox = conPuntero ? (ultimoPuntero.x - G.left - G.W / 2) * 0.08 : 0, oy = conPuntero ? (ultimoPuntero.y - G.top - G.H / 2) * 0.08 : 0;
+      const sigue = 1 - Math.exp(-dt * 1.5);
+      s.ox += (ox - s.ox) * sigue; s.oy += (oy - s.oy) * sigue;
     }
 
     function hud() {
@@ -2530,11 +2547,22 @@
       const cel = G.celdas, niv = G.nivel;
       cel.fill(0); niv.fill(-1);
       const cx = G.W / 2, cy = G.H * 0.5;
-      // El torbellino: un disco inclinado con tres brazos en espiral; los caracteres van cayendo hacia el centro
-      const Rx = G.movil ? G.W * 0.95 : Math.max(G.W * 0.6, G.H * 0.9), Ry = G.movil ? G.H * 0.42 : G.H * 0.62;
+      // El torbellino: un disco inclinado con tres brazos en espiral; los caracteres van cayendo hacia el centro,
+      // cada vez más deprisa, como el agua al irse. Desde el 15/12 (lo pidió Joan: «mucho más espectacular, que
+      // genere mucho más movimiento»): gira unas cinco veces más deprisa, uno de cada ocho caracteres va
+      // suelto en su órbita (más deprisa cuanto más cerca del centro), cada carácter deja una estela que dibuja
+      // por dónde va (con rayas según la dirección: - / | \\), cada 2,5 s sale del centro una onda (el «tic»),
+      // el disco respira y se inclina, el centro es más oscuro, y el ratón (o el dedo) lo remueve y lo atrae.
       const quieto = sinMovimiento;
-      const T = quieto ? 0 : estado.giro;
-      const giroDisco = T * 0.07, ENROSCA = 2.4;
+      const T = quieto ? 0 : estado.giro, tt = quieto ? 0 : t;
+      const respira = quieto ? 1 : 0.84 + 0.16 * Math.sin(tt * 0.5);
+      const Rx = (G.movil ? G.W * 0.95 : Math.max(G.W * 0.6, G.H * 0.9)) * (1.05 - 0.05 * respira);
+      const Ry = (G.movil ? G.H * 0.42 : G.H * 0.62) * respira;
+      const inclina = quieto ? 0 : 0.12 * Math.sin(tt * 0.21) + 0.05 * Math.sin(tt * 0.53);
+      const ci = Math.cos(inclina), si = Math.sin(inclina);
+      const ccx = cx + estado.ox, ccy = cy + estado.oy;
+      const GIRO = 0.38, CAE = 0.05, ENROSCA = 2.4, ONDA = 2.5;
+      const onda = quieto ? -1 : (T % ONDA) / ONDA * 1.1;              // el radio de la onda de ahora
       const f = estado.f;
       const atenua = f > 0.25;                       // con la frase, el torbellino de detrás se apaga un poco
       const forma = FORMAS[estado.k] || 'remoli';
@@ -2544,21 +2572,73 @@
         const q = fil * cols + col;
         if (n > niv[q]) { niv[q] = n; cel[q] = c; }
       };
+      // El ratón remueve: alrededor del puntero, los caracteres giran (más cuanto más cerca)
+      const remueve = !quieto && ultimoPuntero && performance.now() - ultimoPuntero.t < 4000;
+      const pxL = remueve ? ultimoPuntero.x - G.left : 0, pyL = remueve ? ultimoPuntero.y - G.top : 0;
+      const RR = G.movil ? 90 : 170, RR2 = RR * RR;
+      // Dónde está el carácter i en el momento TT (deja el resultado en PX, PY, PR y PP)
+      let PX = 0, PY = 0, PR = 0, PP = 0;
+      const posicion = (i, TT) => {
+        let r, a;
+        if (i % 8 === 7) {                             // suelto: en su órbita, más deprisa cerca del centro
+          const r0 = orbita[i];
+          r = r0 * (1 + 0.05 * Math.sin(TT * 0.9 + i));
+          a = fase[i] * TAU - TT * (0.25 + 0.8 / (r0 + 0.2));
+        } else {                                       // en un brazo: cae hacia el centro y vuelve a entrar por fuera
+          let p = fase[i] + TT * CAE * vel[i];
+          p -= Math.floor(p);
+          r = 0.04 + 0.96 * Math.pow(1 - p, 0.75);     // (más por fuera: los brazos llegan llenos al borde)
+          a = (i % BRAZOS) * TAU / BRAZOS + desvio[i] * (0.5 + r) + ENROSCA * Math.log(r) - TT * GIRO;
+        }
+        // la onda empuja hacia fuera a los que pilla: los brazos se ondulan a su paso
+        if (onda > 0) { const d = (r - onda) / 0.05; if (d > -3 && d < 3) r *= 1 + 0.07 * Math.exp(-d * d); }
+        const ex = Math.cos(a) * r * Rx, ey = Math.sin(a) * r * Ry;
+        let X = ccx + ex * ci - ey * si, Y = ccy + ex * si + ey * ci;
+        if (remueve) {
+          const dx = X - pxL, dy = Y - pyL, d2 = dx * dx + dy * dy;
+          if (d2 < RR2) {
+            const u = 1 - Math.sqrt(d2) / RR, g = 1.5 * u * u, cg = Math.cos(g), sg = Math.sin(g);
+            X = pxL + dx * cg - dy * sg; Y = pyL + dx * sg + dy * cg;
+          }
+        }
+        PX = X; PY = Y; PR = r; PP = Math.sin(a);
+      };
+      const enHalo = (X, Y) => {
+        const col = Math.floor(X / cw), fil = Math.floor(Y / ch);
+        return col >= 0 && col < cols && fil >= 0 && fil < filas && halo[fil * cols + col] === 1;
+      };
+      // La raya que va en la dirección del movimiento: - / | \
+      const raya = (dx, dy) => {
+        const ax = Math.abs(dx), ay = Math.abs(dy);
+        return ax > 2.2 * ay ? 45 : ay > 2.2 * ax ? 124 : dx * dy > 0 ? 92 : 47;
+      };
+      const fuera = (X, Y) => !atenua || !halo || !enHalo(X, Y);
+      const k = 1 + 3 * estado.prisa, D1 = 0.05 * k, D2 = 0.11 * k, D3 = 0.18 * k;   // con prisa, estelas más largas
       const total = nTorbellino + nFrase;
       for (let i = 0; i < total; i++) {
-        // Cada carácter baja por su brazo hacia el centro (como el agua al irse) y vuelve a entrar por fuera
-        let p = fase[i] + T * 0.018 * vel[i];
-        p -= Math.floor(p);
-        const r = 0.04 + 0.96 * Math.pow(1 - p, 1.25);
-        const a = (i % BRAZOS) * TAU / BRAZOS + desvio[i] * (0.5 + r) + ENROSCA * Math.log(r) - giroDisco;
-        const prof = Math.sin(a);                     // delante (abajo) o detrás (arriba)
-        const Xt = cx + Math.cos(a) * r * Rx, Yt = cy + prof * r * Ry;
-        // Más claro delante y cerca del centro; muy apagado en el borde
-        // Dos grises para el torbellino (cada gris es una capa de texto más que dibujar)
-        let n = r > 0.86 || prof <= 0.15 && r >= 0.3 ? 0 : 1;
-        if (atenua && Yt > banda.y0 && Yt < banda.y1) n = 0;
+        posicion(i, T);
+        const Xt = PX, Yt = PY, r = PR, prof = PP;
+        // Más claro delante y cerca del centro; muy apagado en el borde. En el centro y en la onda, más oscuro
+        let n = r > 0.9 || prof <= 0.1 && r >= 0.35 ? 0 : 1;
+        if (r < 0.1 || Math.abs(r - onda) < 0.025) n = 2;
+        const enBanda = atenua && halo && enHalo(Xt, Yt);
+        if (enBanda && destino[i] < 0) continue;        // junto a las letras, nada: la frase se lee
+        if (enBanda) n = 0;
+        let c = n === 2 ? DENSOS.charCodeAt(i % DENSOS.length) : letra[i];
+        if (!quieto && destino[i] < 0) {
+          // La estela: tres puntos de antes, con la raya de su dirección (junto a las letras, sin estela)
+          posicion(i, T - D1);
+          const ra = raya(Xt - PX, Yt - PY);
+          if (n < 2 && (i & 1)) c = ra;
+          if (fuera(PX, PY)) poner(PX, PY, 0, ra);
+          // la segunda y la tercera, solo en los brazos: así las estelas siguen el brazo y lo dibujan
+          if (i % 8 !== 7) {
+            posicion(i, T - D2); if (fuera(PX, PY)) poner(PX, PY, 0, ra);
+            posicion(i, T - D3); if (fuera(PX, PY)) poner(PX, PY, 0, 46);
+          }
+        }
         const dq = destino[i];
-        if (dq < 0) { poner(Xt, Yt, n, letra[i]); continue; }
+        if (dq < 0) { poner(Xt, Yt, n, c); continue; }
         // Si le toca la frase: sale de su sitio de partida (según la forma) y va hasta su casilla
         const Xd = ((dq % cols) + 0.5) * cw, Yd = (Math.floor(dq / cols) + 0.5) * ch;
         let Xo = Xt, Yo = Yt, orden = retraso[i], visibleAntes = true;
@@ -2584,8 +2664,8 @@
         if (e <= 0) { if (visibleAntes) poner(Xt, Yt, n, letra[i]); continue; }
         const tiembla = e < 1 && !quieto && forma !== 'escombrat' ? (1 - e) * 14 : 0;
         const X = lerp(Xo, Xd, e) + tiembla * Math.sin(t * 7 + i), Y = lerp(Yo, Yd, e) + tiembla * Math.cos(t * 6 + i * 1.3);
-        const c = e >= 1 ? DENSOS.charCodeAt((i * 7 + (quieto ? 0 : Math.floor(t * 1.5 + retraso[i] * 9))) % DENSOS.length) : letra[i];
-        poner(X, Y, e >= 1 ? 3 : Math.max(n, 2), c);
+        const cf = e >= 1 ? DENSOS.charCodeAt((i * 7 + (quieto ? 0 : Math.floor(t * 1.5 + retraso[i] * 9))) % DENSOS.length) : letra[i];
+        poner(X, Y, e >= 1 ? 3 : Math.max(n, 2), cf);
       }
       // Dibujo: una línea de texto por fila y por gris
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2623,6 +2703,8 @@
       if (!visible) { corriendo = false; return; }
       const dt = previo ? Math.min(0.1, (ahora - previo) / 1000) : 0;
       previo = ahora;
+      const caja = sec.getBoundingClientRect();
+      G.left = caja.left; G.top = caja.top;
       if (!document.hidden) avanzar(dt);
       hud();
       pintar(ahora / 1000);

@@ -161,6 +161,20 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Un torbellino espectacular
+
+QUIERO: «haz el espiral del tiempo de la pagina interior mucho más espectacular que genere mucho más movimiento».
+
+SERÁ BUENO SI:
+- El torbellino se mueve mucho más y se ve que es un remolino: gira deprisa, los caracteres caen hacia el centro, dejan estela y los brazos se distinguen.
+- Pasan cosas: ondas que salen del centro, el disco que respira, y el ratón (o el dedo) que lo remueve.
+- Las ocho frases se siguen formando y leyendo, y la prisa las sigue deshaciendo.
+
+NO SIRVE SI:
+- La frase no se lee por culpa del torbellino, o va a tirones (en el móvil, por debajo de 50 fps).
+
+LO SABRÉ PORQUE: capturo la web en 1440 px (también en retina) y en el iPhone 13 mientras se forma una frase y con ella formada, mido los fps y compruebo que se forman las ocho.
+
 ## 15/12 · El viaje, de noche o de día
 
 QUIERO: «el viatge molaria que pogues ser de nit o de dia».

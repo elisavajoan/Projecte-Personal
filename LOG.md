@@ -321,3 +321,11 @@ Comprobado: las mismas paradas de día y de noche en 1440 px y en el iPhone 13 (
 Fps (mismo script): de día, 40–54 en el ordenador y 60 en el móvil.
 Aprendido: invertir la luz (lo que brilla, de día es tinta) basta para tener el mismo viaje de día.
 Cambios: PR #17
+
+## 15/12 · Un torbellino espectacular
+Petición: «haz el espiral del tiempo de la pagina interior mucho más espectacular que genere mucho más movimiento».
+Criterio: INSTRUCTIONS · 15/12 «Un torbellino espectacular». El torbellino de «El temps de qui mira» gira unas cinco veces más deprisa y los caracteres caen hacia el centro unas tres veces más deprisa, acelerando al acercarse (como el agua al irse). Cada carácter deja una estela de tres puntos con una raya según hacia dónde va (- / | \), así las estelas dibujan los brazos, que ahora están más juntos y marcados. Uno de cada ocho caracteres va suelto en su órbita, más deprisa cuanto más cerca del centro. El centro es más oscuro y cada 2,5 s sale de él una onda que empuja los brazos hacia fuera. El disco respira y se inclina despacio, y el ratón (o el dedo) remueve los caracteres a su alrededor y atrae un poco el centro. Los grises son más oscuros (`#a8a8a8`, `#555`, `#222`) y hay más caracteres. Para que la frase se lea, el torbellino solo se apaga en un margen alrededor de sus letras (antes, en toda la franja). Con prisa, todo va aún más deprisa y las estelas se alargan. 1 vuelta (para que se vieran los brazos: brazos más juntos, menos sueltos y estelas que siguen el brazo). 🟡 Pendiente de que Joan lo vea (PR #17).
+Comprobado: las ocho frases se forman, en el ordenador y en el móvil; capturas en 1440 px, en retina y en el iPhone 13; el viaje hasta la web sigue bien (también con «reducir movimiento»), sin errores.
+Fps (mismo script, en el mismo momento): ordenador 31–35 (antes, 42–49), retina 26–27, móvil 54–60.
+Aprendido: para que un remolino de caracteres se vea, hacen falta brazos densos y estelas que los sigan; con muchos caracteres sueltos parece ruido.
+Cambios: PR #17
