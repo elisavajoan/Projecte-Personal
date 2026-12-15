@@ -161,6 +161,20 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Lo que nos dicen, antes de las horas
+
+QUIERO: «antes de que salgan las horas en los programas vayan saliendo comentarios que suelen hacer a los estudiantes de diseño, como la de i tu de que treballaras... puedes poner más? son preguntas que menosprecian el trabajo i los estudios. i luego despues de 3 paradas con comentarios negativos quiero que muestres de una parad que diga, Aixo es el que la gent no veu del que nosaltres ens esforcem per allo que acaba sent un resultat momentani», «i despues ya sigue el viaje con las paradas de los programas» y, de la pantalla del reloj, «quita esto» (la barra, el título y la hora).
+
+SERÁ BUENO SI:
+- Antes de las horas hay tres paradas con comentarios que menosprecian el diseño y sus estudios, más de uno por parada, y después la de «Això és el que la gent no veu…».
+- Después siguen las horas y los programas, con el mismo scroll que antes para cada programa.
+- En la pantalla del reloj solo queda «CLICA PER ENTRAR A LA WEB».
+
+NO SIRVE SI:
+- Los comentarios se pisan con las horas o los programas, o algún texto se corta.
+
+LO SABRÉ PORQUE: capturo cada parada nueva y el primer programa, pruebo el viaje entero hasta la web en el ordenador, en el móvil y con «reducir movimiento» y miro la pantalla del reloj.
+
 ## 15/12 · Sin marcador ni aviso en el viaje
 
 QUIERO: «quita esto del viaje» (el marcador DIA/HORA con su barra y el aviso «CONTINUA»).

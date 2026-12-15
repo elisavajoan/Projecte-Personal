@@ -264,6 +264,7 @@
 | 33 · 15/12 | Joan pide Helvetica regular con −5 % para los textos pequeños | Los del pie tenían su propia regla, que ganaba | La regla nueva va al final de la hoja. 🟡 PR #17 |
 | 34 · 15/12 | Joan pide empezar el viaje solo con la pregunta, centrada, sin el título ni el texto pequeño | — | 🟡 PR #17 |
 | 35 · 15/12 | Joan pide quitar del viaje el marcador DIA/HORA y el aviso «CONTINUA» | — | También fuera de la portada. 🟡 PR #17 |
+| 36 · 15/12 | Joan pide tres paradas con comentarios que menosprecian el diseño y una cuarta con «el que la gent no veu» antes de las horas; y quitar la barra, el título y la hora de la pantalla del reloj | Faltaba scroll antes de los programas | El camino empieza al 34 % y el viaje es más alto. 🟡 PR #17 |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.

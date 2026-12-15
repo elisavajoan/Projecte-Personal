@@ -10,7 +10,7 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261215w">
+  <link rel="stylesheet" href="style.css?v=20261215y">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
        lleva a una sección de la web (#portada, #el-temps…), la web directamente. -->
@@ -20,8 +20,8 @@
 
   <!-- ============ El final del viaje ============
        Desde el 15/12, el reloj de arena de siempre (de caracteres, acanalado y retorcido) está dentro del propio viaje,
-       al fondo del túnel. Esta capa solo pone encima los textos («LES HORES EN EL DISSENY», la hora y
-       «CLICA PER ENTRAR A LA WEB»). Al hacer clic, una cascada de caracteres baja mientras la cámara
+       al fondo del túnel. Esta capa solo pone encima «CLICA PER ENTRAR A LA WEB»
+       (desde el 15/12, sin la barra, el título ni la hora). Al hacer clic, una cascada de caracteres baja mientras la cámara
        atraviesa el reloj hasta la portada, y la web se descubre detrás.
        (El dibujo lo hace script.js; el botón ocupa toda la pantalla y sirve también con el teclado.) -->
   <div class="entrada" id="entrada">
@@ -58,10 +58,29 @@
         <h1 class="inici__titol"><span data-vol="14">Com podem mostrar la nostra dedicació i constància en un món tan poc valorat?</span></h1>
       </div>
 
+      <!-- Desde el 15/12: tres paradas con lo que suelen decir a quien estudia diseño (preguntas que
+           menosprecian el trabajo y los estudios) y, después, lo que no se ve. Luego, las horas y los programas. -->
+      <div class="parada" data-parada="comentari-1">
+        <p class="parada__num" data-vol="18">El que ens diuen</p>
+        <h2 class="parada__titol" data-vol="16">«I tu, de què treballaràs?»</h2>
+        <p class="parada__text" data-vol="5">«Això té sortida?» · «Però això és una carrera?»</p>
+      </div>
+
+      <div class="parada" data-parada="comentari-2">
+        <p class="parada__num" data-vol="18">El que ens diuen</p>
+        <h2 class="parada__titol" data-vol="16">«Em fas un logo? Si és un moment.»</h2>
+        <p class="parada__text" data-vol="5">«Amb el Canva ho faig jo en cinc minuts.» · «Ja t'ho pagaré amb visibilitat.»</p>
+      </div>
+
       <div class="parada" data-parada="pregunta">
-        <p class="parada__num" data-vol="18">La pregunta</p>
-        <h2 class="parada__titol" data-vol="16">«I tu, de què treballaràs? El que fas tu és fàcil, no?»</h2>
-        <p class="parada__text" data-vol="5">Del disseny només se'n veu el resultat.</p>
+        <p class="parada__num" data-vol="18">El que ens diuen</p>
+        <h2 class="parada__titol" data-vol="16">«El que fas tu és fàcil, no?»</h2>
+        <p class="parada__text" data-vol="5">«Total, és fer coses boniques.» · «Això ja ho fa la IA.»</p>
+      </div>
+
+      <div class="parada" data-parada="no-es-veu">
+        <p class="parada__num" data-vol="18">El que no es veu</p>
+        <h2 class="parada__titol" data-vol="16">Això és el que la gent no veu: tot el que ens esforcem per allò que acaba sent un resultat momentani.</h2>
       </div>
 
       <div class="parada" data-parada="hores">
@@ -232,6 +251,6 @@
   </footer>
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261215w"></script>
+  <script src="script.js?v=20261215y"></script>
 </body>
 </html>

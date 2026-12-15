@@ -840,7 +840,8 @@
     // reciben algo más de scroll del que les toca, para que se puedan leer. Después de las horas, la
     // cámara entra despacio en el túnel (la parada «270 dies») y, con el reloj ya a la vista a lo lejos,
     // se acerca hasta quedarse delante de él.
-    const P_HORAS = 0.2, P_FIN_HORAS = 0.84, P_RELOJ = 0.93;
+    // (desde el 15/12, el camino empieza más tarde: antes van los comentarios y «el que no es veu»)
+    const P_HORAS = 0.34, P_FIN_HORAS = 0.84, P_RELOJ = 0.93;
     const nodos = [[0, Z_INICIO], [P_HORAS, 0]];
     const pesos = tramos.map(t => 0.35 / tramos.length + 0.65 * (t.z1 - t.z0) / (tramos[tramos.length - 1].z1 || 1));
     let p = P_HORAS;
@@ -873,12 +874,16 @@
 
     // Las paradas: cuándo se ve cada una (fracción del recorrido) y qué la acompaña en la escena
     const estaciones = [
-      { clave: 'pregunta', tipo: 'cifra', de: 0.055, a: 0.115, lineas: ['fàcil?'], glifos: 'FACIL?' },
-      { clave: 'hores', tipo: 'cifra', de: 0.13, a: 0.19, lineas: [formato(totalHoras, 0) + ' h'], glifos: '0123456789' },
+      // Desde el 15/12: tres paradas con lo que suelen decir a quien estudia diseño, y lo que no se ve
+      { clave: 'comentari-1', tipo: 'texto', de: 0.045, a: 0.09 },
+      { clave: 'comentari-2', tipo: 'texto', de: 0.1, a: 0.145 },
+      { clave: 'pregunta', tipo: 'cifra', de: 0.155, a: 0.2, lineas: ['fàcil?'], glifos: 'FACIL?' },
+      { clave: 'no-es-veu', tipo: 'texto', de: 0.215, a: 0.265 },
+      { clave: 'hores', tipo: 'cifra', de: 0.28, a: 0.33, lineas: [formato(totalHoras, 0) + ' h'], glifos: '0123456789' },
     ];
     tramos.forEach(t => {
       estaciones.push({
-        clave: t.nombre, tipo: 'panel', de: Math.max(0.205, enScroll(t.z0 - ADELANTO)), a: enScroll(t.z1 - ADELANTO) - 0.003,
+        clave: t.nombre, tipo: 'panel', de: Math.max(P_HORAS + 0.005, enScroll(t.z0 - ADELANTO)), a: enScroll(t.z1 - ADELANTO) - 0.003,
         valores: logoEnCuadros(t.nombre, PANEL_CX, PANEL_CY),
       });
     });
@@ -1647,7 +1652,7 @@
     const paradas = $$('.parada', escena).map(el => {
       const clave = el.dataset.parada === undefined ? el.dataset.programa : el.dataset.parada;
       const st = m.estaciones.find(x => x.clave === clave);
-      const de = clave === 'inici' ? -1 : st ? st.de : 2, a = clave === 'inici' ? 0.045 : st ? st.a : 2;
+      const de = clave === 'inici' ? -1 : st ? st.de : 2, a = clave === 'inici' ? 0.035 : st ? st.a : 2;
       const textos = $$('[data-vol]', el);
       if (!sinMovimiento) textos.forEach(prepararVuelo);
       return { el, de, a, textos, visible: false, temporizador: 0, final: clave === 'final' };
@@ -2047,7 +2052,7 @@
 
   /* El final del viaje. Desde el 15/12 el reloj está dentro del propio viaje, al fondo del
      túnel (ver «4b» en crearVista): ya no hay otra pantalla. Esta capa solo pone encima los textos
-     (la barra de «=», «LES HORES EN EL DISSENY», la hora de Barcelona y «CLICA PER ENTRAR A LA WEB»),
+     (desde el 15/12, solo «CLICA PER ENTRAR A LA WEB»; antes, también la barra de «=», el título y la hora),
      cada uno sobre su casilla negra para que se lea, y hace de botón en toda la pantalla. Al clicar,
      una cascada de caracteres baja por la pantalla mientras la cámara atraviesa el reloj hasta el
      cartel (la portada), y la web se descubre por donde ya ha pasado. Si se vuelve a subir, se va.
@@ -2127,13 +2132,7 @@
     // Todos los textos de la pantalla
     function textos(t, ahora) {
       celdas.fill(0); tipo.fill(0);
-      // La barra llena (el viaje está completo), el título, la hora y el aviso
-      const barra = Math.round(suaveSalida(t / DUR_BARRA) * Math.min(40, cols * 0.3));
-      for (let i = 0; i < barra; i++) { celdas[i] = 61; tipo[i] = 1; }   // «=»
-      escribir('LES HORES EN EL DISSENY', 1, 0, t, 200);
-      const hora = new Date();
-      const textoHora = `${formato2(hora.getHours())}:${formato2(hora.getMinutes())}:${formato2(hora.getSeconds())}`;
-      if (cols > 90) escribir('BCN ' + textoHora, 1, cols - 12, t, 400);
+      // Desde el 15/12 solo el aviso: sin la barra de «=», el título ni la hora de arriba (lo pidió Joan)
       const parpadeo = Math.floor(ahora / 520) % 2 === 0;
       escribir(TEXTO_BOTON + (parpadeo ? '_' : ' '), filas - 2, Math.floor((cols - TEXTO_BOTON.length - 1) / 2), t, 600);
     }
@@ -2143,7 +2142,6 @@
     let t0 = 0, tClic = 0, corriendo = false;
     let congelado = 0;                      // al clicar, los textos se quedan como estaban
     const raton = { cx: -99, cy: -99 };
-    const DUR_BARRA = 1200;
 
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;   // en el móvil, el dedo hace scroll
@@ -2151,8 +2149,6 @@
       raton.cx = e.clientX / cw; raton.cy = e.clientY / ch;
     }, { passive: true });
 
-    const formato2 = n => String(n).padStart(2, '0');
-    const suaveSalida = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
     function cuadro(ahora) {
       if (fase === 'oculta') { corriendo = false; return; }
