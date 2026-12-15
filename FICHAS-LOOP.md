@@ -21,9 +21,9 @@
 | 3 | Torbellino (`#torbellino`) | 3 | 2 | Sustituido el 09/12 por el viaje |
 | 4 | Datos (`#datos`) | 4 | 2 | Desde el 09/12 es `#contextualitzacio`, en la web después del viaje |
 | 5 | Referentes (`#ref-*`) | 5 | 2 | Sustituido el 09/12: pasan a la memoria |
-| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 15 | 🟡 En revisión (PR #14): sin título al empezar y sin «Salta el viatge» |
+| ↓ | El viaje (`#viatge`), desde el 09/12 | 8 | 15 | ✅ Publicado (PR #14): sin título al empezar y sin «Salta el viatge» |
 | 6 | Pie (`#pie`) | 6 | 1 | ✅ |
-| ↕ | El recorrido del scroll (toda la página) | 7 | 5 | 🟡 En revisión (PR #14): sin el reloj de arena pequeño |
+| ↕ | El recorrido del scroll (toda la página) | 7 | 5 | ✅ Publicado (PR #14): sin el reloj de arena pequeño |
 
 ---
 
@@ -201,7 +201,7 @@
 | 2 · 21/11 | Scroll con inercia (solo con ratón o trackpad) y enlaces con deslizamiento suave ([6215ae2](https://github.com/elisavajoan/Projecte-Personal/commit/6215ae2), PR #1) | En el móvil y con «reducir movimiento», scroll normal | ✅ Merge |
 | 3 · 21/11 | Reloj de arena pequeño abajo a la derecha | Tapaba los textos de los referentes en el móvil | ❌ Se descarta |
 | 4 · 21/11 | El reloj pasa arriba a la izquierda, como un logo ([916fcb4](https://github.com/elisavajoan/Projecte-Personal/commit/916fcb4), PR #3) | Capturas al 0 %, 33 %, 66 % y 100 % del scroll | ✅ Merge |
-| 5 · 15/12 | Joan pide quitar el reloj de arena de arriba a la izquierda ([2179118](https://github.com/elisavajoan/Projecte-Personal/commit/2179118)) | Capturas del viaje y de la web sin el reloj | 🟡 [PR #14](https://github.com/elisavajoan/Projecte-Personal/pull/14), pendiente del Merge |
+| 5 · 15/12 | Joan pide quitar el reloj de arena de arriba a la izquierda ([2179118](https://github.com/elisavajoan/Projecte-Personal/commit/2179118)) | Capturas del viaje y de la web sin el reloj | ✅ [PR #14](https://github.com/elisavajoan/Projecte-Personal/pull/14) |
 
 **Dónde decides tú**
 - Scroll libre en lugar de imantado, y cabecera siempre fija.
@@ -242,7 +242,7 @@
 | 12 · 14/12 | Medida de fps | Con una imagen por casilla, 27–34 fps en el ordenador | Una línea de texto por fila y tono de gris: peor tramo 37 en el ordenador (el valle, 46) y 54 en el móvil (el valle, 56) |
 | 13 · 14/12 | Capturas | Hileras de caracteres iguales («33333»); la nube, demasiado uniforme y clara, tapaba el marcador y la cabecera | Mejor azar por casilla, más contraste y más agujeros, y sombra detrás del marcador y la cabecera |
 | 14 · 14/12 | Capturas en el móvil, con «reducir movimiento» y del paso a la portada | Se lee el pasillo; la portada sigue siendo la pantalla del final | ✅ [PR #13](https://github.com/elisavajoan/Projecte-Personal/pull/13) |
-| 15 · 15/12 | Joan pide quitar el título del principio y «Salta el viatge». El título solo queda para los lectores de pantalla y la cabecera del viaje queda vacía ([2179118](https://github.com/elisavajoan/Projecte-Personal/commit/2179118)) | Capturas del principio y del final del viaje y de la portada, en el ordenador, en el móvil y con «reducir movimiento» | 🟡 [PR #14](https://github.com/elisavajoan/Projecte-Personal/pull/14), pendiente del Merge |
+| 15 · 15/12 | Joan pide quitar el título del principio y «Salta el viatge». El título solo queda para los lectores de pantalla y la cabecera del viaje queda vacía ([2179118](https://github.com/elisavajoan/Projecte-Personal/commit/2179118)) | Capturas del principio y del final del viaje y de la portada, en el ordenador, en el móvil y con «reducir movimiento» | ✅ [PR #14](https://github.com/elisavajoan/Projecte-Personal/pull/14) |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.

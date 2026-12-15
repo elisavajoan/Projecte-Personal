@@ -160,7 +160,7 @@ Los tres trabajos tratan el mismo tema, el tiempo y los datos personales de Joan
 ## Estado
 | Clase | Entrega | Estado |
 |---|---|---|
-| Daniel | Web publicada | ✅ Publicada y al día (PR #1 a #13). Desde el 09/12, con el viaje y la web nueva; el espiral gira más y va más fluido (PR #10). La portada es la pantalla del final del viaje (PR #11). El viaje es un valle con relieve, como el del referente (PR #12). Desde el 14/12, el viaje es un pasillo escaneado como una nube de puntos (PR #13). En revisión: sin título al empezar, sin reloj pequeño y sin «Salta el viatge» (PR #14). Faltan por revisar los textos de las paradas. |
+| Daniel | Web publicada | ✅ Publicada y al día (PR #1 a #14). Desde el 09/12, con el viaje y la web nueva; el espiral gira más y va más fluido (PR #10). La portada es la pantalla del final del viaje (PR #11). El viaje es un valle con relieve, como el del referente (PR #12). Desde el 14/12, el viaje es un pasillo escaneado como una nube de puntos (PR #13). Desde el 15/12, sin título al empezar, sin reloj pequeño y sin «Salta el viatge» (PR #14). Faltan por revisar los textos de las paradas. |
 | Tona | Prototipo en Figma (WEB 1) | ✅ Secciones integradas y animadas, en Bricolage Grotesque. Hay que revisar los textos. |
 | Tona | Memoria | 🟡 Estructura propuesta. Falta el borrador y saber qué formato pide Tona. |
 | Iván | 1 · Datos (Shrub situation) | ✅ Hecha. No se toca. |
