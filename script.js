@@ -772,7 +772,7 @@
       g.fill();
     };
     g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-    const lado = Math.min(c.width, c.height) * 0.9;
+    const lado = Math.min(c.width, c.height) * 0.84;   // alrededor, un margen de cristal que se difumina
     if (nombre === 'Figma') {
       // Cinco piezas de 19 × 19 en una caja de 38 × 57
       const u = lado / 57, x0 = c.width / 2 - 19 * u, y0 = c.height / 2 - 28.5 * u, r = 9.5 * u, gap = 1.6 * u;
@@ -1433,7 +1433,13 @@
         for (let i = 0; i < CX; i++) {
           const k = j * CX + i;
           const aparece = suave(0, 0.6, ent * 1.5 - sd[4 * k + 3] * 0.5);
-          const a = aparece * (1 - suave(0.2, 1, sal));
+          // Los bordes del panel se difuminan, abajo más: así se funde con el camino. El cristal que
+          // rodea el logo se apaga antes; el logo, hacia sus bordes, y las letras del centro se quedan.
+          const u = (i + 0.5) / CX * 2 - 1, vv = (j + 0.5) / CY * 2 - 1;
+          const dist = Math.pow(Math.pow(Math.abs(u), 4) + Math.pow(Math.abs(vv) * (vv > 0 ? 1.25 : 1), 4), 0.25);
+          const enLogo = suave(0.1, 0.3, vals[k]);
+          const difumina = lerp(1 - suave(0.25, 1, dist), 1 - suave(0.42, 1.05, dist), enLogo);
+          const a = aparece * (1 - suave(0.2, 1, sal)) * difumina;
           if (a < 0.02) continue;
           const x0 = -w / 2 + i * tw + tw * hueco, x1 = x0 + tw * (1 - 2 * hueco);
           const y0 = -h / 2 + j * th + th * hueco, y1 = y0 + th * (1 - 2 * hueco);
@@ -1545,7 +1551,7 @@
       const de = clave === 'inici' ? -1 : st ? st.de : 2, a = clave === 'inici' ? 0.045 : st ? st.a : 2;
       const textos = $$('[data-vol]', el);
       if (!sinMovimiento) textos.forEach(prepararVuelo);
-      return { el, de, a, textos, visible: false, temporizador: 0 };
+      return { el, de, a, textos, visible: false, temporizador: 0, final: clave === 'final' };
     });
     function verParada(q, ver) {
       clearTimeout(q.temporizador);
@@ -1633,6 +1639,8 @@
 
     let pR = progreso(), zPrevia = m.camara(pR), velocidad = 0, avance = 0, salida = null;
     let enPantalla = true, corriendo = false, previo = 0, terminado = false;
+    const zPaisaje = m.camara(0.78);                  // el valle que se ve detrás del reloj
+    let tPaisaje = 0, alterno = false;
 
     function cuadro(ahora) {
       if (!enPantalla || terminado) { corriendo = false; return; }
@@ -1657,8 +1665,18 @@
       const conRaton = ahora - raton.t < 3000;
       par.x = lerp(par.x, conRaton ? (raton.x / window.innerWidth - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
       par.y = lerp(par.y, conRaton ? (raton.y / window.innerHeight - 0.5) * 2 : 0, 1 - Math.exp(-dt * 2));
-      const tapado = !salida && pantallaFinal && pantallaFinal.tapa();
-      if (!tapado) vista.pintar({ z, p: salida ? 2 : pR, ahora, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad, quieto: false });
+      // Detrás de la pantalla del reloj: el valle con el humo azul, con la cámara flotando despacio
+      const fondo = !salida && pantallaFinal ? pantallaFinal.fondo() : null;
+      if (fondo === 'paisaje') {
+        if (!tPaisaje) tPaisaje = ahora;
+        const zv = zPaisaje + 0.6 * Math.sin((ahora - tPaisaje) / 1000 * 0.05);
+        // El valle se mueve despacio: basta con pintarlo un cuadro de cada dos (el reloj va a todos)
+        alterno = !alterno;
+        if (alterno) vista.pintar({ z: zv, p: 2, ahora, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad: 0, quieto: false });
+      } else {
+        tPaisaje = 0;
+        if (fondo !== 'negro') vista.pintar({ z, p: salida ? 2 : pR, ahora, px: conRaton ? raton.x : -1e4, py: conRaton ? raton.y : -1e4, par, velocidad, quieto: false });
+      }
       if (!salida) { mostrarParadas(pR); marcador(z); }
       else if (!salida.hecha && ahora - salida.t0 >= (salida.final ? 650 : 950)) {
         salida.hecha = true;
@@ -1685,7 +1703,9 @@
       if (q === quietaPrevia) return;
       quietaPrevia = q;
       const z = m.camara(ancla);
-      vista.pintar({ z, p: ancla, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true });
+      // En el final, detrás del reloj, el valle (como con movimiento)
+      if (q.final) vista.pintar({ z: zPaisaje, p: 2, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true });
+      else vista.pintar({ z, p: ancla, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true });
       marcador(z);
     }
 
@@ -1961,7 +1981,14 @@
 
     // --- Rejilla de caracteres ---
     let cols = 0, filas = 0, cw = 8, ch = 16, dpr = 1, tam = 12;
-    let celdas, prof, brillo;                          // código de carácter de cada casilla, profundidad y opacidad (0-255)
+    let celdas, prof, brillo, tipo;                    // código de carácter de cada casilla, profundidad, opacidad (0-255) y si es texto (1)
+    // El reloj es blanco con las sombras azuladas: los caracteres finos (las sombras) van en azul, los
+    // del medio en azul claro y los densos (la luz) en blanco. Los textos, siempre en blanco.
+    let atlasClaro = null, atlasAzul = null;
+    const tonoDe = new Uint8Array(65536);
+    for (let i = 1; i < RAMPA_ESCENA.length; i++) tonoDe[RAMPA_ESCENA.charCodeAt(i)] = i <= 7 ? 2 : i <= 12 ? 1 : 0;
+    // Detrás se ve el viaje (el valle y el humo azul) bajo un velo negro, para que el reloj se lea
+    const VELO = 0.5;
     let rejilla = null;
     let atlas = null;                                  // todos los caracteres en una sola imagen
 
@@ -1978,27 +2005,34 @@
       celdas = new Uint16Array(cols * filas);
       prof = new Float32Array(cols * filas);
       brillo = new Uint8Array(cols * filas).fill(255);
+      tipo = new Uint8Array(cols * filas);
       rejilla = { cols, filas, cw, ch, celdas, prof };
       const w = Math.max(1, Math.round(cw * dpr)), h = Math.max(1, Math.round(ch * dpr));
-      atlas = crearAtlas(w, h, (c, x, y, cod) => {
-        c.fillStyle = '#fff';
+      const letra = color => (c, x, y, cod) => {
+        c.fillStyle = color;
         c.font = `500 ${tam * dpr}px ${FUENTE_MOSAICO}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.fillText(String.fromCharCode(cod), x + w / 2, y + h / 2 + h * 0.04);
-      });
+      };
+      atlas = crearAtlas(w, h, letra('#fff'));
+      atlasClaro = crearAtlas(w, h, letra(AZUL_CLARO));
+      atlasAzul = crearAtlas(w, h, letra(AZULES[2]));
     }
 
-    // Copia un carácter del atlas a su casilla
+    // Copia un carácter del atlas a su casilla (los textos en blanco; el reloj, con las sombras azuladas)
     function pintarCaracter(cod, c, f) {
-      const [sx, sy] = atlas.hueco(cod, cod);
-      ctx.drawImage(atlas.lienzo, sx, sy, atlas.w, atlas.h, Math.round(c * cw * dpr), Math.round(f * ch * dpr), atlas.w, atlas.h);
+      const tono = tipo[f * cols + c] ? 0 : tonoDe[cod];
+      const at = tono === 2 ? atlasAzul : tono === 1 ? atlasClaro : atlas;
+      const [sx, sy] = at.hueco(cod, cod);
+      ctx.drawImage(at.lienzo, sx, sy, at.w, at.h, Math.round(c * cw * dpr), Math.round(f * ch * dpr), at.w, at.h);
     }
 
     // --- La figura: el reloj de arena (ver crearRelojArena) ---
     const reloj = crearRelojArena(170, 320, 36);
     function figura(forma, giro, inclina) {
       brillo.fill(255);
+      tipo.fill(0);
       reloj.dibujar(rejilla, forma, giro, inclina);
     }
 
@@ -2010,6 +2044,7 @@
         const letra = texto[i];
         if (letra === ' ') { celdas[fila * cols + c] = 0; continue; }
         brillo[fila * cols + c] = 255;
+        tipo[fila * cols + c] = 1;
         // las letras aparecen entre ruido y se asientan una tras otra
         const edad = (t - retraso - i * 28) / 380;
         const cod = edad >= 1 ? letra.charCodeAt(0)
@@ -2064,7 +2099,7 @@
 
       // La barra llena (el viaje está completo), los textos y el aviso
       const barra = Math.round(suaveSalida(t / DUR_BARRA) * Math.min(40, cols * 0.3));
-      for (let i = 0; i < barra; i++) { celdas[i] = 61; brillo[i] = 255; }           // «=»
+      for (let i = 0; i < barra; i++) { celdas[i] = 61; brillo[i] = 255; tipo[i] = 1; }   // «=»
       escribir('LES HORES EN EL DISSENY', 1, 0, t, 200);
       const hora = new Date();
       const textoHora = `${formato2(hora.getHours())}:${formato2(hora.getMinutes())}:${formato2(hora.getSeconds())}`;
@@ -2084,8 +2119,12 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, lienzo.width, lienzo.height);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, Math.round(yFrente * ch * dpr), lienzo.width, lienzo.height);   // el negro tapa lo que aún no ha llegado
+      // Al aparecer, negro del todo (mientras el viaje pasa al valle) y después se aclara hasta el velo.
+      // Al salir, vuelve a negro: debajo de la cascada ya no está el valle sino la portada.
+      const velo = fase === 'saliendo' ? Math.min(1, VELO + (ahora - tClic) / 250)
+        : t < 700 ? 1 : Math.max(VELO, 1 - (t - 700) / 900 * (1 - VELO));
+      ctx.fillStyle = `rgba(0, 0, 0, ${velo})`;
+      ctx.fillRect(0, Math.round(yFrente * ch * dpr), lienzo.width, lienzo.height);   // lo que aún no ha llegado
       let alfaActual = 255;
       for (let f = 0; f < filas; f++) {
         const d = frente - f;                              // cuánto ha pasado el frente por esta fila
@@ -2115,7 +2154,8 @@
       escribir('LES HORES EN EL DISSENY', 1, 0, 1e6);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      ctx.fillStyle = `rgba(0, 0, 0, ${VELO})`; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
       for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
         const cod = celdas[f * cols + c];
         if (cod && cod !== 32) {
@@ -2133,6 +2173,7 @@
     function terminar() {
       fase = 'oculta';
       raiz.classList.remove('visible');
+      document.documentElement.classList.remove('con-reloj');
       cascada = null;
     }
 
@@ -2141,6 +2182,7 @@
       medir();
       fase = 'lista';
       raiz.classList.add('visible');
+      document.documentElement.classList.add('con-reloj');   // el marcador y la regla del viaje se esconden
       boton.disabled = false;
       boton.focus({ preventScroll: true });
       if (sinMovimiento) { pintarQuieto(); return; }
@@ -2154,6 +2196,7 @@
       fase = 'oculta';
       boton.disabled = true;
       raiz.classList.remove('visible');
+      document.documentElement.classList.remove('con-reloj');
     }
 
     function entrar() {
@@ -2178,10 +2221,12 @@
       if (sinMovimiento) pintarQuieto();
     });
 
-    // Cuando la pantalla ya está del todo encima (es opaca), el viaje de detrás no hace falta pintarlo
-    const tapa = () => fase === 'lista' && performance.now() - t0 > 700;
+    // Qué tiene que pintar el viaje detrás: nada mientras la pantalla es negra del todo ('negro') y,
+    // después, el valle con el humo ('paisaje'). Con «reducir movimiento», el valle desde el principio.
+    const fondo = () => fase !== 'lista' ? null
+      : sinMovimiento || performance.now() - t0 > 700 ? 'paisaje' : 'negro';
 
-    return { mostrar, ocultar, tapa };
+    return { mostrar, ocultar, fondo };
   }
 
   /* ---------- 3c. Hora en directo del pie (como el reloj de aino.agency) ---------- */

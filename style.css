@@ -459,6 +459,10 @@ body {
 /* Al principio, el marcador no se ve: el título ocupa su sitio */
 .viatge.al-inici .viatge__marcador,
 .viatge.al-inici .viatge__estat { opacity: 0; }
+/* Con la pantalla del reloj encima (deja ver el valle), el marcador, el aviso y la regla se esconden */
+.con-reloj .viatge__marcador,
+.con-reloj .viatge__estat,
+.con-reloj .viatge__progres { opacity: 0; }
 .viatge__marcador,
 .viatge__estat { transition: opacity .5s ease; }
 .parada__petit {

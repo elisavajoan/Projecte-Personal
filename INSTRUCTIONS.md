@@ -161,6 +161,23 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Panel difuminado y pantalla del reloj integrada
+
+QUIERO: «quiero que los bordes del cuadrado de los programas se difuminen con el camino para que quede mejor integrado», «quiero que la pantalla final del viaje donde aparece el reloj tenga la misma estetica que el viaje es decir intenta integrarlo i que no sea como si fuese otra web, usa el humo azul i el paisaje» y «quiero que las sombras que tiene el reloj sean con toques azulado, no completamente azul».
+
+SERÁ BUENO SI:
+- El panel de cada programa no tiene bordes duros: se apaga hacia fuera y, abajo, se funde con el camino; el logo sigue leyéndose.
+- La pantalla del reloj parece parte del viaje: detrás se ven el valle y el humo azul, y no hay un corte a negro.
+- El reloj es blanco con toques azules en las sombras, no todo azul.
+- Los textos de la pantalla se leen y el marcador del viaje no se mezcla con ellos.
+
+NO SIRVE SI:
+- El valle de detrás no deja leer el reloj o los textos.
+- Al clicar, la cascada ya no descubre la web.
+- Va a tirones.
+
+LO SABRÉ PORQUE: capturo los paneles y la pantalla del reloj en el ordenador, en el móvil y con «reducir movimiento», clico para entrar en la web y mido los fps.
+
 ## 15/12 · Logos en los paneles y humo azul
 
 QUIERO: «haz que las pantallas que se forman con cuadrados i signos formen el logo de de cada programa del que pones las horas, i usa el azul electrico para el humo».
