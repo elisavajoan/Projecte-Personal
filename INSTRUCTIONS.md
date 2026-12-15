@@ -161,6 +161,22 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El reloj de arena, más realista
+
+QUIERO: «vuelve al reloj de arena de antes pero hazlo más realista a un reloj de arena porque ahora mismo no se entiende del todo».
+
+SERÁ BUENO SI:
+- Se reconoce de un vistazo como un reloj de arena: base, tapa, columnas, el cristal con dos ampollas y el cuello, y la arena.
+- La arena se mueve: baja arriba, crece abajo, cae por el cuello y, cuando se acaba, el reloj da la vuelta.
+- Sigue hecho de caracteres, en 3D, dentro del camino y con muy poco azul.
+- Al clicar, se entra en la web sin corte, como antes.
+
+NO SIRVE SI:
+- El túnel o el humo de detrás no dejan ver la forma.
+- Va mucho más lento que el reloj de pared.
+
+LO SABRÉ PORQUE: capturo el reloj a lo lejos, de cerca y mientras cae la arena y da la vuelta, en el ordenador, en retina, en el móvil y con «reducir movimiento», clico para entrar en la web y mido los fps con el mismo script.
+
 ## 15/12 · El reloj dentro del viaje y el valle duplicado
 
 QUIERO: «quiero que sea todo junto que no cambies de pamntalla que este integrado en el camino, i se vea a la lejania despues de pasar por la pantalla de 270 dies sense parar dia i nit. suaviza mucho más el azul en el reloj de arena, que no tenga tanto protagonismo», «También me gustaría que el camino, desde el principio, no fuese como un valle, sino que fuese un valle, pero como que duplicásemos el valle arriba y estuviese girado, ¿sabes? Como que crease esta forma de tubo, pero sin ser un tubo, o sea, usando las formas que tiene el valle normal, ¿sabes? O sea, sería como poner el valle arriba y girarlo, para que quede como un túnel, pero con la forma del valle.» y «cambia el reloj de arena por uno asi i le aplicas nuestro estilo» (con una imagen: un reloj de pared azul con números romanos, un anillo de marcas con triángulos, manchas de humo y una persona cayendo en medio) y «que sea 3d i con animaciones».

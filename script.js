@@ -8,8 +8,8 @@
    3. El viaje, calcado de The state of the gallery (Mesh 3D): un valle de humo
       hecho de caracteres azules (donde ellos usan el verde), con el mismo valle girado encima,
       polvo, ondas y un túnel en espiral al final; por el fondo van las 6.486 horas, un carácter
-      por hora, y se recorre con el scroll (canvas). Al fondo del túnel, el reloj (un reloj de
-      pared en 3D) y la entrada a la web
+      por hora, y se recorre con el scroll (canvas). Al fondo del túnel, el reloj de arena (en 3D,
+      hecho de caracteres, con la arena cayendo) y la entrada a la web
    4. Arranque: datos, modo (viaje o web) y aparición al entrar en pantalla
    ========================================================= */
 
@@ -669,8 +669,8 @@
      cada programa es un panel de cuadraditos que entra girando y se deshace al salir, y al final
      se entra en un túnel en espiral. Desde el 15/12, el valle tiene una copia de sí mismo arriba,
      girada: el camino es como un túnel con la forma del valle. Al fondo del túnel espera el reloj
-     (un reloj de pared en 3D, desde el 15/12 en lugar del de arena), que se ve venir de lejos; al
-     clicar, la cámara lo atraviesa hasta el cartel
+     de arena (en 3D y hecho de caracteres: base, tapa, columnas, cristal y la arena cayendo), que se
+     ve venir de lejos; al clicar, la cámara lo atraviesa hasta el cartel
      «La Importància Del Temps», que es la portada de la web. */
 
   const SEP = 0.25;                                  // distancia entre un día (fila de 24 horas) y el siguiente
@@ -985,7 +985,7 @@
       polvo.s[k] = azar();
     }
 
-    const reloj = crearRelojPared();                  // el reloj del fondo del túnel
+    const reloj = crearRelojDeArena();                // el reloj de arena del fondo del túnel
     mundo = { N, dias, largo, letra, brillo, bacheX, altoHora, tramos, estaciones, cartel, terreno, tunel, polvo, camara, enScroll, cartelZ, zTunel, zReloj, zPortada, reloj };
     return mundo;
   }
@@ -1016,40 +1016,13 @@
     const clics = [];
     const estado = new Map();                         // cómo va la animación de cada parada
     let previo = 0;
-    // El reloj del fondo del túnel: se calcula antes que el humo (sus anillos lo encienden) y se pinta al
-    // final, por encima. buf: las cifras (X, Y, dz, alfa, tamaño, carácter); motas: el humo (X, Y, dz, alfa, tamaño)
-    const RR = { n: 0, buf: null, nm: 0, motas: null, disco: false };
+    // El reloj de arena del fondo del túnel: se calcula antes que el humo (la arena lo enciende) y se pinta
+    // al final, de lejos a cerca. buf: sus puntos (X, Y, dz, alfa, tamaño, carácter, tipo)
+    const RR = { n: 0, buf: null, orden: null, aura: false };
     const LUZ_R = (() => { const v = [-0.45, 0.6, -0.65]; const n = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / n); })();
-    let tReloj = 0;                                   // el tiempo del reloj (el ratón lo acelera)
-    // La esfera del reloj (el canto; y la cara: los números, las marcas y los triángulos) no cambia: se
-    // dibuja una sola vez, con sus cifras, en dos imágenes, y en cada cuadro se colocan en el espacio.
-    // Así cuesta como pintar dos imágenes, y no miles de cifras.
-    // Las imágenes tienen el tamaño con el que se ve el reloj al final del camino.
-    let esfera = null;
-    function crearEsfera(Rw) {
-      const R = m.reloj, T = Math.round(Math.max(400, Math.min(1600, 2 * Rw * F / 3.2 * dpr))), RT = T / 2 * 0.97, tam = 0.026 * RT;
-      const capa = () => {
-        const c = document.createElement('canvas');
-        c.width = c.height = T;
-        const g = c.getContext('2d');
-        g.font = `500 ${tam}px ${FUENTE_MOSAICO}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        return [c, g];
-      };
-      const [cara, gc] = capa(), [canto, gk] = capa();
-      const marcas = Array.from({ length: 60 }, () => []);      // las marcas de los segundos, para encenderlas
-      for (let k = 0; k < R.inicioPersona; k++) {
-        const c = R.clase[k], x = T / 2 + R.p[3 * k] * RT, y = T / 2 - R.p[3 * k + 1] * RT;
-        const v = c === 2 ? 0.42 : 0.92 * R.brillo[k];
-        if (c === 2) marcas[R.dato[k]].push(x, y, R.letra[k]);
-        // el canto va en las dos imágenes: en la de la cara es el borde de delante
-        for (const g of c === 0 ? [gc, gk] : [gc]) {
-          g.globalAlpha = v;
-          g.fillStyle = v < 0.5 ? TONOS_RELOJ[1] : TONOS_RELOJ[0];
-          g.fillText(String.fromCharCode(R.letra[k]), x, y);
-        }
-      }
-      esfera = { cara, canto, T, RT, tam, marcas, clave: dpr + '·' + F };
-    }
+    // Entre la luz y la cámara: donde el cristal la refleja
+    const MEDIO_R = (() => { const v = [LUZ_R[0], LUZ_R[1], LUZ_R[2] - 1]; const n = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / n); })();
+    let tReloj = 0, giroReloj = 0.5;                  // el tiempo de la arena y el giro del reloj (el ratón los acelera)
     // Giros en 3D (matrices de 3 × 3, por filas)
     const rotX = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
     const rotY = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
@@ -1160,8 +1133,25 @@
       humo.v.fill(0);
       const cols = G.cols, filas = G.filas, hw = humo.w;
 
+      // El reloj de arena del fondo del túnel (se dibuja en «2b» y «10»). Detrás de él, el túnel y su humo
+      // se apagan en un óvalo (ver «sembrar» y «5»): así el reloj se lee y el azul no lo llena.
+      const dzR = m.zReloj - cz, sR = movil ? 1.1 : 0.74;      // sR: lo que mide en el mundo cada unidad del reloj
+      // (aparece a lo lejos justo después de «270 dies», cuando se ve el final del túnel)
+      const alfaReloj = dzR > 0.3 && dzR < VISTA ? suave(VISTA - 1, VISTA - 4.5, dzR) * suave(0.3, 1.6, dzR) : 0;
+      RR.n = 0; RR.aura = false;
+      if (alfaReloj > 0.03) {
+        const inv0 = F / dzR, [Xc, Yc] = proyectar(ejeX(m.zReloj), ejeY(m.zReloj) - 0.1, dzR);
+        Object.assign(RR, { aura: true, dz: dzR, Xc, Yc, ax: 1.05 * sR * inv0, ay: 1.4 * sR * inv0 });
+      }
+      const apagaReloj = (X, Y, dz) => {                         // 1 lejos del reloj; menos detrás de él
+        if (!RR.aura || dz < RR.dz - 0.3) return 1;
+        const dx = (X - RR.Xc) / RR.ax, dy = (Y - RR.Yc) / RR.ay;
+        return suave(0.35, 1, dx * dx + dy * dy);
+      };
+
       // Escribe un punto en la rejilla (la casilla se queda con el más cercano) y en el humo
       const sembrar = (X, Y, dz, luz, rx, ry, k, luzHumo = luz) => {
+        if (RR.aura) luzHumo *= apagaReloj(X, Y, dz);
         const hx = Math.floor(X / humo.cx), hy = Math.floor(Y / humo.cy);
         if (hx >= 0 && hx < hw && hy >= 0 && hy < humo.h) humo.v[hy * hw + hx] += luzHumo;
         const col = Math.floor(X / G.cw), fil = Math.floor(Y / G.ch);
@@ -1259,93 +1249,110 @@
         }
       }
 
-      // 2b · El reloj del fondo del túnel (ver crearRelojPared). Se ve venir de lejos, pequeño y apagado,
-      // y crece al acercarse. Se mece despacio y el ratón lo gira y lo inclina; la persona cae dando
-      // vueltas, los anillos de humo giran y las marcas se encienden con los segundos. Al atravesarlo
-      // (al entrar en la web) se deshace.
-      const dzR = m.zReloj - cz;
-      // (aparece a lo lejos justo después de «270 dies», cuando se ve el final del túnel)
-      const alfaReloj = dzR > 0.3 && dzR < VISTA ? suave(VISTA - 1, VISTA - 4.5, dzR) * suave(0.3, 1.6, dzR) : 0;
-      const conReloj = alfaReloj > 0.03;
-      RR.n = 0; RR.nm = 0; RR.disco = false; RR.capas = null;
-      if (conReloj) {
-        const R = m.reloj, Rw = movil ? 1.5 : 1.1;                // el radio del reloj en el mundo
-        if (!e.quieto) tReloj += dt * (1 + 0.8 * Math.abs(e.par.x));
-        const tt = e.quieto ? 0 : tReloj;
-        const S = mult(rotX(e.quieto ? 0.12 : 0.12 * Math.sin(tt * 0.21 + 1) + 0.3 * e.par.y),
-          rotY(e.quieto ? 0.35 : 0.3 * Math.sin(tt * 0.27) + 0.45 * e.par.x));
-        const Fp = mult(S, mult(rotZ(0.3 - tt * 0.32), rotY(0.5 * Math.sin(tt * 0.45))));   // la persona cae dando vueltas
-        const miembros = [null, rotZ(0.35 * Math.sin(tt * 1.7)), rotZ(0.4 * Math.sin(tt * 1.5 + 2)),
-          rotZ(0.28 * Math.sin(tt * 1.2 + 1)), rotZ(0.3 * Math.sin(tt * 1.35 + 4))];
-        const ahoraR = new Date();
-        const seg = e.quieto ? 0 : ahoraR.getSeconds() + ahoraR.getMilliseconds() / 1000;
-        const cx0 = ejeX(m.zReloj), cy0 = ejeY(m.zReloj) - 0.1, zR = m.zReloj;
-        // La esfera (ver crearEsfera) es plana: en cada cuadro basta con saber dónde caen, en pantalla, su
-        // centro y sus dos ejes, a la altura de la cara y del canto (delante y detrás). Y tapa lo que hay
-        // detrás (el túnel), como la de un reloj de verdad.
-        RR.alfaEsfera = alfaReloj * suave(0.9, 1.8, dzR);
-        RR.capas = null;
-        if (RR.alfaEsfera > 0.02) {
-          const capa = z => {
-            const punto3 = (x, y) => proyectar(cx0 + (S[0] * x + S[1] * y + S[2] * z) * Rw, cy0 - (S[3] * x + S[4] * y + S[5] * z) * Rw, dzR + (S[6] * x + S[7] * y + S[8] * z) * Rw);
-            const [Xc, Yc] = punto3(0, 0), [Xa, Ya] = punto3(1, 0), [Xb, Yb] = punto3(-1, 0), [Xd, Yd] = punto3(0, 1), [Xe, Ye] = punto3(0, -1);
-            return [(Xa - Xb) / 2, (Ya - Yb) / 2, (Xd - Xe) / 2, (Yd - Ye) / 2, Xc, Yc];
-          };
-          RR.capas = [capa(0.1), capa(R.cara)];
-          const [ax, ay, bx, by, Xc, Yc] = RR.capas[1], det = ax * by - ay * bx;
-          if (Math.abs(det) > 1) Object.assign(RR, { disco: true, Xc, Yc, i00: by / det, i01: -bx / det, i10: -ay / det, i11: ax / det });
-          RR.seg = seg; RR.Rw = Rw;
+      // 2b · El reloj de arena del fondo del túnel (ver crearRelojDeArena). Se ve venir de lejos, pequeño y
+      // apagado, y crece al acercarse. Gira despacio sobre sí mismo (el ratón lo acelera y lo inclina), la
+      // arena cae y, cuando se acaba, el reloj da la vuelta. Al atravesarlo (al entrar en la web) se deshace.
+      if (alfaReloj > 0.03) {
+        const R = m.reloj;
+        if (!RR.buf) RR.buf = new Float32Array((R.n + 8000) * 7);
+        const buf = RR.buf, cap = buf.length / 7;
+        if (!e.quieto) {
+          tReloj += dt;
+          giroReloj += dt * (0.28 + 0.9 * e.par.x);
         }
-        const pesoHumo = 0.02 * alfaReloj * Math.min(1, (3.2 / dzR) * (3.2 / dzR));
-        const alHumo = (X, Y, ph) => {                            // enciende el humo azul
+        // La arena tarda CAE segundos en caer; después, el reloj da la vuelta en GIRA segundos (media vuelta
+        // sobre sí mismo: queda igual que al principio, con la arena arriba)
+        const CAE = 40, GIRA = 1.8, fase = e.quieto ? 0 : tReloj % (CAE + GIRA);
+        const arena = e.quieto ? 0.45 : Math.min(1, fase / CAE);
+        const vuelta = fase > CAE ? suave(0, 1, (fase - CAE) / GIRA) * Math.PI : 0;
+        const M = mult(rotX(e.quieto ? -0.2 : -0.2 - 0.18 * e.par.y), mult(rotY(e.quieto ? 0.5 : giroReloj), rotZ(vuelta)));
+        const cx0 = ejeX(m.zReloj), cy0 = ejeY(m.zReloj) - 0.1, zR = m.zReloj;
+        const pesoHumo = (movil ? 0.01 : 0.022) * alfaReloj * Math.min(1, (3.2 / dzR) * (3.2 / dzR));
+        const alHumo = (X, Y, ph) => {                            // la arena enciende un poco el humo azul
           const hx = Math.floor(X / humo.cx), hy = Math.floor(Y / humo.cy);
           if (hx >= 0 && hx < hw && hy >= 0 && hy < humo.h) humo.v[hy * hw + hx] += ph;
         };
-        const ps = R.p, ns = R.nrm, da = R.dato, le = R.letra;
-        if (!RR.buf) { RR.buf = new Float32Array(R.n * 6); RR.motas = new Float32Array(R.humo.n * 5); }
-        const buf = RR.buf, motas = RR.motas;
-        RR.n = 0;
-        // La persona, punto a punto: cada brazo y cada pierna gira desde su raíz, y todo el cuerpo da
-        // vueltas. De lejos es pequeña: basta con una parte de los puntos (y cada cifra, algo mayor).
-        const paso = Math.max(1, Math.min(4, Math.floor(dzR / 3.6))), tamCifra = 0.029 * (0.6 + 0.4 * paso) * Rw * F;
-        for (let k = R.inicioPersona; k < R.n; k += paso) {
-          const o = 3 * k, parte = da[k];
-          let x = ps[o], y = ps[o + 1], z = ps[o + 2], nx = ns[o], ny = ns[o + 1], nz = ns[o + 2];
-          if (parte) {
-            const L = miembros[parte], r0 = R.raices[parte];
-            const lx = x - r0[0], ly = y - r0[1], lz = z - r0[2];
-            x = r0[0] + L[0] * lx + L[1] * ly + L[2] * lz;
-            y = r0[1] + L[3] * lx + L[4] * ly + L[5] * lz;
-            z = r0[2] + L[6] * lx + L[7] * ly + L[8] * lz;
-            const mx = L[0] * nx + L[1] * ny + L[2] * nz, my = L[3] * nx + L[4] * ny + L[5] * nz;
-            nz = L[6] * nx + L[7] * ny + L[8] * nz; nx = mx; ny = my;
-          }
-          const M = Fp, NZ = M[6] * nx + M[7] * ny + M[8] * nz;
-          if (NZ > 0.2) continue;                                   // de espaldas: no se ve
-          const X3 = M[0] * x + M[1] * y + M[2] * z, Y3 = M[3] * x + M[4] * y + M[5] * z, Z3 = M[6] * x + M[7] * y + M[8] * z;
-          const dz = zR + Z3 * Rw - cz;
-          if (dz < CERCA) continue;
-          const [X, Y] = proyectar(cx0 + X3 * Rw, cy0 - Y3 * Rw, dz);
-          if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue;
+        // Un punto del reloj (x, y, z y su normal, en sus medidas). tipo: 0 = madera, 1 = cristal, 2 = arena, 3 = el hilo
+        const poner = (x, y, z, nx, ny, nz, tipo, c, tam) => {
+          if (RR.n >= cap) return;
+          const NZ = M[6] * nx + M[7] * ny + M[8] * nz;
+          if ((tipo === 0 || tipo === 2) && NZ > 0.25) return;    // de espaldas: no se ve (el cristal sí, es transparente)
+          const Z3 = M[6] * x + M[7] * y + M[8] * z, dz = zR + Z3 * sR - cz;
+          if (dz < CERCA) return;
+          const [X, Y] = proyectar(cx0 + (M[0] * x + M[1] * y + M[2] * z) * sR, cy0 - (M[3] * x + M[4] * y + M[5] * z) * sR, dz);
+          if (X < -30 || X > W + 30 || Y < -30 || Y > H + 30) return;
           const NX = M[0] * nx + M[1] * ny + M[2] * nz, NY = M[3] * nx + M[4] * ny + M[5] * nz;
-          const luz = NX * LUZ_R[0] + NY * LUZ_R[1] + NZ * LUZ_R[2];
-          const v = 0.32 + 0.18 * Math.max(0, -NZ) + 0.55 * Math.max(0, luz);
-          alHumo(X, Y, pesoHumo * 0.25);
-          const o6 = 6 * RR.n++;
-          buf[o6] = X; buf[o6 + 1] = Y; buf[o6 + 2] = dz; buf[o6 + 3] = alfaReloj * v;
-          buf[o6 + 4] = Math.min(40, tamCifra / dz); buf[o6 + 5] = le[k];
+          let a;
+          if (tipo === 1) {
+            const borde = 1 - Math.abs(NZ), refleja = Math.max(0, NX * MEDIO_R[0] + NY * MEDIO_R[1] + NZ * MEDIO_R[2]);
+            a = (0.02 + 0.55 * borde * borde * borde + 0.8 * Math.pow(refleja, 28)) * (NZ > 0 ? 0.45 : 1);
+          } else {
+            const luz = Math.max(0, NX * LUZ_R[0] + NY * LUZ_R[1] + NZ * LUZ_R[2]);
+            if (tipo === 0) a = 0.28 + 0.72 * luz;
+            else if (tipo === 2) { a = 0.45 + 0.55 * luz; alHumo(X, Y, pesoHumo); }
+            else { a = 0.9; alHumo(X, Y, pesoHumo * 5); }
+          }
+          a *= alfaReloj;
+          if (a < 0.035) return;
+          const o = 7 * RR.n++;
+          buf[o] = X; buf[o + 1] = Y; buf[o + 2] = dz; buf[o + 3] = a;
+          buf[o + 4] = Math.min(40, tam * sR * F / dz); buf[o + 5] = c; buf[o + 6] = tipo;
+        };
+        const paso = Math.max(1, Math.min(3, Math.floor(dzR / 4)));   // de lejos, menos puntos (y algo mayores)
+        const grande = 0.7 + 0.3 * paso;
+        // La madera y el cristal
+        const ps = R.p, ns = R.nrm, cl = R.clase, le = R.letra;
+        for (let k = 0; k < R.n; k += paso) {
+          const o = 3 * k, c = cl[k];
+          poner(ps[o], ps[o + 1], ps[o + 2], ns[o], ns[o + 1], ns[o + 2], c, le[k], c === 1 ? 0.0085 * grande : 0.052 * grande);
         }
-        // Los anillos de humo: encienden el humo azul y dejan motas, como la trama de la referencia
-        const HU = R.humo.d, tamMota = Math.max(1, Math.min(3, 0.006 * Rw * F / dzR));
-        for (let k = 0; k < R.humo.n; k++) {
-          const o = 5 * k, r = HU[o], ang = HU[o + 1] + HU[o + 2] * tt, zl = HU[o + 3];
-          const x = r * Math.cos(ang), y = r * Math.sin(ang);
-          const dz = zR + (S[6] * x + S[7] * y + S[8] * zl) * Rw - cz;
-          if (dz < CERCA) continue;
-          const [X, Y] = proyectar(cx0 + (S[0] * x + S[1] * y + S[2] * zl) * Rw, cy0 - (S[3] * x + S[4] * y + S[5] * zl) * Rw, dz);
-          alHumo(X, Y, pesoHumo * 42);
-          const o5 = 5 * RR.nm++;
-          motas[o5] = X; motas[o5 + 1] = Y; motas[o5 + 2] = dz; motas[o5 + 3] = alfaReloj * (0.18 + 0.4 * HU[o + 4]); motas[o5 + 4] = tamMota;
+        // La arena: hecha de cifras (las horas), por dentro del cristal
+        const A = R.alto, rad = R.radio, FILAS = 28, VUELTA = 48;
+        const cifra = (i, j, l) => 48 + ((Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(l, 83492791)) >>> 0) % 10;
+        const nivelArriba = 0.8 * (1 - arena);                         // hasta dónde llega arriba (t; 0 = vacía)
+        const nivelAbajo = 1 - 0.8 * Math.pow(arena, 0.85);            // y abajo (t; 1 = vacía)
+        const tamArena = 0.046 * grande;
+        for (let i = 1; i <= FILAS; i += paso) {
+          const t = i / FILAS, r = 0.93 * rad(t), dr = 0.93 * R.pendiente(t) / A, nl = Math.hypot(1, dr);
+          for (const lado of [1, -1]) {
+            if (lado > 0 ? t > nivelArriba : t < nivelAbajo) continue;
+            for (let j = 0; j < VUELTA; j += paso) {
+              const ang = (j + (i % 2) * 0.5) / VUELTA * TAU, c = Math.cos(ang), sn = Math.sin(ang);
+              poner(c * r, lado * t * A, sn * r, c / nl, -lado * dr / nl, sn / nl, 2, cifra(i, j, lado), tamArena);
+            }
+          }
+        }
+        // Arriba, la superficie de la arena, con un hoyo en medio (por donde se va)
+        if (nivelArriba > 0.03) {
+          const y0 = nivelArriba * A, R0 = 0.93 * rad(nivelArriba);
+          for (let k = 0; k <= 6; k += paso) {
+            const rho = R0 * k / 6, n = Math.max(1, Math.round(TAU * rho / 0.045));
+            for (let j = 0; j < n; j++) {
+              const ang = (j + (k % 2) * 0.5) / n * TAU;
+              poner(Math.cos(ang) * rho, y0 - 0.12 * R0 * (1 - k / 6), Math.sin(ang) * rho, 0, 1, 0, 2, cifra(k, j, 3), tamArena);
+            }
+          }
+        }
+        // Abajo, el montón de arena que crece
+        let cima = -A;
+        if (nivelAbajo < 0.985) {
+          const yB = -nivelAbajo * A, RB = 0.93 * rad(nivelAbajo), h = Math.min(0.32 * RB, 0.05 + 0.5 * arena * RB), nl = Math.hypot(h, RB);
+          cima = yB + h;
+          for (let k = 0; k <= 6; k += paso) {
+            const rho = RB * (1 - k / 6), n = Math.max(1, Math.round(TAU * rho / 0.045));
+            for (let j = 0; j < n; j++) {
+              const ang = (j + (k % 2) * 0.5) / n * TAU, c = Math.cos(ang), sn = Math.sin(ang);
+              poner(c * rho, yB + h * k / 6, sn * rho, c * h / nl, RB / nl, sn * h / nl, 2, cifra(k, j, 4), tamArena);
+            }
+          }
+        }
+        // El hilo de arena que cae por el cuello (mientras queda arena y el reloj no está dando la vuelta)
+        if (!vuelta && arena > 0.002 && arena < 0.995) {
+          const sep = 0.028, baja = e.quieto ? 0 : (tReloj * 1.8) % sep;
+          for (let y = -baja; y > cima; y -= sep) {
+            const k = Math.round(y / sep);
+            poner((((k * 37) % 7) - 3) * 0.0015, y, 0, 0, 0, -1, 3, ':|.!'.charCodeAt((k + 4096) % 4), 0.034);
+          }
         }
       }
 
@@ -1422,12 +1429,11 @@
         const hy = Math.min(hh - 1, Math.floor((f + 0.5) * G.ch / humo.cy));
         for (let cc = 0, q = f * cols; cc < cols; cc++, q++) {
           const ra = e.quieto ? 0 : rastro[hy * hw + Math.min(hw - 1, Math.floor((cc + 0.5) * G.cw / humo.cx))];
-          if (RR.disco && G.prof[q] > dzR - 0.2) {                 // detrás de la esfera del reloj: no se ve
-            const dx = (cc + 0.5) * G.cw - RR.Xc, dy = (f + 0.5) * G.ch - RR.Yc;
-            const a = RR.i00 * dx + RR.i01 * dy, b = RR.i10 * dx + RR.i11 * dy;
-            if (a * a + b * b < 0.92) continue;
-          }
           let l = G.luz[q] * G.vineta[q];
+          if (RR.aura && G.prof[q] > dzR - 0.3) {                  // detrás del reloj de arena, el túnel se apaga
+            const dx = ((cc + 0.5) * G.cw - RR.Xc) / RR.ax, dy = ((f + 0.5) * G.ch - RR.Yc) / RR.ay;
+            l *= suave(0.35, 1, dx * dx + dy * dy);
+          }
           if (ra > 0.05 && l > 0.04) l += ra * 0.6;
           if (l < 0.1) continue;
           const nivel = l < 0.2 ? 0 : l < 0.36 ? 1 : l < 0.6 ? 2 : 3;
@@ -1534,41 +1540,28 @@
         for (let k = 0; k < C.n; k++) dibujar(ox + C.pts[2 * k] * C.ancho, oy + C.pts[2 * k + 1] * C.ancho, m.cartelZ, C.tam, C.g[k], brilloCartel, -1);
       }
 
-      // 10 · El reloj (ver «2b»): las motas de humo, azules; el canto de detrás; la cara (con el canto de
-      // delante y las marcas de los últimos segundos encendidas); y la persona, con cifras blancas donde
-      // le da la luz y de un azul muy pálido en la sombra
-      ctx.fillStyle = AZUL_CLARO;
-      for (let k = 0, b = RR.motas; k < RR.nm; k++) {
-        const o = 5 * k;
-        if (b[o + 3] >= 0.03 && !tapado(b[o], b[o + 1], b[o + 2])) punto(b[o], b[o + 1], b[o + 4], b[o + 3]);
-      }
-      // Coloca una capa de la esfera (0 = el canto de detrás, 1 = la cara)
-      const enCapa = k => {
-        const [ax, ay, bx, by, Xc, Yc] = RR.capas[k], f = dpr / esfera.RT;
-        ctx.setTransform(ax * f, ay * f, -bx * f, -by * f, Xc * dpr, Yc * dpr);
-      };
-      if (RR.capas) {
-        if (!esfera || esfera.clave !== dpr + '·' + F) crearEsfera(RR.Rw);
-        const E = esfera;
-        if (dzR < 7) {                                   // de lejos, el grosor del canto no se aprecia
-          enCapa(0); ctx.globalAlpha = 0.45 * RR.alfaEsfera;
-          ctx.drawImage(E.canto, -E.T / 2, -E.T / 2);
+      // 10 · El reloj de arena (ver «2b»), de lejos a cerca: así la columna de delante tapa el cristal y la
+      // arena, y la de detrás queda detrás. El cristal son puntos azules muy pálidos; la madera y la arena,
+      // caracteres blancos (de un azul muy pálido donde hay sombra).
+      if (RR.n) {
+        const b = RR.buf, n = RR.n;
+        if (!RR.orden) RR.orden = new Uint32Array(b.length / 7);
+        const orden = RR.orden.subarray(0, n);
+        // (por casillas de profundidad, de lejos a cerca: más rápido que ordenar y basta para que se tapen bien)
+        let dMin = Infinity, dMax = -Infinity;
+        for (let k = 0; k < n; k++) { const d = b[7 * k + 2]; if (d < dMin) dMin = d; if (d > dMax) dMax = d; }
+        const CAS = 96, cuenta = RR.cuenta || (RR.cuenta = new Uint32Array(CAS + 1)), esc = (CAS - 1) / Math.max(1e-4, dMax - dMin);
+        cuenta.fill(0);
+        for (let k = 0; k < n; k++) cuenta[CAS - 1 - Math.floor((b[7 * k + 2] - dMin) * esc) + 1]++;
+        for (let c = 1; c <= CAS; c++) cuenta[c] += cuenta[c - 1];
+        for (let k = 0; k < n; k++) orden[cuenta[CAS - 1 - Math.floor((b[7 * k + 2] - dMin) * esc)]++] = k;
+        ctx.fillStyle = TONOS_RELOJ[1];
+        for (let i = 0; i < n; i++) {
+          const o = 7 * orden[i], X = b[o], Y = b[o + 1], a = b[o + 3];
+          if (tapado(X, Y, b[o + 2])) continue;
+          if (b[o + 6] === 1) punto(X, Y, Math.max(1, b[o + 4]), a);
+          else glifo(b[o + 5], X, Y, b[o + 4], a, a < 0.5 * alfaReloj ? atlasPalido : atlasBlanco);
         }
-        enCapa(1); ctx.globalAlpha = RR.alfaEsfera;
-        ctx.drawImage(E.cara, -E.T / 2, -E.T / 2);
-        ctx.font = `500 ${E.tam}px ${FUENTE_MOSAICO}`; ctx.textAlign = 'center'; ctx.fillStyle = TONOS_RELOJ[0];
-        const s0 = Math.floor(RR.seg);
-        for (let j = 0; j < (e.quieto ? 0 : 10); j++) {
-          const lista = E.marcas[(s0 - j + 60) % 60];
-          ctx.globalAlpha = RR.alfaEsfera * 0.75 * Math.exp(-(RR.seg - s0 + j) / 2.5);
-          for (let i = 0; i < lista.length; i += 3) ctx.fillText(String.fromCharCode(lista[i + 2]), lista[i], lista[i + 1]);
-        }
-        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; alfa = 1;
-      }
-      for (let k = 0, b = RR.buf; k < RR.n; k++) {
-        const o = 6 * k, X = b[o], Y = b[o + 1], a = b[o + 3];
-        if (a < 0.03 || tapado(X, Y, b[o + 2])) continue;
-        glifo(b[o + 5], X, Y, b[o + 4], a, a < 0.5 * alfaReloj ? atlasPalido : atlasBlanco);
       }
       ctx.globalAlpha = 1; alfa = 1;
     }
@@ -2021,7 +2014,7 @@
   /* ---------- 3b. El final del viaje: el reloj y la entrada a la web ----------
      Como en aino.agency: una barra de «=» que se llena, una figura 3D hecha de caracteres que gira
      con el ratón, y no se pasa a la web hasta hacer clic. Desde el 15/12 la figura es un reloj de
-     pared que está dentro del propio viaje, al fondo del túnel; al hacer clic, una cascada de
+     arena que está dentro del propio viaje, al fondo del túnel; al hacer clic, una cascada de
      caracteres baja por la pantalla mientras la cámara lo atraviesa hasta la portada. */
 
   const RAMPA_ESCENA = ' .-:/+=<>!?I73254689ON';   // de más claro a más denso
@@ -2036,134 +2029,70 @@
     return Math.max(0, cascada.t0 + (fila / (cascada.filas + cascada.banda)) * cascada.ms - performance.now());
   }
 
-  /* El reloj del final (desde el 15/12, en lugar del reloj de arena): un reloj de pared en 3D, a partir
-     de la referencia de Joan. El anillo de fuera tiene canto (al girar se ve su grosor), con sesenta
-     marcas que se encienden con los segundos de verdad y un triángulo en cada hora; los números romanos
-     miran hacia fuera, como en la referencia; en medio, una persona cae dando vueltas y moviendo los
-     brazos y las piernas, entre dos anillos de humo que giran. Aquí solo se calculan los puntos (una vez);
-     los dibuja crearVista (ver «2b» y «10»): la esfera, plana, con cifras sueltas en una imagen que se
-     coloca en el espacio en cada cuadro (el canto, dos veces: delante y detrás, para que tenga grosor);
-     la persona, punto a punto en 3D, con cifras más opacas donde le da la luz. Medidas: radio del
-     reloj = 1; x a la derecha, y arriba, z al fondo.
-     clase: 0 = canto (se ve solo por delante), 1 = cara (plana), 2 = marca de los segundos (dato = cuál),
-            3 = persona (dato = qué parte: 0 el cuerpo, 1-2 los brazos, 3-4 las piernas) */
-  function crearRelojPared() {
-    const P = [], N = [], B = [], K = [], D = [];
-    const pon = (x, y, z, nx, ny, nz, brillo, clase, dato = 0) => { P.push(x, y, z); N.push(nx, ny, nz); B.push(brillo); K.push(clase); D.push(dato); };
-    let semilla = 11;
+  /* El reloj de arena del final (desde el 15/12, dentro del viaje, al fondo del túnel). Más realista que
+     el de antes, que era una figura maciza, acanalada y retorcida, y no se entendía del todo: ahora tiene
+     la base y la tapa (dos discos con grosor), tres columnas torneadas, el cristal transparente con las
+     dos ampollas y el cuello fino, la arena de arriba (que baja, con un hoyo en medio), la de abajo (un
+     montón que crece) y el hilo de arena que cae por el cuello. Cuando la arena se acaba, el reloj da la
+     vuelta y vuelve a empezar. Aquí solo se calculan los puntos que no cambian (la madera y el cristal) y
+     el perfil del cristal; la arena se calcula en cada cuadro en crearVista (ver «2b»).
+     Medidas: de -1,22 a 1,22 de alto; x a la derecha, y arriba, z al fondo.
+     clase: 0 = madera (la base, la tapa y las columnas), 1 = cristal */
+  function crearRelojDeArena() {
+    const P = [], N = [], K = [], L = [];
+    let semilla = 5;
     const azar = () => { semilla = (Math.imul(semilla, 1103515245) + 12345) | 0; return ((semilla >>> 8) & 0xffff) / 65536; };
-    const CARA = -0.04;                               // la cara del reloj, un poco por delante del centro
+    const pon = (x, y, z, nx, ny, nz, clase) => {
+      P.push(x, y, z); N.push(nx, ny, nz); K.push(clase); L.push('0123456789'.charCodeAt(Math.floor(azar() * 10)));
+    };
+    const ALTO = 1.06;                                 // del cuello a cada tapa (el cristal)
+    // El perfil del cristal: el radio según t (0 en el cuello, 1 junto a la tapa)
+    const radio = t => 0.055 + 0.47 * Math.pow(Math.sin(Math.PI * 0.92 * Math.min(1, Math.max(0, t))), 0.75);
+    const pendiente = t => (radio(Math.min(1, t + 0.005)) - radio(Math.max(0, t - 0.005))) / (Math.min(1, t + 0.005) - Math.max(0, t - 0.005));
 
-    // El anillo: el canto de fuera, con grosor, y el círculo de dentro
-    for (let i = 0; i < 900; i++) {
-      const a = i / 900 * TAU, c = Math.cos(a), s = Math.sin(a);
-      pon(c, s, 0, c, s, 0, 0.9, 0);
-      pon(c * 0.9, s * 0.9, CARA, 0, 0, -1, 0.75, 1);
-    }
-    // Las sesenta marcas (a las horas, más largas) y un triángulo en cada hora, con la punta hacia dentro
-    for (let i = 0; i < 60; i++) {
-      const f = i / 60 * TAU, ux = Math.sin(f), uy = Math.cos(f);
-      for (let j = 0; j <= 9; j++) { const r = 0.9 + 0.1 * j / 9; pon(ux * r, uy * r, CARA, 0, 0, -1, 1, 2, i); }
-    }
-    for (let h = 0; h < 12; h++) {
-      const f = h / 12 * TAU, ux = Math.sin(f), uy = Math.cos(f), tx = Math.cos(f), ty = -Math.sin(f);
-      for (let j = 0; j <= 9; j++) {
-        const t = j / 9, r = 1 - 0.085 * t, ancho = 0.042 * (1 - t);
-        for (let w = -ancho; w <= ancho + 1e-6; w += 0.008) pon(ux * r + tx * w, uy * r + ty * w, CARA, 0, 0, -1, 1, 1);
+    // La base y la tapa: discos con grosor (el canto y las dos caras)
+    const RP = 0.74, Y0 = 1.08, Y1 = 1.22;
+    for (const lado of [1, -1]) {
+      for (let i = 0; i < 84; i++) {
+        const a = i / 84 * TAU, c = Math.cos(a), sn = Math.sin(a);
+        for (let k = 0; k < 3; k++) pon(c * RP, lado * (Y0 + (Y1 - Y0) * k / 2), sn * RP, c, 0, sn, 0);
       }
-    }
-
-    // Los números romanos: estrechos y altos, con la base hacia el centro (como en la referencia)
-    const ROMANOS = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-    const lienzo = document.createElement('canvas'), g = lienzo.getContext('2d', { willReadFrequently: true });
-    const T = 120;
-    lienzo.width = T * 4; lienzo.height = Math.round(T * 1.3);
-    ROMANOS.forEach((texto, h) => {
-      g.clearRect(0, 0, lienzo.width, lienzo.height);
-      g.font = `600 ${T}px "Times New Roman", Times, Georgia, serif`;
-      g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
-      const m = g.measureText(texto);
-      const asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent, alto = asc + desc;
-      const ancho = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-      g.fillText(texto, lienzo.width / 2, lienzo.height / 2 + (asc - desc) / 2);
-      const d = g.getImageData(0, 0, lienzo.width, lienzo.height).data;
-      const ALTO = 0.2, ey = ALTO / alto, ex = Math.min(ey * 0.62, 0.3 / ancho);   // estrechos
-      const f = h / 12 * TAU, ux = Math.sin(f), uy = Math.cos(f), tx = Math.cos(f), ty = -Math.sin(f);
-      const cx = 0.74 * ux, cy = 0.74 * uy, paso = alto / 20;
-      for (let y = paso / 2; y < lienzo.height; y += paso) {
-        for (let x = paso / 3; x < lienzo.width; x += paso * 0.6) {
-          if (d[(Math.floor(y) * lienzo.width + Math.floor(x)) * 4 + 3] < 128) continue;
-          const gx = (x - lienzo.width / 2) * ex, gy = (lienzo.height / 2 - y) * ey;
-          pon(cx + gx * tx + gy * ux, cy + gx * ty + gy * uy, CARA, 0, 0, -1, 1, 1);
+      for (let r = 1; r <= 5; r++) {
+        const rr = RP * r / 5, n = Math.round(TAU * rr / 0.06);
+        for (let i = 0; i < n; i++) {
+          const a = (i + (r % 2) * 0.5) / n * TAU, c = Math.cos(a), sn = Math.sin(a);
+          pon(c * rr, lado * Y1, sn * rr, 0, lado, 0, 0);                    // la cara de fuera
+          if (rr > 0.42) pon(c * rr, lado * Y0, sn * rr, 0, -lado, 0, 0);    // la de dentro (junto al cristal no se ve)
         }
       }
-    });
-
-    // La persona que cae: cápsulas (el tronco, los brazos y las piernas) y la cabeza. De lado, con las
-    // piernas hacia arriba a la izquierda y los brazos hacia arriba a la derecha.
-    const E = 1;
-    const J = {
-      pelvis: [-0.05, 0.05, 0], pecho: [0.17, -0.12, 0], cabeza: [0.29, -0.23, 0],
-      hombroI: [0.14, -0.06, -0.09], codoI: [0.29, 0.07, -0.12], manoI: [0.35, 0.21, -0.08],
-      hombroD: [0.19, -0.16, 0.09], codoD: [0.35, -0.05, 0.14], manoD: [0.47, 0.05, 0.12],
-      caderaI: [-0.08, 0.1, -0.06], rodillaI: [-0.22, 0.27, -0.06], pieI: [-0.2, 0.48, -0.04],
-      caderaD: [-0.03, 0.02, 0.07], rodillaD: [-0.27, 0.0, 0.1], pieD: [-0.48, 0.06, 0.08],
-    };
-    for (const k in J) J[k] = [(J[k][0] - 0.0) * E, (J[k][1] - 0.12) * E, J[k][2] * E];   // centrada
-    const inicioPersona = P.length / 3;
-    const capsula = (A, Bp, r0, r1, parte, nL, nA) => {
-      const ax = Bp[0] - A[0], ay = Bp[1] - A[1], az = Bp[2] - A[2], L = Math.hypot(ax, ay, az);
-      const tx = ax / L, ty = ay / L, tz = az / L;
-      let ox = -ty, oy = tx, oz = 0;
-      if (Math.abs(tz) > 0.9) { ox = 1; oy = 0; }
-      const ol = Math.hypot(ox, oy, oz); ox /= ol; oy /= ol; oz /= ol;
-      const qx = ty * oz - tz * oy, qy = tz * ox - tx * oz, qz = tx * oy - ty * ox;
-      for (let i = 0; i <= nL; i++) {
-        const t = i / nL, r = (r0 + (r1 - r0) * t) * E;
-        for (let j = 0; j < nA; j++) {
-          const a = (j + (i % 2) * 0.5) / nA * TAU, ca = Math.cos(a), sa = Math.sin(a);
-          const nx = ox * ca + qx * sa, ny = oy * ca + qy * sa, nz = oz * ca + qz * sa;
-          pon(A[0] + ax * t + nx * r, A[1] + ay * t + ny * r, A[2] + az * t + nz * r, nx, ny, nz, 1, 3, parte);
+    }
+    // Las tres columnas, torneadas (más gruesas en los extremos y con anillos)
+    for (let k = 0; k < 3; k++) {
+      const th = Math.PI / 2 + k * TAU / 3, px = Math.cos(th) * 0.6, pz = Math.sin(th) * 0.6;
+      for (let i = 0; i <= 36; i++) {
+        const y = -Y0 + 2 * Y0 * i / 36, u = Math.abs(y) / Y0;
+        const r = 0.034 + 0.012 * Math.pow(Math.cos(y * 7), 2) + 0.03 * Math.pow(Math.max(0, u - 0.86) / 0.14, 2);
+        for (let j = 0; j < 6; j++) {
+          const a = (j + (i % 2) * 0.5) / 6 * TAU, c = Math.cos(a), sn = Math.sin(a);
+          pon(px + c * r, y, pz + sn * r, c, 0, sn, 0);
         }
       }
-    };
-    const esfera = (C, r, parte, n) => {
-      for (let i = 0; i < n; i++) {
-        const y = 1 - 2 * (i + 0.5) / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996;
-        const nx = Math.cos(a) * rr, nz = Math.sin(a) * rr;
-        pon(C[0] + nx * r * E, C[1] + y * r * E, C[2] + nz * r * E, nx, y, nz, 1, 3, parte);
+    }
+    // El cristal: las dos ampollas y el cuello (transparente: brilla en los bordes y donde refleja la luz)
+    for (const lado of [1, -1]) {
+      for (let i = 0; i <= 36; i++) {
+        const t = i / 36, r = radio(t), dr = pendiente(t) / ALTO;
+        for (let j = 0; j < 64; j++) {
+          const a = (j + (i % 2) * 0.5) / 64 * TAU, c = Math.cos(a), sn = Math.sin(a);
+          const nl = Math.hypot(1, dr);
+          pon(c * r, lado * t * ALTO, sn * r, c / nl, -lado * dr / nl, sn / nl, 1);
+        }
       }
-    };
-    capsula(J.pelvis, J.pecho, 0.08, 0.095, 0, 18, 26);
-    esfera(J.pelvis, 0.08, 0, 50); esfera(J.pecho, 0.095, 0, 70);
-    esfera(J.cabeza, 0.075, 0, 150);
-    capsula(J.pecho, J.cabeza, 0.035, 0.035, 0, 4, 10);                  // el cuello
-    capsula(J.hombroI, J.codoI, 0.036, 0.032, 1, 10, 11); capsula(J.codoI, J.manoI, 0.032, 0.026, 1, 9, 10);
-    capsula(J.hombroD, J.codoD, 0.036, 0.032, 2, 10, 11); capsula(J.codoD, J.manoD, 0.032, 0.026, 2, 9, 10);
-    capsula(J.caderaI, J.rodillaI, 0.052, 0.042, 3, 12, 13); capsula(J.rodillaI, J.pieI, 0.042, 0.032, 3, 12, 11);
-    capsula(J.caderaD, J.rodillaD, 0.052, 0.042, 4, 12, 13); capsula(J.rodillaD, J.pieD, 0.042, 0.032, 4, 12, 11);
-    esfera(J.codoI, 0.032, 1, 16); esfera(J.manoI, 0.03, 1, 16); esfera(J.codoD, 0.032, 2, 16); esfera(J.manoD, 0.03, 2, 16);
-    esfera(J.rodillaI, 0.042, 3, 22); esfera(J.pieI, 0.036, 3, 22); esfera(J.rodillaD, 0.042, 4, 22); esfera(J.pieD, 0.036, 4, 22);
-    esfera(J.hombroI, 0.04, 1, 22); esfera(J.hombroD, 0.04, 2, 22); esfera(J.caderaI, 0.052, 3, 22); esfera(J.caderaD, 0.052, 4, 22);
-    // Cada brazo gira desde su hombro y cada pierna desde su cadera
-    const raices = [null, J.hombroI, J.hombroD, J.caderaI, J.caderaD];
-
-    // Los dos anillos de humo: partículas que giran (las de dentro hacia un lado, las de fuera hacia el
-    // otro), con huecos, como la mancha borrosa de la referencia. Sobre todo encienden el humo azul.
-    const H = [];
-    while (H.length < 5 * 2000) {
-      const anillo = azar() < 0.5 ? 0 : 1;
-      const r = anillo ? 0.52 + azar() * 0.12 : 0.27 + azar() * 0.12, a = azar() * TAU;
-      if (ondas(Math.cos(a) * 1.6 + anillo * 7, Math.sin(a) * 1.6 + 3) < 0.38) continue;   // los huecos
-      H.push(r, a, (anillo ? -1 : 1) * (0.12 + azar() * 0.08), (azar() - 0.5) * 0.16, azar());
     }
 
-    // La esfera está hecha de cifras (las de las horas)
-    const letra = Uint16Array.from(K, () => '0123456789'.charCodeAt(Math.floor(azar() * 10)));
     return {
-      n: P.length / 3, p: Float32Array.from(P), nrm: Float32Array.from(N), brillo: Float32Array.from(B),
-      clase: Uint8Array.from(K), dato: Uint8Array.from(D), letra, inicioPersona, raices, cara: CARA,
-      humo: { n: H.length / 5, d: Float32Array.from(H) },
+      n: P.length / 3, p: Float32Array.from(P), nrm: Float32Array.from(N), clase: Uint8Array.from(K), letra: Uint16Array.from(L),
+      alto: ALTO, radio, pendiente,
     };
   }
 
@@ -2271,6 +2200,7 @@
 
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;   // en el móvil, el dedo hace scroll
+      if (!e.clientX && !e.clientY && !e.movementX && !e.movementY) return; // el navegador a veces avisa de un ratón en (0, 0) que no existe
       raton.cx = e.clientX / cw; raton.cy = e.clientY / ch;
     }, { passive: true });
 
