@@ -161,6 +161,19 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · Los textos pequeños, en Helvetica
+
+QUIERO: «canvia la tipo que fas servir pels textos petits i utilitza la helvetica regular amb letterspacing -5%».
+
+SERÁ BUENO SI:
+- Los textos pequeños de la web (las esquinas de «El temps de qui mira», «Gràcies per quedar-te.», la pista de la portada y las filas pequeñas del pie) van en Helvetica regular con −5 % de espaciado.
+- Los titulares, los enlaces y los botones siguen igual, y el viaje no cambia.
+
+NO SIRVE SI:
+- Algún texto pequeño de la web sigue en monoespaciada o en Bricolage, o se corta.
+
+LO SABRÉ PORQUE: capturo la escena y el pie en el ordenador y en el móvil y miro que no hay errores ni scroll horizontal.
+
 ## 15/12 · El temps de qui mira
 
 QUIERO: «La web se va formando con el tiempo que pasas en ella. Si te vas pronto, no ves casi nada… hacer una crítica a la velocidad de que lleva la vida ahora y juntarlo también con las horas en el diseño… que vaya apareciendo el texto o que vayan apareciendo diferentes pantallas con algún carrusel o un torbellino… una reflexión sobre lo poco valorado que está el mundo del diseño y estudiar diseño… Sobre todo para la gente a pie», «pon la version con el fondo blanco i las letras en negro» y «quita el titulo de les hores en el disseny i pon una pregunta ne plan, com podem mostrar la nostra dedicació i contancia en un món tant poc valorat».

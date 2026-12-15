@@ -43,6 +43,7 @@
 
   /* Bricolage Grotesque Bold en toda la web. Cuanto más grande el texto, más apretado el tracking. */
   --fuente: "Bricolage Grotesque", Helvetica, Arial, sans-serif;
+  --fuente-petita: "Helvetica Neue", Helvetica, Arial, sans-serif;   /* los textos pequeños de la web, desde el 15/12 */
   --peso: 700;
   /* Bricolage Grotesque ya es estrecha en los tamaños grandes: el tracking es más suave que con Helvetica */
   --t-xxl: -0.045em;                  /* los textos más grandes */
@@ -506,18 +507,18 @@ body {
 }
 .temps__lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* Les quatre línies petites de les cantonades, com el marcador del viatge */
+/* Les quatre línies petites de les cantonades: Helvetica regular, -5 % (ho va demanar Joan el 15/12) */
 .temps__avis,
 .temps__compte,
 .temps__progres,
 .temps__pressa {
   position: absolute;
   margin: 0;
-  font-family: "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
-  font-size: .74rem;
+  font-family: var(--fuente-petita);
+  font-size: .8rem;
   font-weight: 400;
-  line-height: 1.55;
-  letter-spacing: 0;
+  line-height: 1.45;
+  letter-spacing: -0.05em;
   color: var(--gris);
   white-space: pre;
   pointer-events: none;
@@ -594,7 +595,7 @@ body {
   .temps__avis,
   .temps__compte,
   .temps__progres,
-  .temps__pressa { font-size: .64rem; }
+  .temps__pressa { font-size: .72rem; }
   .temps__avis { white-space: normal; max-width: 15rem; }
   .temps__final { bottom: calc(var(--margen) + 2.2rem); }
 }
@@ -757,3 +758,14 @@ body {
 .entrada__boton:disabled { cursor: progress; }
 .entrada__boton:focus-visible { outline: none; }
 
+/* Los textos pequeños de la web: Helvetica regular con -5 % de espaciado (lo pidió Joan el 15/12).
+   Va al final de la hoja para ganar a las reglas de cada texto. */
+.temps__final p,
+.portada__pista,
+.pie__etiqueta,
+.pie__meta {
+  font-family: var(--fuente-petita);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -0.05em;
+}

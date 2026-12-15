@@ -2608,6 +2608,7 @@
         const tx = textos[n];
         // La frase (el último tono, negro): los caracteres, estirados en vertical, llenan la casilla y la letra se lee
         const estira = n === TONOS.length - 1 ? 1.3 : 1;
+        ctx.font = `${n === TONOS.length - 1 ? 700 : 500} ${G.f * G.dpr}px ${FUENTE_MOSAICO}`;   // y en negrita
         ctx.setTransform(1, 0, 0, estira, 0, 0);
         for (let i = 0; i < tx.length; i += 3) ctx.fillText(tx[i + 2], tx[i + 1] * cw * G.dpr, Math.round((tx[i] + 0.5) * ch * G.dpr) / estira);
       }

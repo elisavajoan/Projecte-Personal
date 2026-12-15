@@ -260,3 +260,9 @@ Criterio: INSTRUCTIONS · 15/12 «El temps de qui mira». Fuera los seis capítu
 Fps (mismo script): en el ordenador, 25–28; en retina, 18–21; en el móvil, 54–57.
 Aprendido: para que algo se lea hecho de caracteres, tiene que ser grande; y una reflexión se entiende mejor sola, una detrás de otra, que con cifras al lado.
 Cambios: PR #17
+
+## 15/12 · Los textos pequeños de la web, en Helvetica
+Petición: «canvia la tipo que fas servir pels textos petits i utilitza la helvetica regular amb letterspacing -5%».
+Criterio: INSTRUCTIONS · 15/12 «Los textos pequeños, en Helvetica». En la web (no en el viaje), los textos pequeños pasan a Helvetica regular («Helvetica Neue», Helvetica, Arial) con un espaciado de −5 %: las cuatro líneas de las esquinas de «El temps de qui mira» (antes en monoespaciada), «MÉS A POC A POC.», «Gràcies per quedar-te.», «Queda't una estona ↓» de la portada y, en el pie, «Explora» y la última fila (la hora, Elisava, El temps que no es veu, 2026). Los titulares, los enlaces y los botones siguen en Bricolage. De paso, los caracteres de las reflexiones van en negrita, para que las letras se lean más llenas. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
+Aprendido: cuando Joan pide «textos petits», son los de las esquinas, las pistas y el pie, no los titulares.
+Cambios: PR #17
