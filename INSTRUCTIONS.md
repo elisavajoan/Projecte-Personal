@@ -161,6 +161,20 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El viaje, de noche o de día
+
+QUIERO: «el viatge molaria que pogues ser de nit o de dia».
+
+SERÁ BUENO SI:
+- El viaje tiene dos versiones: de noche (la de ahora, igual) y de día (fondo claro, el valle y el humo en azul como tinta, los textos y el reloj en negro), y las dos se leen igual de bien.
+- Al llegar, sale la que toca por la hora de quien mira, y un botón discreto («Dia / Nit», arriba a la derecha, como el de la web) la cambia en cualquier momento sin recargar.
+- La entrada con arena y la web funcionan igual en las dos.
+
+NO SIRVE SI:
+- La versión de noche cambia, de día algún texto o el reloj no se lee, o el botón tapa algo o sale delante del reloj del final.
+
+LO SABRÉ PORQUE: capturo las mismas paradas de día y de noche en 1440 px y en el iPhone 13, cambio de una a otra con el botón a mitad del viaje y pruebo la entrada con arena de día.
+
 ## 15/12 · La mitad de las horas
 
 QUIERO: «reduce a la mitad las horas totales i las de cada programa».

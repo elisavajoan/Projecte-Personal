@@ -10,11 +10,17 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261216d">
+  <link rel="stylesheet" href="style.css?v=20261216e">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
-       lleva a la web (#web o #el-temps), la web directamente. -->
-  <script>document.documentElement.classList.add('js', /^#(web|el-temps)$/.test(location.hash) ? 'en-web' : 'en-viatge');</script>
+       lleva a la web (#web o #el-temps), la web directamente. Y si el viaje es de día o de noche
+       (desde el 15/12): lo que se eligió en esta pestaña o, si no, la hora de quien mira (de 8 a 20 h, de día). -->
+  <script>(function (r) {
+    r.classList.add('js', /^#(web|el-temps)$/.test(location.hash) ? 'en-web' : 'en-viatge');
+    var m = null, h = new Date().getHours();
+    try { m = sessionStorage.getItem('mode-viatge'); } catch (e) {}
+    if ((m || (h >= 8 && h < 20 ? 'dia' : 'nit')) === 'dia') r.classList.add('dia');
+  })(document.documentElement);</script>
 </head>
 <body>
 
@@ -30,10 +36,14 @@
   </div>
 
   <!-- ============ Cabecera ============
-       Durante el viaje está vacía (sin «Salta el viatge» desde el 15/12: el viaje se hace entero).
+       Durante el viaje, solo «Dia / Nit» (desde el 15/12; sin «Salta el viatge»: el viaje se hace entero).
        En la web: las tres fases, cada una lleva a su sección (como en el prototipo de Figma).
        Al pasar el ratón cambian a oblicua. El texto se ve blanco sobre negro y negro sobre blanco. -->
   <header class="cabecera">
+    <!-- Desde el 15/12, durante el viaje: de día o de noche (al llegar, según la hora de quien mira) -->
+    <div class="cabecera__menu cabecera__menu--viatge">
+      <button class="cabecera__modo" type="button" aria-pressed="false" aria-label="Viatge de dia"><span class="cabecera__dia">Dia</span> / <span class="cabecera__nit">Nit</span></button>
+    </div>
     <nav class="cabecera__menu cabecera__menu--web" aria-label="La web">
       <a href="./" data-decode data-velocidad="14" data-duracion="700">Torna a fer el viatge</a>
     </nav>
@@ -206,6 +216,6 @@
 
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261216d"></script>
+  <script src="script.js?v=20261216e"></script>
 </body>
 </html>

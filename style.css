@@ -1,6 +1,6 @@
 /* =========================================================
    LES HORES EN EL DISSENY · style.css
-   Negro y blanco, con azul eléctrico en el viaje (el color lo pinta script.js). Primero el viaje (un valle de humo hecho de caracteres, como el de Mesh 3D;
+   Negro y blanco, con azul eléctrico en el viaje (el color lo pinta script.js; desde el 15/12, de noche o de día). Primero el viaje (un valle de humo hecho de caracteres, como el de Mesh 3D;
    por el fondo van 3.243 caracteres, uno por hora, y se recorre con el scroll) y después la web: una sola pantalla
    blanca donde se van formando mensajes con el tiempo de quien mira.
    ========================================================= */
@@ -111,7 +111,8 @@ body {
   padding-top: 1.5rem;
   pointer-events: auto;
 }
-.cabecera__menu a {
+.cabecera__menu a,
+.cabecera__modo {
   display: inline-block;
   margin: 0;
   padding: 0;
@@ -129,7 +130,19 @@ body {
 }
 /* Al pasar el ratón: pasa a oblicua (mismo ancho, no se mueve nada) */
 .cabecera__menu a:hover,
-.cabecera__menu a:focus-visible { font-style: italic; }
+.cabecera__menu a:focus-visible,
+.cabecera__modo:hover,
+.cabecera__modo:focus-visible { font-style: italic; }
+
+/* Durante el viaje, «Dia / Nit» (desde el 15/12): la opción de ahora, entera; la otra, apagada.
+   Delante del reloj del final no está, para que solo quede «CLICA PER ENTRAR A LA WEB». */
+.cabecera__menu--viatge { display: none; }
+.en-viatge .cabecera__menu--viatge { display: flex; transition: opacity .5s ease; }
+.con-reloj .cabecera__menu--viatge { opacity: 0; pointer-events: none; }
+.cabecera__modo { cursor: pointer; }
+.cabecera__modo span { opacity: .38; transition: opacity .3s ease; }
+.cabecera__modo[aria-pressed="true"] .cabecera__dia,
+.cabecera__modo[aria-pressed="false"] .cabecera__nit { opacity: 1; }
 
 /* Pantalla ancha: la altura y el tamaño del Figma. Los botones van en fila, pegados a la derecha
    con el mismo margen que el título (así no se pisan, sea cual sea el ancho de la tipografía). */
@@ -142,7 +155,8 @@ body {
     padding: 0;
     gap: 1.6vw;
   }
-  .cabecera__menu a { font-size: max(.75rem, 1.27vw); }   /* 21,7 px */
+  .cabecera__menu a,
+  .cabecera__modo { font-size: max(.75rem, 1.27vw); }   /* 21,7 px */
 }
 
 /* ---------- Bandas (cada pantalla) ---------- */
@@ -513,6 +527,37 @@ body {
   .temps__pressa { font-size: .72rem; }
   .temps__avis { white-space: normal; max-width: 15rem; }
   .temps__final { bottom: calc(var(--margen) + 2.2rem); }
+}
+
+/* =========================================================
+   EL VIAJE DE DÍA (desde el 15/12, lo pidió Joan)
+   El fondo, claro; los textos, negros; el valle, de tinta azul (los colores del lienzo los pone script.js).
+   La web no cambia: sigue en blanco y negro.
+   ========================================================= */
+
+:root { --fondo-dia: #eef1f7; }
+.dia.en-viatge,
+.dia.en-viatge body,
+.dia .viatge { background: var(--fondo-dia); }
+.dia .viatge,
+.dia .parada__num,
+.dia .entrada { color: var(--negro); }
+.dia .parada__xifra { color: #2b2b2b; }
+.dia .viatge__progres i { background: rgba(0, 0, 0, .4); }
+.dia .viatge__progres i.aqui { background: var(--negro); }
+.dia .viatge ::selection { background: var(--negro); color: var(--blanco); }
+.dia .viatge__ombra {
+  background:
+    radial-gradient(30% 40% at 100% 78%, rgba(238, 241, 247, .9) 0%, rgba(238, 241, 247, .6) 50%, rgba(238, 241, 247, 0) 100%),
+    linear-gradient(to top, rgba(238, 241, 247, .7) 0, rgba(238, 241, 247, 0) 9rem),
+    linear-gradient(to bottom, rgba(238, 241, 247, .75) 0, rgba(238, 241, 247, 0) 7.5rem);
+}
+@media (max-width: 720px) {
+  .dia .viatge__ombra {
+    background:
+      linear-gradient(to top, rgba(238, 241, 247, .8) 0%, rgba(238, 241, 247, 0) 11rem),
+      linear-gradient(to bottom, rgba(238, 241, 247, .92) 0, rgba(238, 241, 247, .75) 9rem, rgba(238, 241, 247, 0) 13rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

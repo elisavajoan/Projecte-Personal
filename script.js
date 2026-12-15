@@ -684,13 +684,17 @@
   const ANCHO_HORA = 0.08;                           // separación entre dos horas de un mismo día
   const TAMS = [10, 20, 40, 80, 160];                // tamaños de los atlas (px): se usa el más cercano
   // El color del viaje: azul eléctrico, como Mesh 3D usa el verde (terreno, humo, partículas y paneles).
-  // Los textos de encima son blancos y van sin sombra. De más oscuro a más claro:
-  const AZULES = ['#0b2370', '#1c45c9', '#3a72ff', '#a8c6ff'];
-  const AZUL_CLARO = '#a8c6ff';                      // partículas, horas, polvo y paneles
-  const AZUL_HUMO = [36, 92, 255];                   // el humo (RGB)
-  const ALFA_HUMO = 165;                             // el azul brilla menos que el blanco: el humo, más opaco
-  // El reloj de arena del final: blanco, como siempre (el azul queda para el humo y el valle)
-  const COLOR_RELOJ = '#ffffff';
+  // Desde el 15/12 el viaje puede ser de noche o de día (lo pidió Joan): de noche, el fondo es negro, la
+  // luz es azul claro y los textos son blancos; de día, el fondo es claro, la luz es tinta azul (lo que de
+  // noche brilla más, de día es más oscuro) y los textos son negros. Los textos van sin sombra.
+  // azules: de la luz más baja a la más alta. claro: partículas, horas, polvo y paneles.
+  // humo: su color (RGB) y su opacidad. reloj: el reloj de arena del final (blanco o negro, como siempre).
+  const PALETAS = {
+    nit: { azules: ['#0b2370', '#1c45c9', '#3a72ff', '#a8c6ff'], claro: '#a8c6ff', humo: [36, 92, 255], alfaHumo: 165, reloj: '#ffffff' },
+    dia: { azules: ['#b4c3f0', '#6d8cf2', '#2a55f5', '#0b2bb8'], claro: '#1238d6', humo: [64, 108, 255], alfaHumo: 80, reloj: '#000000' },
+  };
+  // ¿Es de día? Lo decide el script del <head> (la hora de quien mira) y lo cambia el botón DIA / NIT.
+  const esDia = () => document.documentElement.classList.contains('dia');
   const ADELANTO = 1;
   const DZ_TERRENO = 0.1, DX_TERRENO = 0.075, X_TERRENO = 4.6;   // la malla del terreno
   const LARGO_TUNEL = 17;
@@ -819,7 +823,7 @@
     const N = Math.max(1, Math.round(totalHoras));
     const dias = Math.ceil(N / 24), largo = dias * SEP;
     const cuantos = repartirHoras(N);
-    const letra = new Uint16Array(N), brillo = new Float32Array(N);
+    const letra = new Uint16Array(N), brillo = new Float32Array(N), brilloDia = new Float32Array(N);
     const tramos = [];
     let i = 0;
     programas.forEach((p, k) => {
@@ -829,6 +833,7 @@
         letra[i] = letras.charCodeAt(Math.floor(Math.random() * letras.length));
         const h = i % 24;                            // hora del día: de 0 a 6 es de noche
         brillo[i] = h < 7 ? 0.32 : (h < 9 || h > 21) ? 0.62 : 1;
+        brilloDia[i] = h < 7 ? 1 : (h < 9 || h > 21) ? 0.74 : 0.5;   // de día, las de la noche llevan más tinta
       }
     });
     const zTunel = largo + 1.5;                      // donde el valle se cierra y empieza el túnel
@@ -990,7 +995,7 @@
       polvo.s[k] = azar();
     }
 
-    mundo = { N, dias, largo, letra, brillo, bacheX, altoHora, tramos, estaciones, cartel, terreno, tunel, polvo, camara, enScroll, cartelZ, zTunel, zReloj, zPortada };
+    mundo = { N, dias, largo, letra, brillo, brilloDia, bacheX, altoHora, tramos, estaciones, cartel, terreno, tunel, polvo, camara, enScroll, cartelZ, zTunel, zReloj, zPortada };
     return mundo;
   }
   // Cuántos puntos tiene una cifra de partículas (menos en el móvil)
@@ -1004,6 +1009,7 @@
     const azar = s => s.charCodeAt(Math.floor(Math.random() * s.length));
     const ruido = new Uint8Array(m.N), cod = new Uint16Array(m.N);   // parpadeo de cada hora
     let W = 0, H = 0, dpr = 1, F = 1, atlas = [], movil = false;
+    let P = PALETAS[esDia() ? 'dia' : 'nit'];          // los colores de ahora (de noche o de día)
     // La rejilla de caracteres donde se pinta el terreno y el túnel
     const G = { cols: 0, filas: 0, cw: 1, ch: 1, tam: 10, prof: null, luz: null, vineta: null, lineas: null };
     // El humo: una imagen pequeña con la luz del terreno, borrosa, que se estira a toda la pantalla.
@@ -1059,7 +1065,7 @@
       humo.lienzo.width = humo.w; humo.lienzo.height = humo.h;
       humo.img = hctx.createImageData(humo.w, humo.h);
       rastro = new Float32Array(humo.w * humo.h);
-      const juego = color => TAMS.map(B => ({
+      juego = color => TAMS.map(B => ({
         B, tabla: new Int32Array(256).fill(-1),
         atlas: crearAtlas(B, B, (c, x, y, codigo) => {
           c.fillStyle = color;
@@ -1069,8 +1075,14 @@
           c.fillText(String.fromCharCode(codigo), x + B / 2, y + B / 2 + B * 0.04);
         }),
       }));
-      atlas = juego(AZUL_CLARO);
+      atlas = juego(P.claro);
       return true;
+    }
+    // De noche o de día: cambia los colores (y los caracteres del atlas, que llevan el color dentro)
+    let juego = null;
+    function cambiarModo() {
+      P = PALETAS[esDia() ? 'dia' : 'nit'];
+      if (juego) atlas = juego(P.claro);
     }
 
     // Un punto («·») se pinta como un cuadradito: es lo mismo que el carácter y cuesta mucho menos
@@ -1299,8 +1311,8 @@
           const jiron = e.quieto ? 0.7 : 0.35 + 0.75 * ondas(x * 0.07 + t * 0.06, y * 0.13 - t * 0.04);
           const v = Math.min(1, hv[q] * escalaHumo * jiron);
           const o = q * 4;
-          data[o] = AZUL_HUMO[0]; data[o + 1] = AZUL_HUMO[1]; data[o + 2] = AZUL_HUMO[2];
-          data[o + 3] = v * ALFA_HUMO;
+          data[o] = P.humo[0]; data[o + 1] = P.humo[1]; data[o + 2] = P.humo[2];
+          data[o + 3] = v * P.alfaHumo;
         }
       }
       hctx.putImageData(humo.img, 0, 0);
@@ -1367,13 +1379,13 @@
         for (let n = 0; n < 5; n++) if (hay & (1 << n)) textos[n].push(f, String.fromCharCode.apply(null, Ls[n]));
       }
       for (let n = 0; n < 5; n++) {
-        ctx.fillStyle = n < 4 ? AZULES[n] : COLOR_RELOJ;
+        ctx.fillStyle = n < 4 ? P.azules[n] : P.reloj;
         if (n === 4) { ctx.globalAlpha = alfaReloj; alfa = -1; }
         const tx = textos[n];
         for (let i = 0; i < tx.length; i += 2) ctx.fillText(tx[i + 1], 0, Math.round((tx[i] + 0.5) * G.ch * dpr));
       }
       ctx.globalAlpha = 1; alfa = 1;
-      ctx.fillStyle = AZUL_CLARO;
+      ctx.fillStyle = P.claro;
 
       // ¿Lo tapa el terreno? (si en su casilla hay algo bastante más cerca)
       const tapado = (X, Y, dz) => {
@@ -1410,6 +1422,7 @@
           cod[i] = azar(CIFRADO);
         }
       }
+      const brillos = P === PALETAS.dia ? m.brilloDia : m.brillo;
       const dLejos = Math.min(m.dias - 1, Math.floor((cz + VISTA) / SEP)), dCerca = Math.max(0, Math.floor((cz + CERCA) / SEP));
       for (let d = dLejos; d >= dCerca; d--) {
         const z = d * SEP, ox = ejeX(z), suelo = ejeY(z) + SUELO;
@@ -1417,26 +1430,26 @@
         for (let h = 0; h < 24; h++) {
           const i = d * 24 + h;
           if (i >= m.N) break;
-          dibujar(ox + (h - 11.5) * ANCHO_HORA + m.bacheX[i], suelo - m.altoHora[i] + ola, z, TAM_HORA, m.letra[i], m.brillo[i], i);
+          dibujar(ox + (h - 11.5) * ANCHO_HORA + m.bacheX[i], suelo - m.altoHora[i] + ola, z, TAM_HORA, m.letra[i], brillos[i], i);
         }
       }
 
       // 7 · El polvo: sube despacio y se mece
-      ctx.fillStyle = AZUL_CLARO;
-      const P = m.polvo;
-      for (let k = 0; k < P.n; k++) {
-        const z = P.z[k];
+      ctx.fillStyle = P.claro;
+      const PV = m.polvo;
+      for (let k = 0; k < PV.n; k++) {
+        const z = PV.z[k];
         if (z < cz + CERCA) continue;
         if (z > cz + VISTA) break;
-        const sube = e.quieto ? 0 : (t * P.v[k]) % 1;
-        const yy = ((P.y[k] - sube + 1) % 1);          // de 0 (arriba) a 1 (abajo)
-        const x = ejeX(z) + P.x[k] + (e.quieto ? 0 : 0.08 * Math.sin(t * 0.5 + P.s[k] * 20));
+        const sube = e.quieto ? 0 : (t * PV.v[k]) % 1;
+        const yy = ((PV.y[k] - sube + 1) % 1);          // de 0 (arriba) a 1 (abajo)
+        const x = ejeX(z) + PV.x[k] + (e.quieto ? 0 : 0.08 * Math.sin(t * 0.5 + PV.s[k] * 20));
         const y = ejeY(z) - 1.4 + yy * (SUELO + 1.4);
         const dz = z - cz;
         const [X, Y, inv] = proyectar(x, y, dz);
         if (X < 0 || X > W || Y < 0 || Y > H) continue;
         const a = 0.55 * Math.min(1, yy * 4) * Math.min(1, (VISTA - dz) / 6) * Math.min(1, dz / 0.8);
-        punto(X, Y, Math.min(4, Math.max(1, (0.6 + P.s[k] * 1.6) * inv * 0.0045)), a);
+        punto(X, Y, Math.min(4, Math.max(1, (0.6 + PV.s[k] * 1.6) * inv * 0.0045)), a);
       }
 
       // 8 · Las paradas: cifras de partículas y paneles de cuadraditos
@@ -1568,13 +1581,13 @@
           }
         }
       }
-      ctx.fillStyle = AZUL_CLARO; ctx.strokeStyle = AZUL_CLARO; ctx.lineWidth = 1;
+      ctx.fillStyle = P.claro; ctx.strokeStyle = P.claro; ctx.lineWidth = 1;
       for (const [clave, tr] of rellenos) { ctx.globalAlpha = alfa = clave / 32; ctx.fill(tr); }
       for (const [clave, tr] of bordes) { ctx.globalAlpha = alfa = clave / 32; ctx.stroke(tr); }
       for (let n = 0; n < letras.length; n += 5) glifo(letras[n], letras[n + 1], letras[n + 2], letras[n + 3], letras[n + 4]);
     }
 
-    return { medir, pintar, onda, mundo: m };
+    return { medir, pintar, onda, cambiarModo, mundo: m };
   }
 
   // ---- Las letras de las paradas giran al entrar y al salir (como en el referente) y, mientras giran,
@@ -1805,6 +1818,11 @@
       if (!vista.medir()) return;
       if (sinMovimiento) { quietaPrevia = null; repintarQuieto(); }
     }).observe(escena);
+    // De noche a día o al revés: otros colores (con «reducir movimiento», se vuelve a pintar)
+    window.addEventListener('canvi-mode', () => {
+      vista.cambiarModo();
+      if (sinMovimiento) { quietaPrevia = null; repintarQuieto(); }
+    });
     new IntersectionObserver(([e]) => {
       enPantalla = e.isIntersecting;
       if (enPantalla) arrancar();
@@ -2004,7 +2022,7 @@
       tipo = new Uint8Array(cols * filas);
       const w = Math.max(1, Math.round(cw * dpr)), h = Math.max(1, Math.round(ch * dpr));
       atlas = crearAtlas(w, h, (c, x, y, cod) => {
-        c.fillStyle = '#fff';
+        c.fillStyle = esDia() ? '#000' : '#fff';       // de día, en negro sobre casillas claras
         c.font = `500 ${tam * dpr}px ${FUENTE_MOSAICO}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
@@ -2019,7 +2037,7 @@
     }
     // Las casillas negras de debajo de los textos (de la fila f0 a la f1; las demás, sin nada)
     function fondoTextos(f0, f1) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.86)';
+      ctx.fillStyle = esDia() ? 'rgba(238, 241, 247, 0.86)' : 'rgba(0, 0, 0, 0.86)';
       ctx.beginPath();
       for (let f = Math.max(0, f0); f < Math.min(filas, f1); f++) {
         for (let c = 0; c < cols; c++) {
@@ -2217,11 +2235,13 @@
       arena = { t0: tClic, color, fundido: -1 };
     }
     boton.addEventListener('click', entrar);
-    window.addEventListener('resize', () => {
+    const rehacer = () => {
       if (fase === 'oculta') return;
       medir();
       if (sinMovimiento) pintarQuieto();
-    });
+    };
+    window.addEventListener('resize', rehacer);
+    window.addEventListener('canvi-mode', rehacer);    // de noche a día o al revés
 
     return { mostrar, ocultar };
   }
@@ -2616,6 +2636,23 @@
     new ResizeObserver(() => { if (medir()) pintar(performance.now() / 1000); }).observe(sec);
   }
 
+  /* ---------- 3f. El viaje, de noche o de día (desde el 15/12, lo pidió Joan) ----------
+     De noche, el fondo es negro y el valle brilla en azul; de día, el fondo es claro y el valle es de
+     tinta azul. Al llegar lo decide la hora de quien mira (de 8 a 20 h, de día; lo hace el script del
+     <head>, antes de pintar nada). El botón «Dia / Nit» de la cabecera lo cambia y la pestaña se acuerda. */
+  function iniciarModo() {
+    const boton = $('.cabecera__modo');
+    if (!boton) return;
+    boton.setAttribute('aria-pressed', String(esDia()));
+    boton.addEventListener('click', () => {
+      const dia = !esDia();
+      document.documentElement.classList.toggle('dia', dia);
+      try { sessionStorage.setItem('mode-viatge', dia ? 'dia' : 'nit'); } catch (e) { /* sin memoria, da igual */ }
+      boton.setAttribute('aria-pressed', String(dia));
+      window.dispatchEvent(new Event('canvi-mode'));
+    });
+  }
+
   /* ---------- 4. Arranque ---------- */
 
   const raizHtml = document.documentElement;
@@ -2687,6 +2724,7 @@
 
     // Desde el 15/12 no hay pantalla de carga al principio: el viaje (o la web) empieza directamente
     iniciarReloj();
+    iniciarModo();
     iniciarScrollSuave();
     if ('scrollRestoration' in history && !enWeb()) history.scrollRestoration = 'manual';
     if (enWeb()) empezarWeb();

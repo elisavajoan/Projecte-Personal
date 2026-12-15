@@ -313,3 +313,11 @@ Comprobado: no queda ninguna cifra antigua escrita a mano; las cifras de las par
 Fps (mismo script): en las horas, un programa y los días, 52–59.
 Aprendido: como las cifras salen de `data-horas`, cambiar un dato es cambiar una lista.
 Cambios: PR #17
+
+## 15/12 · El viaje, de noche o de día
+Petición: «el viatge molaria que pogues ser de nit o de dia».
+Criterio: INSTRUCTIONS · 15/12 «El viaje, de noche o de día». El viaje tiene dos versiones. De noche, la de siempre. De día: el fondo es claro (`#eef1f7`), el valle es de tinta azul (lo que de noche brilla más, de día es más oscuro), el humo es una aguada azul clara, los textos y el reloj de arena van en negro, y las horas de la noche del camino llevan más tinta (así siguen siendo «les més fosques»). Al llegar, lo decide la hora de quien mira (de 8 a 20 h, de día). Arriba a la derecha, con la misma letra que «Torna a fer el viatge», está «Dia / Nit»: la opción de ahora, entera, y la otra, apagada; al clicar se cambia sin recargar y la pestaña se acuerda. Delante del reloj del final se esconde. La entrada con arena es igual: de día, los granos y «CLICA PER ENTRAR A LA WEB» van en negro. La web no cambia. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #17).
+Comprobado: las mismas paradas de día y de noche en 1440 px y en el iPhone 13 (de noche, igual que antes); el cambio a mitad del viaje con el botón; la entrada con arena de día; el viaje hasta la web en el ordenador, en el móvil y con «reducir movimiento», sin errores.
+Fps (mismo script): de día, 40–54 en el ordenador y 60 en el móvil.
+Aprendido: invertir la luz (lo que brilla, de día es tinta) basta para tener el mismo viaje de día.
+Cambios: PR #17

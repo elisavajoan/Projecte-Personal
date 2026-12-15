@@ -269,6 +269,7 @@
 | 38 · 15/12 | Joan pide una entrada más original y una web de una sola pantalla donde se formen mensajes de formas distintas | La superficie de la arena hacía escalones | Ondas más suaves. 🟡 PR #17 |
 | 39 · 15/12 | Joan pide quitar el imán y dar más espacio a las paradas del principio | — | Paradas más largas y separadas; viaje más alto. 🟡 PR #17 |
 | 40 · 15/12 | Joan pide la mitad de las horas, en total y en cada programa | — | `data-horas` a la mitad; las cifras escritas a mano también (3.243,24 h, 135 dies). 🟡 PR #17 |
+| 41 · 15/12 | Joan pide que el viaje pueda ser de noche o de día | Una variable de la paleta (`P`) chocaba con la del polvo | Paleta de noche y de día; botón «Dia / Nit»; por defecto, la hora de quien mira. 🟡 PR #17 |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
