@@ -676,11 +676,12 @@
   const SUELO = 0.6;                                 // a qué distancia por debajo de la cámara está el fondo del valle
   const ANCHO_HORA = 0.08;                           // separación entre dos horas de un mismo día
   const TAMS = [10, 20, 40, 80, 160];                // tamaños de los atlas (px): se usa el más cercano
-  // El color del viaje: naranja, como Mesh 3D usa el verde (terreno, humo, partículas y paneles).
-  // Los textos de encima son blancos y van sin sombra. De más oscuro a más claro:
+  // El color del viaje: naranja, como Mesh 3D usa el verde (terreno, partículas y paneles), y el humo,
+  // azul eléctrico. Los textos de encima son blancos y van sin sombra. De más oscuro a más claro:
   const NARANJAS = ['#5e2300', '#a3420b', '#f2691c', '#ffb37a'];
   const NARANJA_CLARO = '#ffb37a';                   // partículas, horas, polvo y paneles
-  const NARANJA_HUMO = [255, 102, 18];               // el humo (RGB)
+  const AZUL_HUMO = [36, 92, 255];                   // el humo (RGB)
+  const ALFA_HUMO = 165;                             // el azul brilla menos que el blanco: el humo, más opaco
   const ADELANTO = 1;
   const DZ_TERRENO = 0.1, DX_TERRENO = 0.075, X_TERRENO = 4.6;   // la malla del terreno
   const LARGO_TUNEL = 17;
@@ -755,31 +756,50 @@
 
   // Las dos letras de cada programa, como en sus iconos
   const CODIGOS = { 'Figma': 'Fg', 'Photoshop': 'Ps', 'Illustrator': 'Ai', 'Premiere Pro': 'Pr', 'After Effects': 'Ae', 'InDesign': 'Id', 'Bridge': 'Br' };
+  const PANEL_CX = 22, PANEL_CY = 20;                // cuadraditos del panel de cada programa
 
-  // El panel de cada programa: 12 × 10 cuadraditos con su icono (un marco redondeado y sus dos letras)
-  function iconoEnCuadros(codigo, CX, CY) {
+  // El panel de cada programa: el logo del programa hecho con cuadraditos. Se dibuja en grande y se
+  // mide cuánta luz cae en cada cuadradito. Figma: sus cinco piezas (cada una con un gris distinto,
+  // como sus cinco colores). Los de Adobe: el cuadrado redondeado con sus dos letras.
+  function logoEnCuadros(nombre, CX, CY) {
     const S = 12, c = document.createElement('canvas');
     c.width = CX * S; c.height = CY * S;
     const g = c.getContext('2d', { willReadFrequently: true });
-    const familia = getComputedStyle(document.body).fontFamily;
-    g.fillStyle = 'rgb(40,40,40)'; g.fillRect(0, 0, c.width, c.height);
-    g.strokeStyle = 'rgb(120,120,120)'; g.lineWidth = S * 0.8;
-    g.beginPath();
-    if (g.roundRect) g.roundRect(S * 0.9, S * 0.9, c.width - S * 1.8, c.height - S * 1.8, S * 2); else g.rect(S * 0.9, S * 0.9, c.width - S * 1.8, c.height - S * 1.8);
-    g.stroke();
-    g.fillStyle = '#fff';
-    g.font = `700 ${c.height * 0.62}px ${familia}`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(codigo, c.width / 2, c.height * 0.54);
+    const gris = v => { const n = Math.round(v * 255); return `rgb(${n},${n},${n})`; };
+    const caja = (x, y, w, h, radios) => {
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, w, h, radios); else g.rect(x, y, w, h);
+      g.fill();
+    };
+    g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+    const lado = Math.min(c.width, c.height) * 0.9;
+    if (nombre === 'Figma') {
+      // Cinco piezas de 19 × 19 en una caja de 38 × 57
+      const u = lado / 57, x0 = c.width / 2 - 19 * u, y0 = c.height / 2 - 28.5 * u, r = 9.5 * u, gap = 1.6 * u;
+      const pieza = (cx, cy, radios, v) => { g.fillStyle = gris(v); caja(x0 + cx * u + gap / 2, y0 + cy * u + gap / 2, 19 * u - gap, 19 * u - gap, radios); };
+      pieza(0, 0, [r, 0, 0, r], 0.95);                 // arriba a la izquierda
+      pieza(19, 0, [0, r, r, 0], 0.7);                 // arriba a la derecha
+      pieza(0, 19, [r, 0, 0, r], 0.5);                 // en medio a la izquierda
+      pieza(0, 38, [r, 0, r, r], 0.68);                // abajo: la gota
+      g.fillStyle = gris(1);                           // el círculo
+      g.beginPath(); g.arc(x0 + 28.5 * u, y0 + 28.5 * u, r - gap / 2, 0, TAU); g.fill();
+    } else {
+      // El cuadrado redondeado y las dos letras, como los iconos de Adobe
+      const x0 = (c.width - lado) / 2, y0 = (c.height - lado) / 2;
+      g.fillStyle = gris(0.36);
+      caja(x0, y0, lado, lado, lado * 0.2);
+      g.fillStyle = '#fff';
+      g.font = `800 ${lado * 0.56}px ${getComputedStyle(document.body).fontFamily}`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(CODIGOS[nombre] || nombre.slice(0, 2), c.width / 2, c.height / 2 + lado * 0.03);
+    }
     const d = g.getImageData(0, 0, c.width, c.height).data;
     const v = new Float32Array(CX * CY);
     for (let j = 0; j < CY; j++) for (let i = 0; i < CX; i++) {
-      let s = 0;
-      for (let yy = 0; yy < S; yy += 2) for (let xx = 0; xx < S; xx += 2) s += d[((j * S + yy) * c.width + i * S + xx) * 4];
-      v[j * CX + i] = s / (36 * 255);
+      let suma = 0;
+      for (let yy = 1; yy < S; yy += 2) for (let xx = 1; xx < S; xx += 2) suma += d[((j * S + yy) * c.width + i * S + xx) * 4];
+      v[j * CX + i] = 0.05 + 0.95 * suma / (36 * 255);   // fuera del logo, el cristal casi apagado
     }
-    // Más contraste: las letras, casi blancas; el marco, gris; el fondo, oscuro
-    for (let k = 0; k < v.length; k++) v[k] = 0.12 + 0.88 * suave(0.2, 0.62, v[k]) + (v[k] > 0.3 && v[k] < 0.5 ? 0.12 : 0);
     return v;
   }
 
@@ -846,7 +866,7 @@
     tramos.forEach(t => {
       estaciones.push({
         clave: t.nombre, tipo: 'panel', de: Math.max(0.205, enScroll(t.z0 - ADELANTO)), a: enScroll(t.z1 - ADELANTO) - 0.003,
-        valores: iconoEnCuadros(CODIGOS[t.nombre] || t.nombre.slice(0, 2), 12, 10),
+        valores: logoEnCuadros(t.nombre, PANEL_CX, PANEL_CY),
       });
     });
     estaciones.push({ clave: 'dies', tipo: 'texto', de: 0.865, a: 0.93 });
@@ -862,7 +882,7 @@
         for (let k = 0; k < st.n; k++) st.g[k] = st.glifos.charCodeAt(Math.floor(azar() * st.glifos.length));
       }
       if (st.tipo === 'panel') {
-        st.semillas = new Float32Array(120 * 4);
+        st.semillas = new Float32Array(PANEL_CX * PANEL_CY * 4);
         for (let k = 0; k < st.semillas.length; k++) st.semillas[k] = azar();
       }
     });
@@ -1187,8 +1207,8 @@
           const jiron = e.quieto ? 0.7 : 0.35 + 0.75 * ondas(x * 0.07 + t * 0.06, y * 0.13 - t * 0.04);
           const v = Math.min(1, hv[q] * escalaHumo * jiron);
           const o = q * 4;
-          data[o] = NARANJA_HUMO[0]; data[o + 1] = NARANJA_HUMO[1]; data[o + 2] = NARANJA_HUMO[2];
-          data[o + 3] = v * 120;
+          data[o] = AZUL_HUMO[0]; data[o + 1] = AZUL_HUMO[1]; data[o + 2] = AZUL_HUMO[2];
+          data[o + 3] = v * ALFA_HUMO;
         }
       }
       hctx.putImageData(humo.img, 0, 0);
@@ -1376,10 +1396,12 @@
     // El panel de un programa: 12 × 10 cuadraditos curvados que entran girando y, al salir,
     // giran hacia el otro lado y se separan. Cada cuadradito lleva un carácter según su luz.
     function pintarPanel(st, s, t, quieto, proyectar, cz, levantar) {
-      const CX = 12, CY = 10;
+      const CX = PANEL_CX, CY = PANEL_CY;
       const D = 3.1 - (quieto ? 0 : 0.25 * s.f);
-      const z0 = cz + D, ox = ejeX(z0), oy = ejeY(z0) - (movil ? 0.22 : 0.3);
-      const w = movil ? 1.25 : 1.6, h = w * 0.75;
+      // Delante de la cámara y un poco arriba: el nombre va debajo. En el móvil, entre el marcador
+      // (arriba) y el nombre (abajo del todo)
+      const ox = ejeX(cz), oy = ejeY(cz) + (movil ? 0.5 : -0.46);
+      const w = movil ? 1.8 : 1.5, h = w * CY / CX;   // cuadraditos cuadrados
       const ent = s.modo === 'entra' ? 1 - Math.pow(1 - s.f, 3) : 1;
       const sal = s.modo === 'sale' ? 1 - s.f : 0;
       const sal2 = sal * sal;
@@ -1415,7 +1437,7 @@
           v = Math.min(1, Math.max(0, v));
           // El cuadradito: un cristal naranja con borde
           ctx.fillStyle = NARANJA_CLARO;
-          ctx.globalAlpha = alfa = a * (0.06 + 0.62 * v * v);
+          ctx.globalAlpha = alfa = a * (0.04 + 0.7 * v * Math.sqrt(v));
           ctx.beginPath();
           ctx.moveTo(p0[0] * dpr, p0[1] * dpr); ctx.lineTo(p1[0] * dpr, p1[1] * dpr);
           ctx.lineTo(p2[0] * dpr, p2[1] * dpr); ctx.lineTo(p3[0] * dpr, p3[1] * dpr);

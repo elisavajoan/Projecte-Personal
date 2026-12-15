@@ -344,7 +344,9 @@ body {
   text-transform: uppercase;
   color: var(--blanco);                             /* sin sombra, el gris no se leía encima del naranja */
 }
-/* En los programas, «Tram N de 7» va debajo de las cifras: encima del nombre quedaba sobre el panel */
+/* En los programas, el logo (en el lienzo) va arriba y el nombre, debajo, para que no lo tape.
+   «Tram N de 7» va debajo de las cifras */
+.parada--programa { justify-content: flex-end; padding-bottom: 11.5rem; }
 .parada--programa .parada__num { order: 3; margin: .9rem 0 0; }
 .parada--programa .parada__nom { order: 1; }
 .parada--programa .parada__xifra { order: 2; }
@@ -743,6 +745,7 @@ body {
 @media (max-width: 720px) {
   .viatge { height: 1300vh; }
   .parada { padding-bottom: 8rem; }
+  .parada--programa { padding-bottom: 8rem; }
   .parada__titol { font-size: clamp(1.6rem, 7.5vw, 2.4rem); }
   .parada__nom { font-size: clamp(2.6rem, 14vw, 4.2rem); }
   .parada__text { bottom: calc(var(--margen) + 2.8rem); }

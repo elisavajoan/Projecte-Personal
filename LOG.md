@@ -204,3 +204,10 @@ Criterio: INSTRUCTIONS · 15/12 «Naranja en el viaje». En el código de Mesh 3
 Fps (mismo script): ordenador, 48–62 (antes, 36–60; sin la sombra de los textos va un poco más rápido) y, en retina, 40–46; móvil, 61.
 Aprendido: un color de acento en el mundo y el texto en blanco puro se leen sin sombra; el gris de los textos secundarios no.
 Cambios: PR #17
+
+## 15/12 · Los logos de los programas en los paneles y el humo azul eléctrico
+Petición: «haz que las pantallas que se forman con cuadrados i signos formen el logo de de cada programa del que pones las horas, i usa el azul electrico para el humo».
+Criterio: INSTRUCTIONS · 15/12 «Logos en los paneles y humo azul». El panel de cada programa ya no tiene solo las dos letras: forma su logo con los cuadraditos y los signos. El de Figma son sus cinco piezas (las dos de arriba, la de en medio, el círculo y la gota de abajo), cada una con un gris distinto como sus cinco colores; los de Adobe son el cuadrado redondeado con sus dos letras (Ps, Ai, Pr, Ae, Id, Br). El panel pasa de 12 × 10 a 22 × 20 cuadraditos, cuadrados, y se queda arriba, delante de la cámara; el nombre, las cifras y «Tram N de 7» bajan para no taparlo. En el móvil, el panel va entre el marcador y el nombre. El humo pasa a azul eléctrico (`rgb(36, 92, 255)`), un poco más opaco porque el azul brilla menos; el resto sigue en naranja. En Conceptualització, «el programa apareix en un panell de quadradets» pasa a «el logo del programa apareix fet de quadradets». 3 vueltas (con 18 × 16 cuadraditos las letras no se leían y el nombre tapaba la mitad de abajo del logo; con 22 × 20 y el panel arriba, sí; en el móvil el panel tapaba el marcador y quedaba debajo del nombre, así que es más pequeño y va entre los dos). 🟡 Pendiente de que Joan lo vea (PR #17).
+Fps (mismo script): ordenador, 43–60; móvil, 61.
+Aprendido: para que un logo se reconozca con cuadraditos hacen falta unos 20 de lado y que nada lo tape; con menos, las letras se vuelven manchas.
+Cambios: PR #17
