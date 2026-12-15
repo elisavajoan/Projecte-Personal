@@ -161,6 +161,23 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 15/12 · El interior de la web, una narrativa
+
+QUIERO: «al final no tengo que hacer como esto de la conceptualización y todo eso, porque eso solo irá en la memoria. No tiene que salir ni referentes ni nada de eso. Es más que nada intentar hacer una narrativa para que la web sí que tenga un sentido lógico y tenga una finalidad, ¿sabes? En plan, como mostrar las horas e intentar hacer una reflexión, algo así, como alguna reflexión con los datos, algo así, o una animación con una reflexión, pero básicamente porque si no se queda como muy vacía».
+
+SERÁ BUENO SI:
+- No queda nada de las fases (Investigació, Contextualització, Conceptualització) ni de referentes, ni en la cabecera ni en el pie.
+- La web se lee como una historia con principio y final: el resultado, las horas, dónde van, cómo pasan, cómo cambian y la pregunta.
+- Cada capítulo deja una reflexión con los datos y alguno tiene una animación de caracteres en blanco y negro.
+- Todas las cifras salen del informe de Joan o de cuentas con él.
+- Se ve bien en el móvil y con «reducir movimiento», y el viaje sigue igual.
+
+NO SIRVE SI:
+- Hay una cifra inventada o una media de «los diseñadores».
+- Se queda vacía o parece la memoria.
+
+LO SABRÉ PORQUE: capturo cada capítulo en el ordenador, en el móvil y con «reducir movimiento», miro el mur en varios puntos del scroll, compruebo que no hay errores ni scroll horizontal y que el viaje y el clic para entrar siguen funcionando.
+
 ## 15/12 · El reloj de arena de siempre, dentro del viaje
 
 QUIERO: «pon el reloj que ya teniamos en versiones anteriores hasta ahora, olvidate de los de hoy, unicamente pon ese pero adaptado al nuevo formato de web».

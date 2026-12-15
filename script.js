@@ -41,9 +41,10 @@
     el,
     nombre: el.dataset.nombre,
     horas: parseFloat(el.dataset.horas),
+    sessio: parseFloat(el.dataset.sessio) || 0,       // la sesión media, en minutos
   }));
+  const T_INICI = performance.now();                  // cuándo se ha abierto la web (para «La pregunta»)
   const totalHoras = programas.reduce((suma, p) => suma + p.horas, 0);
-  const maxHoras = Math.max(...programas.map(p => p.horas));
 
   /* ---------- 2. Texto decodificado ---------- */
 
@@ -1896,17 +1897,6 @@
   }
 
   // ---- La imagen fija del valle en la web (sección Conceptualització)
-  function iniciarTunelQuieto() {
-    const caja = $('.concepte__tunel');
-    if (!caja || !programas.length) return;
-    const vista = crearVista($('canvas', caja));
-    const pintar = () => {
-      if (!vista.medir()) return;
-      vista.pintar({ z: 31.3, ahora: 0, px: -1e4, py: -1e4, par: { x: 0, y: 0 }, velocidad: 0, quieto: true });
-    };
-    new ResizeObserver(pintar).observe(caja);
-  }
-
   /* ---------- 3b. El final del viaje: el reloj y la entrada a la web ----------
      Como en aino.agency: una barra de «=» que se llena, una figura 3D hecha de caracteres que gira
      con el ratón, y no se pasa a la web hasta hacer clic. Desde el 15/12 la figura es un reloj de
@@ -2369,6 +2359,202 @@
     });
   }
 
+  /* ---------- 3e. Dins de la web: el mur de les hores (capítols 02 i 03) ----------
+     Una escena fixa mentre es baixa (la secció és alta i el lienzo, sticky). Les 6.486 hores, una per
+     caràcter i 24 per fila (un dia), repartides en columnes de dies perquè hi càpiguen. q = quant s'ha
+     baixat dins de la secció (0–1):
+       0–0,42  · el mur s'omple hora a hora (xifres; les hores de nit, més fosques) i el comptador puja;
+       0,47    · canvia el text («on van les hores») i les xifres es tornen les lletres del seu programa,
+                 com al camí del viatge;
+       0,58–0,97 · un darrere l'altre, s'il·lumina el tros de cada programa (i la seva fila a la llegenda);
+       al final, tots encesos. Passant el ratón per la llegenda s'il·lumina aquell programa. */
+  function iniciarMur() {
+    const sec = $('.mur');
+    if (!sec || !programas.length) return;
+    const fix = $('.mur__fix', sec), lienzo = $('.mur__lienzo', sec), ctx = lienzo.getContext('2d');
+    const items = $$('.programa', sec);
+    const elDia = $('[data-mur-dia]', sec), elHora = $('[data-mur-hora]', sec);
+    const m = crearMundo(), N = m.N, dias = Math.ceil(N / 24);
+    const cuantos = repartirHoras(N);
+    const prog = new Uint8Array(N);
+    for (let k = 0, i = 0; k < cuantos.length; k++) for (let j = 0; j < cuantos[k]; j++) prog[i++] = k;
+    const cifra = new Uint16Array(N);
+    for (let i = 0; i < N; i++) cifra[i] = 48 + Math.floor(azarFijo(i, 7) * 10);
+    // de nit (de 0 a 6), més fosc; a primera i última hora, una mica; de dia, clar
+    const nivelHora = i => { const h = i % 24; return h < 7 ? 0 : (h < 9 || h > 21) ? 1 : 2; };
+    const TONOS = ['#3b3b3b', '#7d7d7d', '#cfcfcf', '#ffffff'];
+    const DENSOS = 'N0O9864?I!';
+    const L = { W: 0, H: 0, dpr: 1, f: 10, cw: 6, ch: 12, K: 1, D: dias, gap: 2, cols: 24, x0: 0, y0: 0 };
+    let filas = [];                                    // por cada tono, un Uint16Array por fila
+    let hover = -1, visible = false, corriendo = false;
+
+    function medir() {
+      const r = fix.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return false;
+      L.W = r.width; L.H = r.height;
+      L.dpr = Math.min(2, window.devicePixelRatio || 1);
+      lienzo.width = Math.round(L.W * L.dpr); lienzo.height = Math.round(L.H * L.dpr);
+      ctx.font = `500 100px ${FUENTE_MOSAICO}`;
+      const prop = ctx.measureText('M').width / 100;  // ancho de un carácter / su tamaño
+      const movil = L.W < 720, linea = 1.18;
+      // La zona del mur: a la derecha en el ordenador; arriba en el móvil (el texto va debajo)
+      const cab = movil ? 76 : 96;
+      const zona = movil
+        ? { x: 14, y: cab, w: L.W - 28, h: L.H * 0.5 - cab }
+        : { x: L.W * 0.42, y: L.H * 0.13, w: L.W * 0.55, h: L.H * 0.76 };
+      let mejor = null;
+      for (let K = 1; K <= 16; K++) {
+        const D = Math.ceil(dias / K), gap = 2, cols = K * 24 + (K - 1) * gap;
+        const f = Math.min(zona.h / (D * linea), zona.w / (cols * prop));
+        if (!mejor || f > mejor.f) mejor = { K, D, gap, cols, f };
+      }
+      Object.assign(L, mejor);
+      L.cw = L.f * prop; L.ch = L.f * linea;
+      L.x0 = zona.x + (zona.w - L.cols * L.cw) / 2;
+      L.y0 = zona.y + (zona.h - L.D * L.ch) / 2;
+      filas = TONOS.map(() => Array.from({ length: L.D }, () => new Uint16Array(L.cols)));
+      return true;
+    }
+
+    function progreso() {
+      const r = sec.getBoundingClientRect();
+      const recorrido = Math.max(1, r.height - window.innerHeight);
+      return Math.min(1, Math.max(0, -r.top / recorrido));
+    }
+
+    let ultimoQ = -1, ultimoT = 0;
+    function pintar(ahora) {
+      const q = progreso();
+      // Con «reducir movimiento» solo se repinta si cambia el scroll; si no, unas 12 veces por segundo
+      if (sinMovimiento ? q === ultimoQ : (q === ultimoQ && ahora - ultimoT < 80)) return;
+      ultimoQ = q; ultimoT = ahora;
+      const lleno = Math.round(N * Math.min(1, q / 0.42));
+      const cambio = (q - 0.47) / 0.1;                 // de las cifras a las letras (0 → 1, en ola)
+      const fase2 = q >= 0.47;
+      let activo = hover;
+      if (activo < 0 && q >= 0.58 && q < 0.97) activo = Math.min(cuantos.length - 1, Math.floor((q - 0.58) / 0.39 * cuantos.length));
+      sec.classList.toggle('fase-programes', fase2);
+      items.forEach((el, k) => el.classList.toggle('actiu', k === activo));
+      if (elDia) elDia.textContent = String(Math.min(Math.floor(N / 24), Math.ceil(lleno / 24)));   // (como en el resto de la web: 270)
+      if (elHora) elHora.textContent = String(lleno);
+
+      for (const t of filas) for (const f of t) f.fill(32);
+      for (let i = 0; i < lleno; i++) {
+        const d = Math.floor(i / 24), h = i % 24;
+        const K = Math.floor(d / L.D), fila = d - K * L.D, col = K * (24 + L.gap) + h;
+        let nivel = nivelHora(i), c;
+        const umbral = i / N;
+        if (!sinMovimiento && i >= lleno - 28 && lleno < N) {           // el frente: aún se está formando
+          c = DENSOS.charCodeAt(Math.floor(Math.random() * DENSOS.length)); nivel = 3;
+        } else if (cambio > umbral + 0.12) {
+          c = m.letra[i];
+          if (activo >= 0) nivel = prog[i] === activo ? Math.min(3, nivel + 1) : 0;
+        } else if (cambio > umbral && !sinMovimiento) {
+          c = DENSOS.charCodeAt(Math.floor(Math.random() * DENSOS.length));
+        } else c = cifra[i];
+        filas[nivel][fila][col] = c;
+      }
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      ctx.font = `500 ${L.f * L.dpr}px ${FUENTE_MOSAICO}`;
+      ctx.textBaseline = 'middle';
+      for (let n = 0; n < TONOS.length; n++) {
+        ctx.fillStyle = TONOS[n];
+        const t = filas[n];
+        for (let r = 0; r < L.D; r++) {
+          const s = String.fromCharCode.apply(null, t[r]);
+          if (!s.trim()) continue;
+          ctx.fillText(s, L.x0 * L.dpr, (L.y0 + (r + 0.5) * L.ch) * L.dpr);
+        }
+      }
+    }
+
+    function bucle(ahora) {
+      if (!visible) { corriendo = false; return; }
+      pintar(ahora);
+      requestAnimationFrame(bucle);
+    }
+    const arrancar = () => { if (!corriendo && visible) { corriendo = true; requestAnimationFrame(bucle); } };
+
+    items.forEach((el, k) => {
+      el.addEventListener('pointerenter', () => { hover = k; ultimoQ = -1; });
+      el.addEventListener('pointerleave', () => { if (hover === k) hover = -1; ultimoQ = -1; });
+    });
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; arrancar(); }).observe(sec);
+    new ResizeObserver(() => { if (medir()) { ultimoQ = -1; pintar(performance.now()); } }).observe(fix);
+  }
+
+  /* ---------- 3f. Com passen (capítol 04): una barra per programa ----------
+     La barra fa el que dura la seva sessió mitjana (la de Premiere, la més llarga, ocupa tota l'amplada)
+     i s'omple a la mateixa velocitat per a tots: 1 segon són 10 minuts. Les curtes (Bridge, 11 min)
+     s'acaben de seguida i tornen a començar; la de Premiere triga 16 segons. Al costat, quantes
+     sessions surten, més o menys (hores ÷ sessió mitjana). */
+  function iniciarSessions() {
+    const llista = $('[data-sessions]');
+    if (!llista) return;
+    const orden = programas.filter(p => p.sessio > 0).sort((a, b) => b.sessio - a.sessio);
+    if (!orden.length) return;
+    const max = orden[0].sessio, LARGO = 40, MIN_PER_S = 10;
+    const durada = min => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`);
+    const files = orden.map(p => {
+      const li = document.createElement('li');
+      li.className = 'sessio';
+      const n = Math.max(1, Math.round(p.sessio / max * LARGO));
+      li.innerHTML = `<span class="sessio__nom"></span><span class="sessio__barra" aria-hidden="true"></span>` +
+        `<span class="sessio__durada"></span><span class="sessio__vegades"></span>`;
+      $('.sessio__nom', li).textContent = p.nombre;
+      $('.sessio__durada', li).textContent = durada(p.sessio);
+      $('.sessio__vegades', li).textContent = `≈ ${formato(Math.round(p.horas / (p.sessio / 60)), 0)} sessions`;
+      llista.append(li);
+      return { barra: $('.sessio__barra', li), n, seg: p.sessio / MIN_PER_S, previo: -1 };
+    });
+    const dibuja = (f, ple) => {                        // ple: cuántos caracteres llenos (0..n)
+      if (ple === f.previo) return;
+      f.previo = ple;
+      f.barra.textContent = '[' + '='.repeat(ple) + (ple < f.n ? '>' + '·'.repeat(f.n - ple - 1) : '') + ']' + ' '.repeat(LARGO - f.n);
+    };
+    if (sinMovimiento) { files.forEach(f => dibuja(f, f.n)); return; }
+    files.forEach(f => dibuja(f, 0));
+    let visible = false, corriendo = false, t0 = 0;
+    function bucle(ahora) {
+      if (!visible) { corriendo = false; return; }
+      const t = Math.max(0, (ahora - t0) / 1000);
+      for (const f of files) {
+        const ciclo = f.seg + 0.6;                     // la sesión y una pausa antes de la siguiente
+        const dentro = t % ciclo;
+        dibuja(f, dentro >= f.seg ? f.n : Math.floor(dentro / f.seg * f.n));
+      }
+      requestAnimationFrame(bucle);
+    }
+    new IntersectionObserver(es => {
+      visible = es[0].isIntersecting;
+      if (visible && !corriendo) { corriendo = true; if (!t0) t0 = performance.now(); requestAnimationFrame(bucle); }
+    }).observe(llista);
+  }
+
+  /* ---------- 3g. La pregunta (capítol 06): el temps de qui mira, en directe ----------
+     Quant fa que és a la web (des que s'ha obert, viatge inclòs) i quant li faltaria, sense dormir,
+     per arribar a les hores que hi ha darrere. */
+  function iniciarPregunta() {
+    const aqui = $('[data-temps-aqui]'), falta = $('[data-temps-falta]');
+    if (!aqui || !falta) return;
+    const total = Math.round(totalHoras * 3600);
+    const dos = n => String(n).padStart(2, '0');
+    const tic = () => {
+      const s = Math.floor((performance.now() - T_INICI) / 1000);
+      const h = Math.floor(s / 3600);
+      aqui.textContent = (h ? `${h}:` : '') + `${dos(Math.floor(s / 60) % 60)}:${dos(s % 60)}`;
+      let r = Math.max(0, total - s);
+      const d = Math.floor(r / 86400); r -= d * 86400;
+      const hh = Math.floor(r / 3600); r -= hh * 3600;
+      const mm = Math.floor(r / 60), ss = r - mm * 60;
+      falta.textContent = `${formato(d, 0)} dies, ${hh} h, ${mm} min i ${ss} s`;
+    };
+    tic();
+    setInterval(tic, 1000);
+  }
+
   /* ---------- 4. Arranque ---------- */
 
   const raizHtml = document.documentElement;
@@ -2386,7 +2572,9 @@
     $$('[data-decode]').filter(el => !el.hasAttribute('data-manual') && dentroDeWeb(el)).forEach(el => observador.observe(el));
     $$('[data-reveal]').forEach(el => observador.observe(el));
     iniciarPortada(desde);
-    iniciarTunelQuieto();
+    iniciarMur();
+    iniciarSessions();
+    iniciarPregunta();
   }
 
   // Del viaje a la web: al acabar el viaje se cambia de modo y se sube arriba
@@ -2411,13 +2599,10 @@
     $$('[data-total-enter]').forEach(el => { el.textContent = formato(N, 0); });
     $$('[data-dias]').forEach(el => { el.textContent = Math.floor(N / 24); });
     $$('[data-horas-n]').forEach(el => { el.textContent = String(N); });
-    const nota = $('[data-nota-dias]');
-    if (nota) {
-      const cuantos = NUMEROS[programas.length] || programas.length;
-      nota.textContent = `hores en ${cuantos} programes de disseny. Són ${Math.floor(N / 24)} dies seguits, de dia i de nit.`;
-    }
+    $$('[data-jornades]').forEach(el => { el.textContent = formato(Math.round(totalHoras / 8), 0); });
+    const sessions = programas.reduce((suma, p) => suma + (p.sessio ? p.horas / (p.sessio / 60) : 0), 0);
+    $$('[data-sessions-total]').forEach(el => { el.textContent = formato(Math.round(sessions / 100) * 100, 0); });
     for (const p of programas) {
-      p.el.style.setProperty('--parte', (p.horas / maxHoras).toFixed(4));   // la barra de cada programa
       $$(`[data-hores-de="${p.nombre}"]`).forEach(el => { el.textContent = formato(p.horas); });
       $$(`[data-pct-de="${p.nombre}"]`).forEach(el => { el.textContent = formato(p.horas / totalHoras * 100, 1); });
       $$(`[data-dies-de="${p.nombre}"]`).forEach(el => { el.textContent = Math.round(p.horas / 24); });
@@ -2425,14 +2610,12 @@
 
     // Textos decodificados
     const textos = $$('[data-decode]');
-    const detalles = $$('.programa__interior dt, .programa__interior dd');
     if (sinMovimiento) {
       textos.forEach(el => el.classList.add('dividido'));
     } else {
       textos.forEach(preparar);
-      detalles.forEach(preparar);
       // El efecto al pasar el ratón vale para cualquier texto de la página
-      [...textos, ...detalles].forEach(activarGlitch);
+      textos.forEach(activarGlitch);
       if (document.fonts && document.fonts.addEventListener) {
         document.fonts.addEventListener('loadingdone', remedirTodo);
       }
@@ -2445,22 +2628,6 @@
       e.preventDefault();
       entrarWeb();
     }, true);
-
-    // Filas desplegables de los programas: solo una abierta a la vez
-    $$('.programa__cabecera').forEach(cabecera => {
-      cabecera.addEventListener('click', () => {
-        const fila = cabecera.closest('.programa');
-        const abrir = !fila.classList.contains('abierto');
-        $$('.programa.abierto').forEach(otra => {
-          otra.classList.remove('abierto');
-          $('.programa__cabecera', otra).setAttribute('aria-expanded', 'false');
-        });
-        fila.classList.toggle('abierto', abrir);
-        cabecera.setAttribute('aria-expanded', String(abrir));
-        // El detalle se decodifica al abrirse, un dato detrás de otro
-        if (abrir && !sinMovimiento) decodificarVarios($$('dt, dd', fila), (el, i) => i * 90);
-      });
-    });
 
     // Desde el 15/12 no hay pantalla de carga al principio: el viaje (o la web) empieza directamente
     iniciarReloj();
