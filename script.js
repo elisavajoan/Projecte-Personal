@@ -1217,7 +1217,7 @@
         if (ver && !sinMovimiento) nuevas.push(...q.textos);
         const nombre = q.el.dataset.parada;
         if (nombre === 'inici') seccion.classList.toggle('al-inici', ver);
-        // Al llegar al final sale la pantalla del reloj de arena; si se vuelve a subir, se va
+        // Al llegar al final sale la pantalla de la cabeza de caracteres; si se vuelve a subir, se va
         if (nombre === 'final' && pantallaFinal) { if (ver) pantallaFinal.mostrar(); else pantallaFinal.ocultar(); }
       }
       if (nuevas.length) decodificarVarios(nuevas, (el, i) => i * 140);
@@ -1408,7 +1408,7 @@
 
   /* ---------- 3b. Pantalla de entrada ----------
      Como en aino.agency: una barra de «=» que se llena, una figura 3D hecha de números
-     y letras (aquí, un reloj de arena) que gira con el ratón, y no se pasa a la web
+     y letras (aquí, desde el 15/12, una cabeza calva de maniquí robot) que se mueve con el ratón, y no se pasa a la web
      hasta hacer clic. Al hacer clic, la figura se deshace de arriba abajo y la portada
      se va formando detrás, en cascada. */
 
@@ -1424,125 +1424,145 @@
     return Math.max(0, cascada.t0 + (fila / (cascada.filas + cascada.banda)) * cascada.ms - performance.now());
   }
 
-  /* El reloj de arena de caracteres: acanalado y retorcido, dibujado en una rejilla con una escala
-     de caracteres (de claro a denso según la luz). Lo usa la pantalla de entrada
-     (el reloj pequeño de arriba a la izquierda se quitó el 15/12). NT, NTH y NC = cuántos puntos se calculan (más = más detalle).
-     dibujar(rejilla, forma, giro, inclina, arena):
-       rejilla = { cols, filas, cw, ch, celdas, prof [, arena] [, zoom] }   (zoom < 1 deja más aire alrededor)
-       arena   = 0..1 (opcional): cuánta arena ha caído. Sin arena, el reloj es macizo. */
-  function crearRelojArena(NT, NTH, NC) {
-    const costh = new Float32Array(NTH + 1), senth = new Float32Array(NTH + 1);
-    for (let i = 0; i <= NTH; i++) { costh[i] = Math.cos(i / NTH * TAU); senth[i] = Math.sin(i / NTH * TAU); }
-    const LUZ = (() => { const v = [-0.45, 0.6, -0.65]; const n = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); return v.map(x => x / n); })();
-    const DIST = 3.4, ALTO = 1.15, R_TAPA = 0.72;
-    const ARENA_MAX = 0.8;                          // hasta qué altura llega la arena en cada mitad
-    const CHORRO = ':|!:.|';                        // la arena que cae por el cuello
+  /* La cabeza de caracteres (desde el 15/12, en lugar del reloj de arena): una cabeza calva de maniquí
+     robot, sin ojos ni cara, con cuello y hombros. Se calcula con una función de distancia
+     (elipsoides fundidos) y se recorre un rayo por casilla; la luz decide el carácter y el gris.
+     Las únicas marcas son de robot: una junta que pasa por encima de la cabeza de oreja a oreja,
+     dos anillos en el cuello y un disco en lugar de cada oreja.
+     dibujar(rejilla, giro, inclina, mitad):
+       rejilla = { cols, filas, cw, ch, celdas, tono, nTonos }   (tono: 0 = vacío, 1..nTonos de oscuro a claro)
+       giro    = giro sobre su eje (radianes), inclina = cabeceo arriba y abajo
+       mitad   = 0 o 1: solo las filas pares o impares (en movimiento); sin ella, todas */
+  function crearCabeza() {
     const nRampa = RAMPA_ESCENA.length;
-    let rotA = 1, rotB = 0, rotC = 1, rotD = 0, formaAct = 1, giroAct = 0;
+    const LUZ = (() => { const v = [-0.72, 0.5, -0.48]; const n = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / n); })();
+    const Y_CENTRO = -0.56;                       // el centro de la figura (de la coronilla, 0.92, a la base, -2.05)
+    const R_ESFERA = 2.15;                        // la esfera que la contiene: fuera de ella no se calcula nada
+    const Y_BASE = -2.05;
+    let r00, r01, r02, r10, r11, r12, r20, r21, r22;   // de la vista al objeto
 
-    // Radio según la altura (s = 0 en el cuello, 1 en las tapas): cuello fino, panza a media altura
-    function radio(s) {
-      if (s < 0.5) return 0.1 + 0.9 * Math.pow(Math.sin(s / 0.5 * Math.PI / 2), 1.2);
-      const u = (s - 0.5) / 0.5;
-      return 1 - (1 - R_TAPA) * u * u;
+    // Distancia aproximada a un elipsoide centrado en (cx, cy, cz)
+    function elipsoide(x, y, z, cx, cy, cz, rx, ry, rz) {
+      x -= cx; y -= cy; z -= cz;
+      const ax = x / rx, ay = y / ry, az = z / rz, bx = ax / rx, by = ay / ry, bz = az / rz;
+      const k0 = Math.sqrt(ax * ax + ay * ay + az * az);
+      const k1 = Math.sqrt(bx * bx + by * by + bz * bz);
+      return k1 > 1e-6 ? k0 * (k0 - 1) / k1 : -Math.min(rx, ry, rz);
+    }
+    // Unión suave: los volúmenes se funden sin arista
+    function suave(a, b, k) {
+      const h = Math.max(k - Math.abs(a - b), 0) / k;
+      return Math.min(a, b) - h * h * k * 0.25;
+    }
+    // Cilindro vertical con tapas: centro, radio y media altura
+    function cilindroY(x, y, z, cx, cy, cz, r, h) {
+      const ex = x - cx, ez = z - cz;
+      const dx = Math.sqrt(ex * ex + ez * ez) - r, dy = Math.abs(y - cy) - h;
+      const px = Math.max(dx, 0), py = Math.max(dy, 0);
+      return Math.min(Math.max(dx, dy), 0) + Math.sqrt(px * px + py * py);
+    }
+    // Cápsula vertical (x = 0) entre (ya, za) y (yb, zb), de radio r
+    function capsula(x, y, z, ya, za, yb, zb, r) {
+      const vy = yb - ya, vz = zb - za, py = y - ya, pz = z - za;
+      const h = Math.min(1, Math.max(0, (py * vy + pz * vz) / (vy * vy + vz * vz)));
+      const ey = py - vy * h, ez = pz - vz * h;
+      return Math.sqrt(x * x + ey * ey + ez * ez) - r;
+    }
+    // Disco de lado (eje x), para las orejas
+    function discoX(x, y, z, cx, cy, cz, r, h) {
+      const ey = y - cy, ez = z - cz;
+      const dx = Math.sqrt(ey * ey + ez * ez) - r, dy = Math.abs(x - cx) - h;
+      const px = Math.max(dx, 0), py = Math.max(dy, 0);
+      return Math.min(Math.max(dx, dy), 0) + Math.sqrt(px * px + py * py);
     }
 
-    // Puntos de una fila de la superficie, con la rotación ya aplicada. parche 0 = cuerpo, 1 y 2 = tapas.
-    // Cada punto sirve para dos filas (la suya y la anterior), así que se calcula una sola vez.
-    const filaA = new Float32Array((NTH + 1) * 3), filaB = new Float32Array((NTH + 1) * 3);
-    function calcularFila(out, parche, a) {
-      let r0, y0, t = 0;
-      if (parche === 0) {
-        t = -1 + a * (2 / NT);
-        r0 = radio(Math.abs(t)) * formaAct;
-        y0 = t * ALTO;
-      } else {
-        r0 = (a / NC) * R_TAPA * formaAct;
-        y0 = (parche === 1 ? 1 : -1) * ALTO;
+    // La figura, en coordenadas del objeto (y hacia arriba, z hacia atrás: la cara mira a -z)
+    // (Cada grupo, cabeza y torso, cabe en una esfera: si el punto está lejos, basta con la distancia a la esfera)
+    function sdf(x, y, z) {
+      const ax = Math.abs(x);
+      let d;
+      const ey = y + 0.1, dc = Math.sqrt(x * x + ey * ey + z * z) - 1.1;
+      if (dc > 0.4) d = dc - 0.08;                 // (el margen evita que la unión suave note la diferencia)
+      else {
+        d = elipsoide(x, y, z, 0, 0.15, 0.06, 0.62, 0.77, 0.74);                // cráneo
+        d = suave(d, elipsoide(x, y, z, 0, 0.02, 0.34, 0.54, 0.56, 0.44), 0.25); // nuca
+        d = suave(d, elipsoide(x, y, z, 0, -0.3, -0.1, 0.48, 0.6, 0.55), 0.5);   // cara, lisa, sin ojos ni boca
+        d = suave(d, elipsoide(x, y, z, 0, -0.62, -0.18, 0.36, 0.26, 0.42), 0.25); // mandíbula
+        d = suave(d, elipsoide(x, y, z, 0, -0.8, -0.42, 0.17, 0.14, 0.16), 0.18); // barbilla
+        d = suave(d, discoX(ax, y, z, 0.6, -0.12, 0.1, 0.15, 0.05), 0.05);       // orejas: dos discos
       }
-      const yC = y0 * rotC, yD = y0 * rotD;
-      for (let i = 0, o = 0; i <= NTH; i++, o += 3) {
-        const r = parche === 0 ? r0 * (1 + 0.16 * Math.cos(5 * (i / NTH * TAU + giroAct) + 3 * t)) : r0;
-        const x0 = r * costh[i], z0 = r * senth[i];
-        const z1 = -x0 * rotB + z0 * rotA;                                             // giro sobre su eje
-        out[o] = x0 * rotA + z0 * rotB;
-        out[o + 1] = yC - z1 * rotD;                                                     // inclinación
-        out[o + 2] = yD + z1 * rotC;
+      d = suave(d, capsula(x, y, z, -0.62, 0.02, -1.7, 0.18, 0.28), 0.16);     // cuello, un poco inclinado
+      let torso;
+      const ty = y + 1.8, tz = z - 0.1, dt = Math.sqrt(x * x + ty * ty + tz * tz) - 1.42;
+      if (dt > 0.42) torso = dt - 0.1;
+      else {
+        torso = elipsoide(x, y, z, 0, -1.68, 0.12, 0.8, 0.3, 0.4);               // trapecios, que bajan del cuello
+        torso = suave(torso, elipsoide(ax, y, z, 1.02, -1.88, 0.12, 0.32, 0.3, 0.34), 0.34);  // hombros
+        torso = suave(torso, elipsoide(x, y, z, 0, -2.08, 0.04, 1.12, 0.42, 0.5), 0.3);       // pecho y espalda
+        torso = Math.max(torso, Y_BASE - y);                                   // cortado por abajo, como un busto
       }
+      return suave(d, torso, 0.3);
+    }
+    // La misma, desde la vista (girada e inclinada)
+    function sdfVista(x, y, z) {
+      return sdf(r00 * x + r01 * y + r02 * z, r10 * x + r11 * y + r12 * z + Y_CENTRO, r20 * x + r21 * y + r22 * z);
     }
 
-    function dibujar(rejilla, forma, giro, inclina, arena) {
-      const { cols, filas, cw, ch, celdas, prof } = rejilla;
-      const mascara = rejilla.arena;
-      celdas.fill(0); prof.fill(0);
-      if (mascara) mascara.fill(0);
-      rotA = Math.cos(giro * 0.35); rotB = Math.sin(giro * 0.35);
-      rotC = Math.cos(inclina); rotD = Math.sin(inclina);
-      formaAct = forma; giroAct = giro;
+    function dibujar(rejilla, giro, inclina, mitad = -1) {
+      const { cols, filas, cw, ch, celdas, tono, nTonos } = rejilla;
+      // Rotación: primero cabeceo (eje x) y luego giro (eje y); la inversa lleva la vista al objeto
+      const cg = Math.cos(giro), sg = Math.sin(giro), ci = Math.cos(inclina), si = Math.sin(inclina);
+      // objeto = Ry(-giro) · Rx(-inclina) · vista
+      r00 = cg;  r01 = sg * si;  r02 = -sg * ci;
+      r10 = 0;   r11 = ci;       r12 = si;
+      r20 = sg;  r21 = -cg * si; r22 = cg * ci;
       const aspecto = ch / cw;
-      // la figura cabe en alto y también en ancho (en vertical, en móvil)
-      const escala = Math.min(filas * 0.33, cols * 0.4 / aspecto) * DIST * (rejilla.zoom || 1);
+      // filas por unidad: la figura mide unas 3 unidades de alto y 2,9 de ancho (en vertical, los hombros
+      // pueden salirse por los lados, como un busto recortado)
+      const escala = Math.min(filas / 3.05, cols * 1.5 / (2.9 * aspecto));
       const cx = cols / 2, cy = filas / 2;
-      const conArena = arena != null;
-      const nivelArriba = conArena ? ARENA_MAX * (1 - arena) : 0;     // arriba: del cuello hacia arriba
-      const nivelAbajo = conArena ? -1 + ARENA_MAX * arena : -1;      // abajo: desde la base hacia arriba
-      for (let parche = 0; parche < 3; parche++) {
-        const n = parche === 0 ? NT : NC;
-        let fa = filaA, fb = filaB;
-        calcularFila(fa, parche, 0);
-        for (let a = 0; a < n; a++) {
-          calcularFila(fb, parche, a + 1);
-          // ¿Esta fila está llena de arena?
-          let llena = false;
-          if (conArena) {
-            if (parche === 0) {
-              const t = -1 + a * (2 / NT);
-              llena = (t >= 0 && t <= nivelArriba) || (t < 0 && t <= nivelAbajo);
-            } else if (parche === 2) {
-              llena = arena > 0.02;
-            }
+      const R2 = R_ESFERA * R_ESFERA;
+      const c0 = Math.max(0, Math.floor(cx - R_ESFERA * escala * aspecto)), c1 = Math.min(cols - 1, Math.ceil(cx + R_ESFERA * escala * aspecto));
+      const f0 = Math.max(0, Math.floor(cy - R_ESFERA * escala)), f1 = Math.min(filas - 1, Math.ceil(cy + R_ESFERA * escala));
+      const E = 0.004;
+      // Para ir fluido: un rayo cada dos columnas (las casillas son el doble de altas que de anchas) y,
+      // en movimiento, la mitad de las filas en cada cuadro (las pares en uno, las impares en el siguiente)
+      for (let f = mitad < 0 ? 0 : mitad; f < filas; f += mitad < 0 ? 1 : 2) {
+        celdas.fill(0, f * cols, (f + 1) * cols); tono.fill(0, f * cols, (f + 1) * cols);
+        if (f < f0 || f > f1) continue;
+        const Y = -(f + 0.5 - cy) / escala;
+        for (let c = c0; c <= c1; c += 2) {
+          const X = (c + 1 - cx) / (escala * aspecto);
+          const q = R2 - X * X - Y * Y;
+          if (q <= 0) continue;
+          const zMax = Math.sqrt(q);
+          let z = -zMax, toca = false;
+          for (let paso = 0; paso < 64 && z < zMax; paso++) {
+            const d = sdfVista(X, Y, z);
+            if (d < 0.006) { toca = true; break; }
+            z += d * 0.9;
           }
-          for (let i = 0, o = 0; i < NTH; i++, o += 3) {
-            const px = fa[o], py = fa[o + 1], pz = fa[o + 2];
-            const z = pz + DIST;
-            const col = Math.floor(cx + px * escala * aspecto / z);
-            const fila = Math.floor(cy - py * escala / z);
-            if (col < 0 || col >= cols || fila < 0 || fila >= filas) continue;
-            const k = fila * cols + col;
-            const inv = 1 / z;
-            if (inv <= prof[k]) continue;
-            // Normal = producto vectorial de las dos tangentes (hacia el punto de al lado y hacia la fila siguiente)
-            const ux = fa[o + 3] - px, uy = fa[o + 4] - py, uz = fa[o + 5] - pz;
-            const vx = fb[o] - px, vy = fb[o + 1] - py, vz = fb[o + 2] - pz;
-            let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-            const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-            nx /= nl; ny /= nl; nz /= nl;
-            if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }                              // la cara que mira a la cámara
-            const luz = Math.max(0, nx * LUZ[0] + ny * LUZ[1] + nz * LUZ[2]);
-            let v = 0.22 * (-nz) + 0.78 * luz;                                          // los bordes salen más claros
-            // Con arena: el cristal vacío se dibuja con caracteres finos y la arena con los densos
-            if (conArena) v = llena ? 0.5 + 0.5 * v : v * 0.34;
-            prof[k] = inv;
-            celdas[k] = RAMPA_ESCENA.charCodeAt(1 + Math.min(nRampa - 2, Math.floor(v * (nRampa - 1))));
-            if (mascara) mascara[k] = llena ? 1 : 0;
-          }
-          const tmp = fa; fa = fb; fb = tmp;
-        }
-      }
-
-      // El chorro de arena que cae por el cuello, por delante del cristal vacío
-      if (conArena && arena > 0.005 && arena < 0.995) {
-        const pasos = Math.ceil(filas * 1.5);
-        for (let j = 0; j <= pasos; j++) {
-          const t = (j / pasos) * nivelAbajo;                           // de 0 (cuello) hasta la arena de abajo
-          const y0 = t * ALTO;
-          const py = y0 * rotC, z = y0 * rotD + DIST;
-          const col = Math.floor(cx);
-          const fila = Math.floor(cy - py * escala / z);
-          if (fila < 0 || fila >= filas) continue;
-          const k = fila * cols + col;
-          if (mascara && mascara[k]) continue;
-          celdas[k] = CHORRO.charCodeAt(Math.floor(Math.random() * CHORRO.length));
+          if (!toca) continue;
+          // Normal (en la vista) por diferencias en tetraedro
+          const a = sdfVista(X + E, Y - E, z - E), b = sdfVista(X - E, Y - E, z + E);
+          const g = sdfVista(X - E, Y + E, z - E), h = sdfVista(X + E, Y + E, z + E);
+          let nx = a - b - g + h, ny = -a - b + g + h, nz = -a + b - g + h;
+          const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          const luz = Math.max(0, nx * LUZ[0] + ny * LUZ[1] + nz * LUZ[2]);
+          const borde = Math.pow(1 - Math.min(1, Math.abs(nz)), 3);              // el contorno, un poco más claro
+          let v = 0.06 + 0.82 * Math.pow(luz, 1.4) + 0.32 * borde;
+          // Juntas de robot (en coordenadas del objeto)
+          const ox = r00 * X + r01 * Y + r02 * z, oy = r10 * X + r11 * Y + r12 * z + Y_CENTRO, oz = r20 * X + r21 * Y + r22 * z;
+          const junta = (oy > -0.25 && Math.abs(oz - 0.12) < 0.02) ||                      // de oreja a oreja por encima
+            (Math.abs(ox) < 0.4 && (Math.abs(oy + 1.05) < 0.018 || Math.abs(oy + 1.32) < 0.018)) || // anillos del cuello
+            (Math.abs(ox) > 0.55 && Math.abs(Math.sqrt((oy + 0.12) * (oy + 0.12) + (oz - 0.1) * (oz - 0.1)) - 0.1) < 0.018);       // el borde de las orejas
+          if (junta) v *= 0.25;
+          v = Math.min(1, v);
+          const k = f * cols + c;
+          celdas[k] = RAMPA_ESCENA.charCodeAt(1 + Math.min(nRampa - 2, Math.floor(v * (nRampa - 1))));
+          tono[k] = 1 + Math.min(nTonos - 1, Math.floor(v * nTonos));      // 0 = vacío
+          if (c + 1 < cols) { celdas[k + 1] = celdas[k]; tono[k + 1] = tono[k]; }
         }
       }
     }
@@ -1552,7 +1572,7 @@
 
   const TEXTO_BOTON = 'CLICA PER ENTRAR A LA WEB';
 
-  /* La pantalla del final del viaje: la antigua pantalla de carga (el reloj de arena de caracteres que
+  /* La pantalla del final del viaje: la antigua pantalla de carga (antes un reloj de arena; desde el 15/12, una cabeza de caracteres que
      gira con el ratón), que desde el 15/12 sale al llegar al final del viaje y no al principio.
      Al hacer clic, una cascada de caracteres descubre la web. Si se vuelve a subir, se va.
      Devuelve { mostrar(), ocultar() }. */
@@ -1600,11 +1620,70 @@
       ctx.drawImage(atlas.lienzo, sx, sy, atlas.w, atlas.h, Math.round(c * cw * dpr), Math.round(f * ch * dpr), atlas.w, atlas.h);
     }
 
-    // --- La figura: el reloj de arena (ver crearRelojArena) ---
-    const reloj = crearRelojArena(170, 320, 36);
-    function figura(forma, giro, inclina) {
+    // --- La figura: la cabeza de maniquí robot (ver crearCabeza) ---
+    // Va en una rejilla propia, con caracteres de la mitad de tamaño que los textos, para que haya
+    // detalle. Al salir la pantalla se descodifica de arriba abajo, entre ruido, y con la cascada se deshace.
+    // Se pinta con una línea de texto por fila y tono de gris, como el pasillo, para que vaya fluido.
+    const cabeza = crearCabeza();
+    const GRISES_CABEZA = ['#3a3a3a', '#5c5c5c', '#808080', '#a6a6a6', '#cfcfcf', '#ffffff'];   // de oscuro a blanco
+    const NG = GRISES_CABEZA.length;
+    let fina = null, espera = null, fx0 = 0, fy0 = 0, ftam = 6;
+    function medirFina() {
+      const W = window.innerWidth, H = window.innerHeight;
+      ftam = tam * 0.5;
+      ctx.font = `500 ${ftam * dpr}px ${FUENTE_MOSAICO}`;
+      const fcw = ctx.measureText('M').width / dpr, fch = ftam * 1.3;
+      const fFilas = Math.floor((H - 6 * ch) / fch);       // entre la cabecera y el aviso de abajo
+      const fCols = Math.floor(W / fcw);
+      fx0 = Math.round((W - fCols * fcw) / 2);
+      fy0 = Math.round((H - fFilas * fch) / 2);
+      fina = { cols: fCols, filas: fFilas, cw: fcw, ch: fch, celdas: new Uint16Array(fCols * fFilas), tono: new Uint8Array(fCols * fFilas), nTonos: NG };
+      espera = new Float32Array(fCols * fFilas);
+      for (let i = 0; i < espera.length; i++) espera[i] = 200 + (Math.floor(i / fCols) / fFilas) * 1100 + Math.random() * 450;
+    }
+    function figura(giro, inclina, mitad) {
+      celdas.fill(0);
       brillo.fill(255);
-      reloj.dibujar(rejilla, forma, giro, inclina);
+      if (fina) cabeza.dibujar(fina, giro, inclina, mitad);
+    }
+    // Pinta la cabeza. corte: px (CSS) por encima de los cuales ya se ve la web (la cascada); banda: px de la franja
+    function pintarCabeza(t, corte = -1, banda = 0) {
+      if (!fina) return;
+      const { cols: fCols, filas: fFilas, cw: fcw, ch: fch, celdas: fc, tono } = fina;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.font = `500 ${ftam * dpr}px ${FUENTE_MOSAICO}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      const px = raton.cx * cw, py = raton.cy * ch;
+      const R2 = Math.pow(7 * ch, 2);                      // el ratón alborota los caracteres cerca
+      const linea = GRISES_CABEZA.map(() => new Array(fCols));
+      for (let f = 0; f < fFilas; f++) {
+        const y = fy0 + f * fch;
+        const enBanda = corte >= 0 ? (corte - y) / banda : -1;   // 0..1 dentro de la franja de la cascada
+        if (enBanda >= 1) continue;
+        let hay = 0;
+        const dy2 = (y - py) * (y - py);
+        for (let c = 0; c < fCols; c++) {
+          const i = f * fCols + c;
+          const n = tono[i];
+          if (!n) continue;
+          const d = t - espera[i];
+          if (d < 0) continue;
+          if (enBanda > 0 && Math.random() < enBanda) continue;
+          if (!(hay & (1 << n))) { linea[n - 1].fill(' '); hay |= 1 << n; }
+          const x = fx0 + c * fcw;
+          const cerca = dy2 + (x - px) * (x - px) < R2 && Math.random() < 0.4;
+          // primero ruido; después, el carácter de su luz (y de vez en cuando vuelve a cifrarse)
+          linea[n - 1][c] = d < 380 || cerca || enBanda > 0 || Math.random() < 0.003
+            ? RAMPA[Math.floor(Math.random() * 40)] : String.fromCharCode(fc[i]);
+        }
+        for (let n = 1; n <= NG; n++) {
+          if (!(hay & (1 << n))) continue;
+          ctx.fillStyle = GRISES_CABEZA[n - 1];
+          ctx.fillText(linea[n - 1].join(''), Math.round(fx0 * dpr), Math.round(y * dpr));
+        }
+      }
     }
 
     // --- Textos sobre la rejilla ---
@@ -1626,7 +1705,7 @@
     // --- Estado ---
     let fase = 'oculta';                    // oculta → lista → saliendo
     let t0 = 0, tClic = 0, corriendo = false;
-    let giro = 0, inclina = 0.3, giroVel = 0.5;
+    let giro = 0, inclina = 0, cuadros = 0;
     const raton = { x: 0.5, y: 0.5, cx: -99, cy: -99 };
     const DUR_BARRA = 1200;
 
@@ -1645,14 +1724,14 @@
       ultimo = ahora;
       const t = ahora - t0;
 
-      // El ratón manda: a la derecha gira más rápido, arriba y abajo inclina
-      giroVel = lerp(giroVel, 0.35 + (raton.x - 0.5) * 2.8, 1 - Math.pow(1 - 0.04, dt * 60));
-      giro += giroVel * dt;
-      inclina = lerp(inclina, 0.05 + raton.y * 0.6, 1 - Math.pow(1 - 0.05, dt * 60));
+      // La cabeza mira despacio a un lado y al otro; el ratón la hace girar hacia él y cabecear
+      // (giro > 0: mira a la izquierda; inclina > 0: mira hacia arriba)
+      const giroObjetivo = 0.6 * Math.sin(t / 1000 * 0.4) - (raton.x - 0.5) * 2.2;
+      giro = lerp(giro, giroObjetivo, 1 - Math.pow(1 - 0.05, dt * 60));
+      inclina = lerp(inclina, (0.5 - raton.y) * 0.3, 1 - Math.pow(1 - 0.05, dt * 60));
 
-      // La figura empieza como una línea de caracteres y se abre
-      const forma = 0.02 + 0.98 * suaveSalida((t - 250) / 1500);
-      figura(forma, giro, inclina);
+      // La figura (se descodifica de arriba abajo al pintarla, ver pintarCabeza)
+      figura(giro, inclina, cuadros++ % 2);
 
       // Caracteres que se alborotan cerca del puntero
       const R = 7;
@@ -1709,6 +1788,8 @@
         }
       }
       ctx.globalAlpha = 1;
+      // La cabeza, que se descodifica al salir (y se deshace con la cascada)
+      pintarCabeza(t, fase === 'saliendo' ? frente * ch : -1, ONDA_BANDA * ch);
 
       if (fase === 'saliendo' && frente - filas >= ONDA_BANDA) { terminar(); return; }
       requestAnimationFrame(cuadro);
@@ -1716,7 +1797,7 @@
 
     // Quieto (con «reducir movimiento»): la figura abierta y el aviso, de una vez
     function pintarQuieto() {
-      figura(1, 0.6, 0.55);
+      figura(0.55, 0);
       escribir('LES HORES EN EL DISSENY', 1, 0, 1e6);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
@@ -1729,9 +1810,11 @@
         }
       }
       ctx.globalAlpha = 1;
+      pintarCabeza(1e6);
       ctx.fillStyle = '#fff';
       ctx.font = `500 ${tam * dpr}px ${FUENTE_MOSAICO}`;
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
       ctx.fillText(TEXTO_BOTON, lienzo.width / 2, (filas - 1.5) * ch * dpr);
     }
 
@@ -1744,13 +1827,13 @@
     function mostrar() {
       if (fase !== 'oculta') return;
       medir();
+      medirFina();
       fase = 'lista';
       raiz.classList.add('visible');
       boton.disabled = false;
       boton.focus({ preventScroll: true });
       if (sinMovimiento) { pintarQuieto(); return; }
       t0 = ultimo = performance.now();
-      giroVel = 0.5;
       if (!corriendo) { corriendo = true; requestAnimationFrame(cuadro); }
     }
 
@@ -1780,6 +1863,7 @@
     window.addEventListener('resize', () => {
       if (fase === 'oculta') return;
       medir();
+      medirFina();
       if (sinMovimiento) pintarQuieto();
     });
 
