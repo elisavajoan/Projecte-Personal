@@ -10,7 +10,7 @@
 SERÁ BUENO SI:
 - Cuenta el concepto del tiempo invisible.
 - Está al nivel de una web de estudio de referencia (aino.agency, Pinnacl, Mesh 3D).
-- Respeta la identidad nolla.: blanco y negro, Bricolage Grotesque y textos en catalán.
+- Respeta la identidad nolla.: blanco y negro (desde el 15/12, con azul eléctrico solo en el mundo del viaje), Bricolage Grotesque y textos en catalán.
 - Va fluido, y está medido en fps antes y después.
 - Se ha probado en el ordenador, en el móvil y con «reducir movimiento», con capturas.
 - Respeta las normas de cada clase: web con rama y PR, nada de p5 en GitHub y en p5 solo lo que se ha visto en clase.
@@ -160,6 +160,292 @@ NO SIRVE SI:
 - En el móvil el texto tapa la escena o la escena tapa el texto.
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
+
+## 15/12 · Un torbellino espectacular
+
+QUIERO: «haz el espiral del tiempo de la pagina interior mucho más espectacular que genere mucho más movimiento».
+
+SERÁ BUENO SI:
+- El torbellino se mueve mucho más y se ve que es un remolino: gira deprisa, los caracteres caen hacia el centro, dejan estela y los brazos se distinguen.
+- Pasan cosas: ondas que salen del centro, el disco que respira, y el ratón (o el dedo) que lo remueve.
+- Las ocho frases se siguen formando y leyendo, y la prisa las sigue deshaciendo.
+
+NO SIRVE SI:
+- La frase no se lee por culpa del torbellino, o va a tirones (en el móvil, por debajo de 50 fps).
+
+LO SABRÉ PORQUE: capturo la web en 1440 px (también en retina) y en el iPhone 13 mientras se forma una frase y con ella formada, mido los fps y compruebo que se forman las ocho.
+
+## 15/12 · El viaje, de noche o de día
+
+QUIERO: «el viatge molaria que pogues ser de nit o de dia».
+
+SERÁ BUENO SI:
+- El viaje tiene dos versiones: de noche (la de ahora, igual) y de día (fondo claro, el valle y el humo en azul como tinta, los textos y el reloj en negro), y las dos se leen igual de bien.
+- Al llegar, sale la que toca por la hora de quien mira, y un botón discreto («Dia / Nit», arriba a la derecha, como el de la web) la cambia en cualquier momento sin recargar.
+- La entrada con arena y la web funcionan igual en las dos.
+
+NO SIRVE SI:
+- La versión de noche cambia, de día algún texto o el reloj no se lee, o el botón tapa algo o sale delante del reloj del final.
+
+LO SABRÉ PORQUE: capturo las mismas paradas de día y de noche en 1440 px y en el iPhone 13, cambio de una a otra con el botón a mitad del viaje y pruebo la entrada con arena de día.
+
+## 15/12 · La mitad de las horas
+
+QUIERO: «reduce a la mitad las horas totales i las de cada programa».
+
+SERÁ BUENO SI:
+- El total es la mitad (3.243,24 h, 135 días) y cada programa tiene la mitad de sus horas, en todos los sitios donde salen: «"Fàcil" són…», las partículas, las cifras de cada programa, los días y el mensaje «Jo hi he posat… hores» de la web.
+- Los porcentajes siguen igual y las cifras cuadran entre sí (la suma de los programas es el total).
+
+NO SIRVE SI:
+- Queda alguna cifra antigua escrita a mano (6.486 o 270) o un texto dice una cosa y el camino otra.
+
+LO SABRÉ PORQUE: busco las cifras antiguas en el código, leo las cifras calculadas de cada parada y capturo las horas, un programa y los días.
+
+## 15/12 · Más espacio al principio del viaje
+
+QUIERO: «vale treu lo del iman pero que hi hagi mes distancia entre estacions del principi perque tenen poc espai i es facil de saltartels».
+
+SERÁ BUENO SI:
+- No hay imán: el scroll va libre.
+- Las paradas del principio duran más scroll y hay más distancia entre ellas, y los programas no pierden scroll.
+
+NO SIRVE SI:
+- Alguna parada del principio aún se salta con un gesto normal, o los programas quedan más cortos.
+
+LO SABRÉ PORQUE: capturo cada parada del principio y el primer programa y pruebo el viaje entero hasta la web en el ordenador y en el móvil.
+
+## 15/12 · Una sola pantalla y la arena
+
+QUIERO: «m'agradaria que la animacio per entrar a la web ja no sigui aquesta cortina o cascada si no que sigui com algo mes orginal i m'agradaria fer una web que sigui nomes una home i que quan et quedes un rato a la web es vagin formant missatges fent valorar el labor del dissenyador i es vagi formant de diferents formes».
+
+SERÁ BUENO SI:
+- Al entrar, ya no hay cascada: el reloj se vacía y la arena llena la pantalla hasta que es la web, sin corte.
+- La web es una sola pantalla, sin scroll, sin portada ni pie.
+- Mientras te quedas, se forman mensajes que hacen valorar el trabajo de quien diseña, cada uno de una manera distinta.
+
+NO SIRVE SI:
+- Hay un corte o un fundido a negro al entrar, o algún mensaje no se lee.
+
+LO SABRÉ PORQUE: capturo la entrada en varios momentos, cada mensaje formándose (con el tiempo acelerado) en el ordenador y en el móvil, y pruebo el viaje entero hasta la web sin errores ni scroll.
+
+## 15/12 · El imán del viaje
+
+QUIERO: «hauries de fer que cada cop que faci scroll amb l'efecte de iman es pari en cada estacio del viatge aixi no em salto cap, de tornada no cal el iman».
+
+SERÁ BUENO SI:
+- Al bajar, el scroll se para en cada parada, también con la inercia del trackpad o con el dedo.
+- Al subir, va libre.
+
+NO SIRVE SI:
+- Se salta alguna parada o se queda atascado.
+
+LO SABRÉ PORQUE: mando ráfagas de rueda y miro en qué parada se queda cada vez, pruebo con el dedo en el móvil y el viaje entero hasta la web.
+
+## 15/12 · Lo que nos dicen, antes de las horas
+
+QUIERO: «antes de que salgan las horas en los programas vayan saliendo comentarios que suelen hacer a los estudiantes de diseño, como la de i tu de que treballaras... puedes poner más? son preguntas que menosprecian el trabajo i los estudios. i luego despues de 3 paradas con comentarios negativos quiero que muestres de una parad que diga, Aixo es el que la gent no veu del que nosaltres ens esforcem per allo que acaba sent un resultat momentani», «i despues ya sigue el viaje con las paradas de los programas» y, de la pantalla del reloj, «quita esto» (la barra, el título y la hora).
+
+SERÁ BUENO SI:
+- Antes de las horas hay tres paradas con comentarios que menosprecian el diseño y sus estudios, más de uno por parada, y después la de «Això és el que la gent no veu…».
+- Después siguen las horas y los programas, con el mismo scroll que antes para cada programa.
+- En la pantalla del reloj solo queda «CLICA PER ENTRAR A LA WEB».
+
+NO SIRVE SI:
+- Los comentarios se pisan con las horas o los programas, o algún texto se corta.
+
+LO SABRÉ PORQUE: capturo cada parada nueva y el primer programa, pruebo el viaje entero hasta la web en el ordenador, en el móvil y con «reducir movimiento» y miro la pantalla del reloj.
+
+## 15/12 · Sin marcador ni aviso en el viaje
+
+QUIERO: «quita esto del viaje» (el marcador DIA/HORA con su barra y el aviso «CONTINUA»).
+
+SERÁ BUENO SI:
+- En ningún momento del viaje ni en la portada salen el marcador ni el aviso.
+- El resto (la regla de abajo, las paradas, el reloj y el clic para entrar) sigue igual.
+
+NO SIRVE SI:
+- Queda alguno de los dos o el viaje da algún error.
+
+LO SABRÉ PORQUE: capturo el principio, el viaje y la portada y pruebo el viaje entero hasta la web en el ordenador, en el móvil y con «reducir movimiento», sin errores.
+
+## 15/12 · El viaje empieza con la pregunta
+
+QUIERO: «Com podem mostrar la nostra dedicació i constància en un món tan poc valorat? esto va al principo del viaje centrado i quita todo el textos que tenga la pantalla inicial del viaje».
+
+SERÁ BUENO SI:
+- En la pantalla del principio solo está la pregunta, centrada, y no queda ningún otro texto.
+- Se lee entera en el ordenador y en el móvil, y al bajar sale como las paradas.
+- El resto del viaje y el clic para entrar en la web siguen igual.
+
+NO SIRVE SI:
+- Queda el título «Les Hores En El Disseny» o el texto pequeño, o la pregunta se corta.
+
+LO SABRÉ PORQUE: capturo la primera pantalla y la siguiente en el ordenador y en el móvil y pruebo el viaje entero hasta la web sin errores.
+
+## 15/12 · Los textos pequeños, en Helvetica
+
+QUIERO: «canvia la tipo que fas servir pels textos petits i utilitza la helvetica regular amb letterspacing -5%».
+
+SERÁ BUENO SI:
+- Los textos pequeños de la web (las esquinas de «El temps de qui mira», «Gràcies per quedar-te.», la pista de la portada y las filas pequeñas del pie) van en Helvetica regular con −5 % de espaciado.
+- Los titulares, los enlaces y los botones siguen igual, y el viaje no cambia.
+
+NO SIRVE SI:
+- Algún texto pequeño de la web sigue en monoespaciada o en Bricolage, o se corta.
+
+LO SABRÉ PORQUE: capturo la escena y el pie en el ordenador y en el móvil y miro que no hay errores ni scroll horizontal.
+
+## 15/12 · El temps de qui mira
+
+QUIERO: «La web se va formando con el tiempo que pasas en ella. Si te vas pronto, no ves casi nada… hacer una crítica a la velocidad de que lleva la vida ahora y juntarlo también con las horas en el diseño… que vaya apareciendo el texto o que vayan apareciendo diferentes pantallas con algún carrusel o un torbellino… una reflexión sobre lo poco valorado que está el mundo del diseño y estudiar diseño… Sobre todo para la gente a pie», «pon la version con el fondo blanco i las letras en negro» y «quita el titulo de les hores en el disseny i pon una pregunta ne plan, com podem mostrar la nostra dedicació i contancia en un món tant poc valorat».
+
+SERÁ BUENO SI:
+- Quien se va pronto no ve casi nada, y quien se queda ve formarse, una a una, las reflexiones.
+- Las reflexiones hablan de la prisa y de lo poco valorado que está el diseño, para cualquiera, sin cifras al lado (solo las 6.486 horas de Joan frente al tiempo de quien mira).
+- La prisa (bajar, mover el ratón de golpe) lo deshace, y si te vas, el tiempo se para.
+- Fondo blanco y letras negras; las frases se leen bien, también en el móvil.
+- En el pie, la pregunta en lugar de «Les Hores En El Disseny». El viaje no cambia.
+
+NO SIRVE SI:
+- Las frases no se leen o el torbellino no parece un torbellino.
+- Vuelven las cifras como protagonistas o hay alguna inventada.
+
+LO SABRÉ PORQUE: capturo la escena en varios momentos (adelantando el reloj del navegador) en el ordenador y en el móvil, pruebo la prisa con el ratón y la rueda, salgo y vuelvo para ver que el tiempo se para, mido los fps y compruebo que no hay errores ni scroll horizontal y que el viaje y el clic para entrar siguen igual.
+
+## 15/12 · El interior de la web, una narrativa
+
+QUIERO: «al final no tengo que hacer como esto de la conceptualización y todo eso, porque eso solo irá en la memoria. No tiene que salir ni referentes ni nada de eso. Es más que nada intentar hacer una narrativa para que la web sí que tenga un sentido lógico y tenga una finalidad, ¿sabes? En plan, como mostrar las horas e intentar hacer una reflexión, algo así, como alguna reflexión con los datos, algo así, o una animación con una reflexión, pero básicamente porque si no se queda como muy vacía».
+
+SERÁ BUENO SI:
+- No queda nada de las fases (Investigació, Contextualització, Conceptualització) ni de referentes, ni en la cabecera ni en el pie.
+- La web se lee como una historia con principio y final: el resultado, las horas, dónde van, cómo pasan, cómo cambian y la pregunta.
+- Cada capítulo deja una reflexión con los datos y alguno tiene una animación de caracteres en blanco y negro.
+- Todas las cifras salen del informe de Joan o de cuentas con él.
+- Se ve bien en el móvil y con «reducir movimiento», y el viaje sigue igual.
+
+NO SIRVE SI:
+- Hay una cifra inventada o una media de «los diseñadores».
+- Se queda vacía o parece la memoria.
+
+LO SABRÉ PORQUE: capturo cada capítulo en el ordenador, en el móvil y con «reducir movimiento», miro el mur en varios puntos del scroll, compruebo que no hay errores ni scroll horizontal y que el viaje y el clic para entrar siguen funcionando.
+
+## 15/12 · El reloj de arena de siempre, dentro del viaje
+
+QUIERO: «pon el reloj que ya teniamos en versiones anteriores hasta ahora, olvidate de los de hoy, unicamente pon ese pero adaptado al nuevo formato de web».
+
+SERÁ BUENO SI:
+- Es el mismo reloj de arena de la web publicada (el de caracteres, acanalado y retorcido), sin cambiarle la forma.
+- Está dentro del viaje, al fondo del túnel, y se ve venir de lejos después de «270 dies», sin otra pantalla.
+- Delante, se ve como en la pantalla de antes: grande, en medio, blanco, girando con el ratón.
+- Al clicar, se entra en la web sin corte, como antes.
+
+NO SIRVE SI:
+- Queda algo de los relojes de hoy (el de pared o el de arena realista).
+- El túnel de detrás no deja leer la forma, o la tapa se corta.
+
+LO SABRÉ PORQUE: lo comparo con la captura del reloj de la web publicada, capturo el reloj a lo lejos y de cerca en el ordenador, en retina, en el móvil y con «reducir movimiento», clico para entrar en la web y mido los fps con el mismo script.
+
+## 15/12 · El reloj de arena, más realista
+
+QUIERO: «vuelve al reloj de arena de antes pero hazlo más realista a un reloj de arena porque ahora mismo no se entiende del todo».
+
+SERÁ BUENO SI:
+- Se reconoce de un vistazo como un reloj de arena: base, tapa, columnas, el cristal con dos ampollas y el cuello, y la arena.
+- La arena se mueve: baja arriba, crece abajo, cae por el cuello y, cuando se acaba, el reloj da la vuelta.
+- Sigue hecho de caracteres, en 3D, dentro del camino y con muy poco azul.
+- Al clicar, se entra en la web sin corte, como antes.
+
+NO SIRVE SI:
+- El túnel o el humo de detrás no dejan ver la forma.
+- Va mucho más lento que el reloj de pared.
+
+LO SABRÉ PORQUE: capturo el reloj a lo lejos, de cerca y mientras cae la arena y da la vuelta, en el ordenador, en retina, en el móvil y con «reducir movimiento», clico para entrar en la web y mido los fps con el mismo script.
+
+## 15/12 · El reloj dentro del viaje y el valle duplicado
+
+QUIERO: «quiero que sea todo junto que no cambies de pamntalla que este integrado en el camino, i se vea a la lejania despues de pasar por la pantalla de 270 dies sense parar dia i nit. suaviza mucho más el azul en el reloj de arena, que no tenga tanto protagonismo», «También me gustaría que el camino, desde el principio, no fuese como un valle, sino que fuese un valle, pero como que duplicásemos el valle arriba y estuviese girado, ¿sabes? Como que crease esta forma de tubo, pero sin ser un tubo, o sea, usando las formas que tiene el valle normal, ¿sabes? O sea, sería como poner el valle arriba y girarlo, para que quede como un túnel, pero con la forma del valle.» y «cambia el reloj de arena por uno asi i le aplicas nuestro estilo» (con una imagen: un reloj de pared azul con números romanos, un anillo de marcas con triángulos, manchas de humo y una persona cayendo en medio) y «que sea 3d i con animaciones».
+
+SERÁ BUENO SI:
+- No hay cambio de pantalla: el reloj está al fondo del camino y se ve venir de lejos después de «270 dies sense parar».
+- El reloj es como el de la imagen (números romanos, anillo con marcas y triángulos, una persona cayendo y anillos de humo), en 3D, animado y hecho de caracteres.
+- El azul del reloj es muy suave; el azul fuerte queda para el humo.
+- Desde el principio, arriba está el mismo valle girado y el camino parece un túnel con la forma del valle.
+- Al clicar, se entra en la web sin corte.
+
+NO SIRVE SI:
+- Los números o la persona no se leen.
+- El valle de arriba tapa las paradas o los paneles.
+- Va más lento que la pantalla del reloj de antes.
+
+LO SABRÉ PORQUE: capturo el principio, el reloj a lo lejos y el reloj de cerca en el ordenador, en retina, en el móvil y con «reducir movimiento», clico para entrar en la web y mido los fps con el mismo script.
+
+## 15/12 · Panel difuminado y pantalla del reloj integrada
+
+QUIERO: «quiero que los bordes del cuadrado de los programas se difuminen con el camino para que quede mejor integrado», «quiero que la pantalla final del viaje donde aparece el reloj tenga la misma estetica que el viaje es decir intenta integrarlo i que no sea como si fuese otra web, usa el humo azul i el paisaje» y «quiero que las sombras que tiene el reloj sean con toques azulado, no completamente azul».
+
+SERÁ BUENO SI:
+- El panel de cada programa no tiene bordes duros: se apaga hacia fuera y, abajo, se funde con el camino; el logo sigue leyéndose.
+- La pantalla del reloj parece parte del viaje: detrás se ven el valle y el humo azul, y no hay un corte a negro.
+- El reloj es blanco con toques azules en las sombras, no todo azul.
+- Los textos de la pantalla se leen y el marcador del viaje no se mezcla con ellos.
+
+NO SIRVE SI:
+- El valle de detrás no deja leer el reloj o los textos.
+- Al clicar, la cascada ya no descubre la web.
+- Va a tirones.
+
+LO SABRÉ PORQUE: capturo los paneles y la pantalla del reloj en el ordenador, en el móvil y con «reducir movimiento», clico para entrar en la web y mido los fps.
+
+## 15/12 · Logos en los paneles y humo azul
+
+QUIERO: «haz que las pantallas que se forman con cuadrados i signos formen el logo de de cada programa del que pones las horas, i usa el azul electrico para el humo».
+
+SERÁ BUENO SI:
+- En el panel de cada programa se reconoce su logo, hecho con los cuadraditos y los signos: Figma con sus cinco piezas y los de Adobe con el cuadrado redondeado y sus dos letras.
+- El nombre del programa no tapa el logo.
+- El humo es azul eléctrico y, desde «pero quiero que el naranja sea azul», todo el viaje también.
+
+NO SIRVE SI:
+- Un logo no se reconoce en el ordenador o en el móvil.
+- El panel tapa el marcador, el nombre o las cifras.
+- Va más lento que antes.
+
+LO SABRÉ PORQUE: capturo los siete paneles en el ordenador, en el móvil y con «reducir movimiento», y mido los fps con el mismo script.
+
+## 15/12 · Naranja en el viaje
+
+QUIERO: «Me gustaria usar un color para el viaje aparte para combinarlo con el negro i blanco asi puedo hacer que los textos no tengan el efecto de sombra, mira el referente i usa el color naranja como ellos usan el verde».
+
+SERÁ BUENO SI:
+- El naranja va donde Mesh 3D pone el verde: el terreno, el humo, las partículas, el polvo, los paneles y el túnel, de más oscuro a más claro.
+- Los textos son blancos, sin sombra, y se leen encima del naranja.
+- Se combina con el negro y el blanco: el fondo sigue negro y la web de después, en blanco y negro.
+
+NO SIRVE SI:
+- Algún texto no se lee sin la sombra.
+- El naranja se sale del viaje (la web, la cabecera o los textos).
+- Va más lento que en gris.
+
+LO SABRÉ PORQUE: comparo las capturas con los fotogramas del vídeo de Mesh 3D, miro cada parada en el ordenador y en el móvil, y mido los fps con el mismo script.
+
+## 15/12 · El viaje calcado de Mesh 3D
+
+QUIERO: «me gustaría que el mapa que hemos creado como de viaje fuese mucho más táctil y básicamente tuviese esa estructura que usan ellos, que también tiene como humo y tal, y ya por encima podemos meter pues nuestro estilo de codificación, pero me gustaría que calcases el viaje que ellos hacen y las animaciones» (con el enlace a The state of the gallery y un vídeo de 40 s del viaje).
+
+SERÁ BUENO SI:
+- La estructura es la de su viaje: la cámara vuela bajo por un valle, con niebla, humo, polvo que sube y ondas de luz.
+- Es táctil: el ratón levanta el terreno y deja un rastro, y al clicar sale una onda.
+- Las animaciones son las suyas: las letras entran girando, las cifras se forman con partículas que salen del suelo, cada programa tiene un panel de cuadraditos que entra girando y se deshace, y al final hay un túnel en espiral; arriba, un aviso que cambia, y abajo, una regla que marca por dónde vas.
+- Encima va nuestro estilo: blanco y negro, todo de caracteres, y el camino son las 6.486 horas de verdad.
+- El principio (el título partido en dos) y el final (el reloj de arena y clicar para entrar) se quedan igual.
+
+NO SIRVE SI:
+- Hay color o 3D realista.
+- El humo o el polvo tapan los textos, el marcador o la cabecera.
+- Va a tirones en el ordenador o en el móvil.
+
+LO SABRÉ PORQUE: comparo capturas de cada parada con los fotogramas del vídeo de Joan, mido los fps con el mismo script que el pasillo y hago el viaje entero en el ordenador, en el móvil y con «reducir movimiento».
 
 ## 15/12 · Principio y final del viaje
 

@@ -4,23 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Hores En El Disseny</title>
-  <meta name="description" content="Un viatge per les 6.486 hores que un dissenyador ha passat dins dels programes de disseny, programa a programa.">
+  <meta name="description" content="Un viatge per les 3.243 hores que un dissenyador ha passat dins dels programes de disseny, programa a programa.">
 
   <!-- La tipografía (Bricolage Grotesque) empieza a descargarse cuanto antes -->
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261215l">
+  <link rel="stylesheet" href="style.css?v=20261216e">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
-       lleva a una sección de la web (#portada, #investigacio…), la web directamente. -->
-  <script>document.documentElement.classList.add('js', /^#(web|portada|investigacio|contextualitzacio|conceptualitzacio|pie)$/.test(location.hash) ? 'en-web' : 'en-viatge');</script>
+       lleva a la web (#web o #el-temps), la web directamente. Y si el viaje es de día o de noche
+       (desde el 15/12): lo que se eligió en esta pestaña o, si no, la hora de quien mira (de 8 a 20 h, de día). -->
+  <script>(function (r) {
+    r.classList.add('js', /^#(web|el-temps)$/.test(location.hash) ? 'en-web' : 'en-viatge');
+    var m = null, h = new Date().getHours();
+    try { m = sessionStorage.getItem('mode-viatge'); } catch (e) {}
+    if ((m || (h >= 8 && h < 20 ? 'dia' : 'nit')) === 'dia') r.classList.add('dia');
+  })(document.documentElement);</script>
 </head>
 <body>
 
-  <!-- ============ Pantalla del final del viaje ============
-       Desde el 15/12 es la antigua pantalla de carga, pero al final: el reloj de arena de caracteres
-       gira con el ratón y «CLICA PER ENTRAR A LA WEB». Al hacer clic, una cascada de caracteres descubre la web.
+  <!-- ============ El final del viaje ============
+       Desde el 15/12, el reloj de arena de siempre (de caracteres, acanalado y retorcido) está dentro del propio viaje,
+       al fondo del túnel. Esta capa solo pone encima «CLICA PER ENTRAR A LA WEB»
+       (desde el 15/12, sin la barra, el título ni la hora). Al hacer clic, el reloj se vacía: del cuello cae
+       un hilo de arena blanca hecha de caracteres que llena la pantalla desde abajo, y la pantalla blanca es la web.
        (El dibujo lo hace script.js; el botón ocupa toda la pantalla y sirve también con el teclado.) -->
   <div class="entrada" id="entrada">
     <canvas class="entrada__lienzo" aria-hidden="true"></canvas>
@@ -28,353 +36,186 @@
   </div>
 
   <!-- ============ Cabecera ============
-       Durante el viaje está vacía (sin «Salta el viatge» desde el 15/12: el viaje se hace entero).
+       Durante el viaje, solo «Dia / Nit» (desde el 15/12; sin «Salta el viatge»: el viaje se hace entero).
        En la web: las tres fases, cada una lleva a su sección (como en el prototipo de Figma).
        Al pasar el ratón cambian a oblicua. El texto se ve blanco sobre negro y negro sobre blanco. -->
   <header class="cabecera">
-    <nav class="cabecera__menu cabecera__menu--web" aria-label="Fases del projecte">
-      <a href="#investigacio" data-decode data-velocidad="14" data-duracion="700">Investigació</a>
-      <a href="#contextualitzacio" data-decode data-velocidad="14" data-duracion="700">Contextualització</a>
-      <a href="#conceptualitzacio" data-decode data-velocidad="14" data-duracion="700">Conceptualització</a>
+    <!-- Desde el 15/12, durante el viaje: de día o de noche (al llegar, según la hora de quien mira) -->
+    <div class="cabecera__menu cabecera__menu--viatge">
+      <button class="cabecera__modo" type="button" aria-pressed="false" aria-label="Viatge de dia"><span class="cabecera__dia">Dia</span> / <span class="cabecera__nit">Nit</span></button>
+    </div>
+    <nav class="cabecera__menu cabecera__menu--web" aria-label="La web">
+      <a href="./" data-decode data-velocidad="14" data-duracion="700">Torna a fer el viatge</a>
     </nav>
   </header>
 
   <!-- ============ EL VIATGE ============
-       Un pasillo hecho de caracteres, como un escaneo 3D de nube de puntos: paredes y techo orgánicos,
-       con baches, agujeros y bordes rotos, y un camino con curvas. El suelo son las 6.486 horas de los
-       datos: cada carácter es una hora y cada fila, un día de 24 horas (las de la noche, más oscuras).
-       Con el scroll se avanza por el pasillo (lo dibuja script.js). Tiene un tramo por programa, tan
-       largo como sus horas y con el techo tan alto como sus horas. Por el camino aparecen las paradas
-       (los textos de abajo); script.js decide en qué punto del viaje se ve cada una.
-       Al final, «Entra a la web» lleva a la web con toda la información. -->
+       Desde el 15/12, calcado del viaje de The state of the gallery (Mesh 3D): la cámara vuela bajo por un
+       valle de humo hecho de caracteres azules (donde el referente usa el verde), con polvo que sube y ondas de luz; el ratón lo levanta y al clicar
+       sale una onda. Arriba, el mismo valle girado: el camino es como un túnel con la forma del valle. Por el fondo del valle van las 3.243 horas de los datos: cada carácter es una hora y
+       cada fila, un día de 24 horas (las de la noche, más oscuras). En cada parada las letras entran girando:
+       las cifras se forman con partículas que salen del suelo, cada programa es un panel de cuadraditos
+       con su icono, y al final se entra en un túnel en espiral (lo dibuja script.js, que decide en qué punto
+       del viaje se ve cada parada). Al fondo del túnel espera el reloj, y al clicar se entra en la web. -->
   <section class="viatge" id="viatge" aria-label="El viatge per les hores">
     <div class="viatge__escena">
       <canvas class="viatge__lienzo" aria-hidden="true"></canvas>
       <div class="viatge__ombra" aria-hidden="true"></div>
 
-      <!-- El principio, con la composición del referente (Mesh 3D): el título grande partido en dos,
-           arriba a la izquierda y abajo a la derecha, y un texto pequeño en mayúsculas en el centro -->
+      <!-- El principio: desde el 15/12, solo la pregunta, centrada (lo pidió Joan). Sin el título
+           «Les Hores En El Disseny» ni el texto pequeño de debajo. -->
       <div class="parada parada--inici" data-parada="inici">
-        <h1 class="inici__titol">
-          <span class="inici__dalt" data-decode data-manual data-velocidad="12" data-duracion="900">Les Hores</span>
-          <span class="inici__baix" data-decode data-manual data-velocidad="12" data-duracion="900">En El Disseny</span>
-        </h1>
-        <p class="inici__text" data-decode data-manual data-velocidad="4" data-duracion="700">Un viatge per les <span data-total-enter>6.486</span> hores que hi ha darrere del disseny: set programes, <span data-dias>270</span> dies sense parar. Desplaça't per endinsar-t'hi ↓</p>
+        <h1 class="inici__titol"><span data-vol="14">Com podem mostrar la nostra dedicació i constància en un món tan poc valorat?</span></h1>
+      </div>
+
+      <!-- Desde el 15/12: tres paradas con lo que suelen decir a quien estudia diseño (preguntas que
+           menosprecian el trabajo y los estudios) y, después, lo que no se ve. Luego, las horas y los programas. -->
+      <div class="parada" data-parada="comentari-1">
+        <p class="parada__num" data-vol="18">El que ens diuen</p>
+        <h2 class="parada__titol" data-vol="16">«I tu, de què treballaràs?»</h2>
+        <p class="parada__text" data-vol="5">«Això té sortida?» · «Però això és una carrera?»</p>
+      </div>
+
+      <div class="parada" data-parada="comentari-2">
+        <p class="parada__num" data-vol="18">El que ens diuen</p>
+        <h2 class="parada__titol" data-vol="16">«Em fas un logo? Si és un moment.»</h2>
+        <p class="parada__text" data-vol="5">«Amb el Canva ho faig jo en cinc minuts.» · «Ja t'ho pagaré amb visibilitat.»</p>
       </div>
 
       <div class="parada" data-parada="pregunta">
-        <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">La pregunta</p>
-        <h2 class="parada__titol" data-decode data-manual data-velocidad="6" data-duracion="800">«I tu, de què treballaràs? El que fas tu és fàcil, no?»</h2>
-        <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Del disseny només se'n veu el resultat.</p>
+        <p class="parada__num" data-vol="18">El que ens diuen</p>
+        <h2 class="parada__titol" data-vol="16">«El que fas tu és fàcil, no?»</h2>
+        <p class="parada__text" data-vol="5">«Total, és fer coses boniques.» · «Això ja ho fa la IA.»</p>
+      </div>
+
+      <div class="parada" data-parada="no-es-veu">
+        <p class="parada__num" data-vol="18">El que no es veu</p>
+        <h2 class="parada__titol" data-vol="16">Això és el que la gent no veu: tot el que ens esforcem per allò que acaba sent un resultat momentani.</h2>
       </div>
 
       <div class="parada" data-parada="hores">
-        <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Descodificat</p>
-        <h2 class="parada__titol" data-decode data-manual data-velocidad="6" data-duracion="800">«Fàcil» són <span data-total>6.486,48</span> hores.</h2>
-        <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Aquest camí està fet amb totes. Cada caràcter és una hora i cada fila, un dia de 24 hores. Les hores de nit són les més fosques.</p>
+        <p class="parada__num" data-vol="18">Descodificat</p>
+        <h2 class="parada__titol" data-vol="16">«Fàcil» són <span data-total>3.243,24</span> hores.</h2>
+        <p class="parada__text" data-vol="5">Aquest camí està fet amb totes. Cada caràcter és una hora i cada fila, un dia de 24 hores. Les hores de nit són les més fosques.</p>
       </div>
 
         <div class="parada parada--programa" data-programa="Figma">
-          <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Tram 1 de 7</p>
-          <h2 class="parada__nom" data-decode data-manual data-velocidad="14" data-duracion="800">Figma</h2>
-          <p class="parada__xifra" data-decode data-manual data-velocidad="12" data-duracion="700"><span data-hores-de="Figma"></span> h · <span data-pct-de="Figma"></span> % · <span data-dies-de="Figma"></span> dies</p>
-          <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Sessió mitjana 1h 52m. Exponencial ascendent des del 2022: +238 % entre el 2022 i el 2024.</p>
+          <p class="parada__num" data-vol="18">Tram 1 de 7</p>
+          <h2 class="parada__nom" data-vol="55">Figma</h2>
+          <p class="parada__xifra" data-vol="16"><span data-hores-de="Figma"></span> h · <span data-pct-de="Figma"></span> % · <span data-dies-de="Figma"></span> dies</p>
+          <p class="parada__text" data-vol="5">Sessió mitjana 1h 52m. Exponencial ascendent des del 2022: +238 % entre el 2022 i el 2024.</p>
         </div>
 
         <div class="parada parada--programa" data-programa="Photoshop">
-          <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Tram 2 de 7</p>
-          <h2 class="parada__nom" data-decode data-manual data-velocidad="14" data-duracion="800">Photoshop</h2>
-          <p class="parada__xifra" data-decode data-manual data-velocidad="12" data-duracion="700"><span data-hores-de="Photoshop"></span> h · <span data-pct-de="Photoshop"></span> % · <span data-dies-de="Photoshop"></span> dies</p>
-          <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Sessió mitjana 1h 38m. Pic màxim el 2022 (382,30 h) i després unes 240 h l'any.</p>
+          <p class="parada__num" data-vol="18">Tram 2 de 7</p>
+          <h2 class="parada__nom" data-vol="55">Photoshop</h2>
+          <p class="parada__xifra" data-vol="16"><span data-hores-de="Photoshop"></span> h · <span data-pct-de="Photoshop"></span> % · <span data-dies-de="Photoshop"></span> dies</p>
+          <p class="parada__text" data-vol="5">Sessió mitjana 1h 38m. Pic màxim el 2022 (382,30 h) i després unes 240 h l'any.</p>
         </div>
 
         <div class="parada parada--programa" data-programa="Illustrator">
-          <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Tram 3 de 7</p>
-          <h2 class="parada__nom" data-decode data-manual data-velocidad="14" data-duracion="800">Illustrator</h2>
-          <p class="parada__xifra" data-decode data-manual data-velocidad="12" data-duracion="700"><span data-hores-de="Illustrator"></span> h · <span data-pct-de="Illustrator"></span> % · <span data-dies-de="Illustrator"></span> dies</p>
-          <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Sessió mitjana 1h 24m. Baixa a poc a poc: el disseny de layouts i interfícies ha passat a Figma.</p>
+          <p class="parada__num" data-vol="18">Tram 3 de 7</p>
+          <h2 class="parada__nom" data-vol="55">Illustrator</h2>
+          <p class="parada__xifra" data-vol="16"><span data-hores-de="Illustrator"></span> h · <span data-pct-de="Illustrator"></span> % · <span data-dies-de="Illustrator"></span> dies</p>
+          <p class="parada__text" data-vol="5">Sessió mitjana 1h 24m. Baixa a poc a poc: el disseny de layouts i interfícies ha passat a Figma.</p>
         </div>
 
         <div class="parada parada--programa" data-programa="Premiere Pro">
-          <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Tram 4 de 7</p>
-          <h2 class="parada__nom" data-decode data-manual data-velocidad="14" data-duracion="800">Premiere Pro</h2>
-          <p class="parada__xifra" data-decode data-manual data-velocidad="12" data-duracion="700"><span data-hores-de="Premiere Pro"></span> h · <span data-pct-de="Premiere Pro"></span> % · <span data-dies-de="Premiere Pro"></span> dies</p>
-          <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Sessió mitjana 2h 45m. Augment notable a partir del 2023.</p>
+          <p class="parada__num" data-vol="18">Tram 4 de 7</p>
+          <h2 class="parada__nom" data-vol="55">Premiere Pro</h2>
+          <p class="parada__xifra" data-vol="16"><span data-hores-de="Premiere Pro"></span> h · <span data-pct-de="Premiere Pro"></span> % · <span data-dies-de="Premiere Pro"></span> dies</p>
+          <p class="parada__text" data-vol="5">Sessió mitjana 2h 45m. Augment notable a partir del 2023.</p>
         </div>
 
         <div class="parada parada--programa" data-programa="After Effects">
-          <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Tram 5 de 7</p>
-          <h2 class="parada__nom" data-decode data-manual data-velocidad="14" data-duracion="800">After Effects</h2>
-          <p class="parada__xifra" data-decode data-manual data-velocidad="12" data-duracion="700"><span data-hores-de="After Effects"></span> h · <span data-pct-de="After Effects"></span> % · <span data-dies-de="After Effects"></span> dies</p>
-          <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Sessió mitjana 2h 10m. El 2024 va duplicar les hores del 2022.</p>
+          <p class="parada__num" data-vol="18">Tram 5 de 7</p>
+          <h2 class="parada__nom" data-vol="55">After Effects</h2>
+          <p class="parada__xifra" data-vol="16"><span data-hores-de="After Effects"></span> h · <span data-pct-de="After Effects"></span> % · <span data-dies-de="After Effects"></span> dies</p>
+          <p class="parada__text" data-vol="5">Sessió mitjana 2h 10m. El 2024 va duplicar les hores del 2022.</p>
         </div>
 
         <div class="parada parada--programa" data-programa="InDesign">
-          <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Tram 6 de 7</p>
-          <h2 class="parada__nom" data-decode data-manual data-velocidad="14" data-duracion="800">InDesign</h2>
-          <p class="parada__xifra" data-decode data-manual data-velocidad="12" data-duracion="700"><span data-hores-de="InDesign"></span> h · <span data-pct-de="InDesign"></span> % · <span data-dies-de="InDesign"></span> dies</p>
-          <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Sessió mitjana 1h 45m. Decreixent de manera sostinguda.</p>
+          <p class="parada__num" data-vol="18">Tram 6 de 7</p>
+          <h2 class="parada__nom" data-vol="55">InDesign</h2>
+          <p class="parada__xifra" data-vol="16"><span data-hores-de="InDesign"></span> h · <span data-pct-de="InDesign"></span> % · <span data-dies-de="InDesign"></span> dies</p>
+          <p class="parada__text" data-vol="5">Sessió mitjana 1h 45m. Decreixent de manera sostinguda.</p>
         </div>
 
         <div class="parada parada--programa" data-programa="Bridge">
-          <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Tram 7 de 7</p>
-          <h2 class="parada__nom" data-decode data-manual data-velocidad="14" data-duracion="800">Bridge</h2>
-          <p class="parada__xifra" data-decode data-manual data-velocidad="12" data-duracion="700"><span data-hores-de="Bridge"></span> h · <span data-pct-de="Bridge"></span> % · <span data-dies-de="Bridge"></span> dies</p>
-          <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">Sessió mitjana 11 min. De 3 a 5 execucions al dia durant els dies de rodatge i edició.</p>
+          <p class="parada__num" data-vol="18">Tram 7 de 7</p>
+          <h2 class="parada__nom" data-vol="55">Bridge</h2>
+          <p class="parada__xifra" data-vol="16"><span data-hores-de="Bridge"></span> h · <span data-pct-de="Bridge"></span> % · <span data-dies-de="Bridge"></span> dies</p>
+          <p class="parada__text" data-vol="5">Sessió mitjana 11 min. De 3 a 5 execucions al dia durant els dies de rodatge i edició.</p>
         </div>
 
       <div class="parada" data-parada="dies">
-        <p class="parada__num" data-decode data-manual data-velocidad="8" data-duracion="500">Tot seguit</p>
-        <h2 class="parada__titol" data-decode data-manual data-velocidad="6" data-duracion="800"><span data-dias>270</span> dies sense parar, de dia i de nit.</h2>
-        <p class="parada__text" data-decode data-manual data-velocidad="2" data-duracion="500">I cap d'aquestes hores no surt en el resultat final.</p>
+        <p class="parada__num" data-vol="18">Tot seguit</p>
+        <h2 class="parada__titol" data-vol="16"><span data-dias>135</span> dies sense parar, de dia i de nit.</h2>
+        <p class="parada__text" data-vol="5">I cap d'aquestes hores no surt en el resultat final.</p>
       </div>
 
-      <!-- El final: el cartel del lienzo y, encima, la pantalla del reloj de arena (#entrada) -->
+      <!-- El final: el reloj del lienzo y, encima, los textos de #entrada -->
       <div class="parada parada--final" data-parada="final"></div>
 
-      <!-- El marcador del viaje: en qué día y en qué hora estás -->
-      <div class="viatge__marcador" aria-hidden="true">
-        <p>DIA <span data-marca="dia">000</span>/<span data-dias>270</span></p>
-        <p>HORA <span data-marca="hora">0000</span>/<span data-marca="total">6486</span></p>
-        <p data-marca="barra">[····················]</p>
-        <p data-marca="programa">&nbsp;</p>
-      </div>
+      <!-- Abajo, en el centro, una regla con dónde estás (como en el referente). Desde el 15/12, sin el aviso
+           de arriba a la izquierda ni el marcador DIA/HORA (lo pidió Joan) -->
+      <div class="viatge__progres" aria-hidden="true"></div>
     </div>
   </section>
 
-  <!-- ============ LA WEB · toda la información ============ -->
+  <!-- ============ LA WEB · una sola pantalla (desde el 15/12) ============ -->
   <main class="web" id="web">
 
-    <!-- Portada: la misma pantalla del final del viaje. Al fondo del pasillo, el cartel
-         «La Importància Del Temps» hecho de caracteres (lo dibuja script.js) y el marcador con el
-         viaje completo. Donde estaba «Entra a la web» (en el centro, debajo del cartel), la pista de lo que viene.
-         El título de verdad está escondido para los lectores de pantalla: el que se ve es el del lienzo. -->
-    <section class="banda banda--oscura portada" id="portada">
-      <canvas class="portada__lienzo" aria-hidden="true"></canvas>
-      <div class="viatge__ombra" aria-hidden="true"></div>
-      <h1 class="sr-only" tabindex="-1">La Importància Del Temps</h1>
-
-      <div class="portada__final">
-        <p class="portada__pista" data-decode data-velocidad="8" data-duracion="500">Investigació · Contextualització · Conceptualització ↓</p>
-      </div>
-
-      <!-- El marcador, con el viaje acabado -->
-      <div class="viatge__marcador" aria-hidden="true">
-        <p>DIA <span data-dias>270</span>/<span data-dias>270</span></p>
-        <p>HORA <span data-horas-n>6486</span>/<span data-horas-n>6486</span></p>
-        <p>[====================]</p>
-        <p data-marca="programa">FI</p>
+    <!-- ============ La web: el temps de qui mira ============
+         Des del 15/12, la web és només aquesta pantalla (sense portada ni peu). No ensenya dades (van a
+         la memòria): és un torbellí de caràcters on, amb el temps que s'hi passa, es van formant missatges
+         que fan valorar la feina de qui dissenya. Cada missatge es forma d'una manera diferent (data-forma):
+           remoli = surt del torbellí · pluja = cau de dalt · sorra = cau d'un punt i s'apila des de baix ·
+           dispersio = s'ajunta des de tota la pantalla · escombrat = s'escriu d'esquerra a dreta ·
+           centre = surt del mig.
+         Només es forma si es queda: amb pressa (moure el ratolí de pressa o la roda) es desfà, i el temps
+         només compta mentre la pestanya està oberta. Ho dibuixa script.js (iniciarTemps). A data-plantilla,
+         {hores} i {temps} es canvien per les hores de les dades i pel temps que porta qui mira. -->
+    <section class="banda banda--clara temps" id="el-temps" aria-label="El temps de qui mira">
+      <h1 class="sr-only" tabindex="-1">Les Hores En El Disseny</h1>
+      <canvas class="temps__lienzo" aria-hidden="true"></canvas>
+      <ol class="sr-only">
+        <li data-reflexio data-forma="remoli">Darrere de cada cartell hi ha hores que no es veuen.</li>
+        <li data-reflexio data-forma="pluja">Un logo no és un moment: són dies de provar i desfer.</li>
+        <li data-reflexio data-forma="sorra">Dissenyar és pensar, no només fer-ho bonic.</li>
+        <li data-reflexio data-forma="dispersio">Cada programa s'aprèn i es torna a aprendre.</li>
+        <li data-reflexio data-forma="escombrat">El que sembla fàcil és el que més ha costat.</li>
+        <li data-reflexio data-forma="centre" data-plantilla="Jo hi he posat {hores} hores. Tu, {temps}.">Jo hi he posat <span data-total-enter>3.243</span> hores. Tu, el temps que portes mirant això.</li>
+        <li data-reflexio data-forma="pluja">Valora el temps que no es veu.</li>
+        <li data-reflexio data-forma="remoli">El que val la pena necessita temps.</li>
+      </ol>
+      <p class="temps__avis" aria-hidden="true">NOMÉS ES FORMA SI ET QUEDES.</p>
+      <p class="temps__pressa" aria-hidden="true">MÉS A POC A POC.</p>
+      <p class="temps__compte" aria-hidden="true">PORTES <span data-temps-aqui>00:00</span> AQUÍ</p>
+      <p class="temps__progres" aria-hidden="true"><span data-temps-barra>[····················]</span> <span data-temps-n>0</span>/<span data-temps-total>8</span></p>
+      <div class="temps__final">
+        <p>Gràcies per quedar-te.</p>
+        <a class="temps__boto" href="./">Torna a fer el viatge ↺</a>
       </div>
     </section>
 
-    <!-- 01 · Investigació: la pregunta y el total de horas -->
-    <section class="banda banda--clara manifiesto" id="investigacio">
-      <p class="seccio__num" data-decode data-velocidad="8" data-duracion="500">01 · Investigació</p>
-      <p class="declaracion" data-decode data-velocidad="1" data-duracion="600">«I tu, de què treballaràs? El que fas tu és fàcil, no? No feu exàmens?» Sempre em pregunten el mateix. Del disseny només se'n veu el resultat: no es veuen les mil proves ni les idees descartades, ni el temps que costa dominar cada programa.</p>
-
-      <div class="total">
-        <!-- El total se calcula solo sumando las horas de los programas (más abajo) -->
-        <p class="total__cifra" data-decode data-velocidad="60" data-duracion="1100"><span data-total>6.486,48</span> <span class="total__unidad">h</span></p>
-        <p class="total__nota" data-decode data-nota-dias>hores en set programes de disseny. Són 270 dies seguits, de dia i de nit.</p>
-      </div>
-    </section>
-
-    <!-- 02 · Contextualització: los datos de cada programa.
-         Para cambiar un dato: edita data-horas (con punto decimal) y el número que se ve.
-         El pasillo del viaje, las barras y el total se actualizan solos a partir de data-horas. -->
-    <section class="banda banda--clara datos" id="contextualitzacio">
-      <p class="seccio__num" data-decode data-velocidad="8" data-duracion="500">02 · Contextualització</p>
-      <h2 class="datos__titulo" data-decode data-velocidad="14" data-duracion="1000">Hores acumulades en cada programa</h2>
-
-      <ul class="programas">
-
-        <li class="programa" data-nombre="Figma" data-horas="1786.61" data-reveal>
-          <button class="programa__cabecera" type="button" aria-expanded="false" aria-controls="detalle-figma">
-            <span class="programa__nombre" data-decode data-velocidad="4" data-duracion="600">Figma</span>
-            <span class="programa__horas" data-decode data-velocidad="20" data-duracion="900">1.786,61 h</span>
-            <span class="programa__sesion" data-decode>Sessió mitjana 1h 52m</span>
-            <span class="programa__icono" aria-hidden="true"></span>
-          </button>
-          <div class="programa__cuerpo" id="detalle-figma">
-            <div class="programa__interior">
-              <dl>
-                <div><dt>Patró de sessió</dt><dd>Blocs prolongats i ininterromputs.</dd></div>
-                <div><dt>Pics d'activitat</dt><dd>De 10:00 a 14:00 i de 16:00 a 19:30.</dd></div>
-                <div><dt>Tendència</dt><dd>Exponencial ascendent des del 2022 (+238 % entre el 2022 i el 2024). S'ha convertit en l'eina troncal de disseny i prototipatge.</dd></div>
-              </dl>
-            </div>
-          </div>
-          <span class="programa__barra" aria-hidden="true"></span>
-        </li>
-
-        <li class="programa" data-nombre="Photoshop" data-horas="1415.25" data-reveal>
-          <button class="programa__cabecera" type="button" aria-expanded="false" aria-controls="detalle-photoshop">
-            <span class="programa__nombre" data-decode data-velocidad="4" data-duracion="600">Photoshop</span>
-            <span class="programa__horas" data-decode data-velocidad="20" data-duracion="900">1.415,25 h</span>
-            <span class="programa__sesion" data-decode>Sessió mitjana 1h 38m</span>
-            <span class="programa__icono" aria-hidden="true"></span>
-          </button>
-          <div class="programa__cuerpo" id="detalle-photoshop">
-            <div class="programa__interior">
-              <dl>
-                <div><dt>Patró de sessió</dt><dd>Sessions segmentades amb ús intensiu de GPU i RAM.</dd></div>
-                <div><dt>Tendència</dt><dd>Pic màxim el 2022 (382,30 h) i descens cap a un estàndard estable d'unes 240 h l'any. Se centra gairebé del tot en el processament fotogràfic complex, el retoc digital i els mockups avançats.</dd></div>
-              </dl>
-            </div>
-          </div>
-          <span class="programa__barra" aria-hidden="true"></span>
-        </li>
-
-        <li class="programa" data-nombre="Illustrator" data-horas="1238.80" data-reveal>
-          <button class="programa__cabecera" type="button" aria-expanded="false" aria-controls="detalle-illustrator">
-            <span class="programa__nombre" data-decode data-velocidad="4" data-duracion="600">Illustrator</span>
-            <span class="programa__horas" data-decode data-velocidad="20" data-duracion="900">1.238,80 h</span>
-            <span class="programa__sesion" data-decode>Sessió mitjana 1h 24m</span>
-            <span class="programa__icono" aria-hidden="true"></span>
-          </button>
-          <div class="programa__cuerpo" id="detalle-illustrator">
-            <div class="programa__interior">
-              <dl>
-                <div><dt>Patró de sessió</dt><dd>Treball continu en fases de branding i maquetació vectorial.</dd></div>
-                <div><dt>Tendència</dt><dd>Reducció moderada d'hores, perquè el disseny de layouts i interfícies ha passat a Figma. Manté l'exclusivitat en il·lustració, iconografia de precisió i identitat corporativa.</dd></div>
-              </dl>
-            </div>
-          </div>
-          <span class="programa__barra" aria-hidden="true"></span>
-        </li>
-
-        <li class="programa" data-nombre="Premiere Pro" data-horas="867.95" data-reveal>
-          <button class="programa__cabecera" type="button" aria-expanded="false" aria-controls="detalle-premiere">
-            <span class="programa__nombre" data-decode data-velocidad="4" data-duracion="600">Premiere Pro</span>
-            <span class="programa__horas" data-decode data-velocidad="20" data-duracion="900">867,95 h</span>
-            <span class="programa__sesion" data-decode>Sessió mitjana 2h 45m</span>
-            <span class="programa__icono" aria-hidden="true"></span>
-          </button>
-          <div class="programa__cuerpo" id="detalle-premiere">
-            <div class="programa__interior">
-              <dl>
-                <div><dt>Patró de sessió</dt><dd>Sessions de llarga durada associades a talls i muntatge.</dd></div>
-                <div><dt>Tendència</dt><dd>Augment notable a partir del 2023. Consolida una producció de vídeo regular que s'estabilitza al voltant de 180–210 h l'any.</dd></div>
-              </dl>
-            </div>
-          </div>
-          <span class="programa__barra" aria-hidden="true"></span>
-        </li>
-
-        <li class="programa" data-nombre="After Effects" data-horas="602.80" data-reveal>
-          <button class="programa__cabecera" type="button" aria-expanded="false" aria-controls="detalle-aftereffects">
-            <span class="programa__nombre" data-decode data-velocidad="4" data-duracion="600">After Effects</span>
-            <span class="programa__horas" data-decode data-velocidad="20" data-duracion="900">602,80 h</span>
-            <span class="programa__sesion" data-decode>Sessió mitjana 2h 10m</span>
-            <span class="programa__icono" aria-hidden="true"></span>
-          </button>
-          <div class="programa__cuerpo" id="detalle-aftereffects">
-            <div class="programa__interior">
-              <dl>
-                <div><dt>Patró de sessió</dt><dd>Ràfegues tècniques centrades en motion graphics, keyframing i renders pesants.</dd></div>
-                <div><dt>Tendència</dt><dd>Corba d'especialització progressiva: el 2024 va duplicar les hores del 2022.</dd></div>
-              </dl>
-            </div>
-          </div>
-          <span class="programa__barra" aria-hidden="true"></span>
-        </li>
-
-        <li class="programa" data-nombre="InDesign" data-horas="430.29" data-reveal>
-          <button class="programa__cabecera" type="button" aria-expanded="false" aria-controls="detalle-indesign">
-            <span class="programa__nombre" data-decode data-velocidad="4" data-duracion="600">InDesign</span>
-            <span class="programa__horas" data-decode data-velocidad="20" data-duracion="900">430,29 h</span>
-            <span class="programa__sesion" data-decode>Sessió mitjana 1h 45m</span>
-            <span class="programa__icono" aria-hidden="true"></span>
-          </button>
-          <div class="programa__cuerpo" id="detalle-indesign">
-            <div class="programa__interior">
-              <dl>
-                <div><dt>Patró de sessió</dt><dd>Blocs densos però espaiats en el temps, per entregues.</dd></div>
-                <div><dt>Tendència</dt><dd>Decreixent de manera sostinguda. El seu ús es limita a publicacions editorials, manuals d'identitat en PDF corporatiu i material per a impremta.</dd></div>
-              </dl>
-            </div>
-          </div>
-          <span class="programa__barra" aria-hidden="true"></span>
-        </li>
-
-        <li class="programa" data-nombre="Bridge" data-horas="144.78" data-reveal>
-          <button class="programa__cabecera" type="button" aria-expanded="false" aria-controls="detalle-bridge">
-            <span class="programa__nombre" data-decode data-velocidad="4" data-duracion="600">Bridge</span>
-            <span class="programa__horas" data-decode data-velocidad="20" data-duracion="900">144,78 h</span>
-            <span class="programa__sesion" data-decode>Sessió mitjana 11 min</span>
-            <span class="programa__icono" aria-hidden="true"></span>
-          </button>
-          <div class="programa__cuerpo" id="detalle-bridge">
-            <div class="programa__interior">
-              <dl>
-                <div><dt>Patró de sessió</dt><dd>Microsessions utilitàries d'ingesta, cribratge i metadades.</dd></div>
-                <div><dt>Freqüència mitjana</dt><dd>De 3 a 5 execucions al dia durant els dies de rodatge i edició.</dd></div>
-              </dl>
-            </div>
-          </div>
-          <span class="programa__barra" aria-hidden="true"></span>
-        </li>
-
-      </ul>
-    </section>
-
-    <!-- 03 · Conceptualització: la idea del viaje -->
-    <section class="banda banda--oscura concepte" id="conceptualitzacio">
-      <div class="concepte__text">
-        <p class="seccio__num" data-decode data-velocidad="8" data-duracion="500">03 · Conceptualització</p>
-        <h2 class="concepte__titol" data-decode data-velocidad="14" data-duracion="900">Cada caràcter, una hora.</h2>
-        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El viatge és un camí fet amb les <span data-total-enter>6.486</span> hores que he passat dins dels programes. Cada caràcter és una hora i cada fila, un dia de 24 hores. Les hores de nit són les més fosques.</p>
-        <p class="concepte__p" data-decode data-velocidad="2" data-duracion="500">El camí passa per un passadís amb set trams, un per programa, tan llargs com les seves hores. Com més hores, més alt és el sostre. Al final hi ha el cartell: el resultat, que es veu en un segon.</p>
-        <ul class="concepte__xifres">
-          <li><span data-decode data-velocidad="30" data-duracion="800" data-total-enter>6.486</span> caràcters</li>
-          <li><span data-decode data-velocidad="30" data-duracion="800" data-dias>270</span> dies</li>
-          <li><span data-decode data-velocidad="30" data-duracion="800">7</span> trams</li>
-        </ul>
-        <a class="pie__boton concepte__boto" href="./" data-decode data-velocidad="10" data-duracion="500">Torna a fer el viatge ↺</a>
-      </div>
-      <div class="concepte__tunel" aria-hidden="true"><canvas></canvas></div>
-    </section>
+    <!-- Las horas de cada programa: los datos del viaje (no se ven en la web; los lee script.js).
+         Para cambiar un dato: edita data-horas, con punto decimal. Desde el 15/12, la mitad de las horas
+         de la telemetría (lo pidió Joan): 6.486,48 h en total → 3.243,24 h. -->
+    <ul class="dades" hidden>
+      <li class="programa" data-nombre="Figma" data-horas="893.305"></li>
+      <li class="programa" data-nombre="Photoshop" data-horas="707.625"></li>
+      <li class="programa" data-nombre="Illustrator" data-horas="619.40"></li>
+      <li class="programa" data-nombre="Premiere Pro" data-horas="433.975"></li>
+      <li class="programa" data-nombre="After Effects" data-horas="301.40"></li>
+      <li class="programa" data-nombre="InDesign" data-horas="215.145"></li>
+      <li class="programa" data-nombre="Bridge" data-horas="72.39"></li>
+    </ul>
 
   </main>
 
-  <!-- ============ Pie ============
-       Estructura del pie de aino.agency: fila «explora» en cuatro columnas, nombre gigante
-       y una última fila con la hora en directo. -->
-  <footer class="banda banda--oscura pie" id="pie" lang="ca">
-    <div class="pie__explora">
-      <h2 class="pie__etiqueta" data-decode data-velocidad="10" data-duracion="500">Explora</h2>
-
-      <nav class="pie__columna" aria-label="El projecte">
-        <ul class="pie__lista">
-          <li><a href="#investigacio" data-decode data-velocidad="8" data-duracion="500">Investigació</a></li>
-          <li><a href="#contextualitzacio" data-decode data-velocidad="8" data-duracion="500">Contextualització</a></li>
-          <li><a href="#conceptualitzacio" data-decode data-velocidad="8" data-duracion="500">Conceptualització</a></li>
-        </ul>
-      </nav>
-
-      <nav class="pie__columna" aria-label="El viatge">
-        <ul class="pie__lista">
-          <li><a href="./" data-decode data-velocidad="8" data-duracion="500">Torna a fer el viatge</a></li>
-        </ul>
-      </nav>
-
-      <div class="pie__cta">
-        <p data-decode data-velocidad="3" data-duracion="600">Quant de temps dediquen els dissenyadors a aprendre els programes de disseny?</p>
-        <a class="pie__boton" href="#portada" data-decode data-velocidad="10" data-duracion="500">Torna a l'inici</a>
-      </div>
-    </div>
-
-    <p class="pie__marca" data-decode data-velocidad="20" data-duracion="900">Les Hores En El Disseny</p>
-
-    <div class="pie__meta">
-      <p><span>BCN</span> <span class="pie__reloj" data-reloj aria-hidden="true"></span></p>
-      <p>Elisava</p>
-      <p>Investigació, contextualització i conceptualització</p>
-      <p>2026</p>
-    </div>
-  </footer>
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261215l"></script>
+  <script src="script.js?v=20261216e"></script>
 </body>
 </html>
