@@ -338,13 +338,19 @@ Cambios: PR #17
 
 ## 16/12 · Todos los textos pequeños, en Helvetica y en minúscula
 Petición: «Vale, ¿estás usando la tipografía? O sea, ¿estás usando la helvética para los textos pequeños en minúscula y con el letter spacing a -5%?».
-Criterio: INSTRUCTIONS · 16/12 «Todos los textos pequeños, en Helvetica y en minúscula». En el viaje, el texto de encima de cada parada («El que ens diuen», «Descodificat», «Tram 1 de 7», «Tot seguit»…) y la frase pequeña de abajo pasan de Bricolage en mayúsculas con +8 % a Helvetica regular en minúscula con −5 %, un poco más grandes (de 0,8 a 0,9 rem como máximo) porque en minúscula se ven más pequeños. En la web, las esquinas dejan las mayúsculas: «Només es forma si et quedes.», «Més a poc a poc.» y «Portes 00:00 aquí». Quedan igual «Dia / Nit» (con la letra del Figma), las cifras de los programas y «CLICA PER ENTRAR A LA WEB», que está hecho de caracteres. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #18).
+Criterio: INSTRUCTIONS · 16/12 «Todos los textos pequeños, en Helvetica y en minúscula». En el viaje, el texto de encima de cada parada («El que ens diuen», «Descodificat», «Tram 1 de 7», «Tot seguit»…) y la frase pequeña de abajo pasan de Bricolage en mayúsculas con +8 % a Helvetica regular en minúscula con −5 %, un poco más grandes (de 0,8 a 0,9 rem como máximo) porque en minúscula se ven más pequeños. En la web, las esquinas dejan las mayúsculas: «Només es forma si et quedes.», «Més a poc a poc.» y «Portes 00:00 aquí». Quedan igual «Dia / Nit» (con la letra del Figma), las cifras de los programas y «CLICA PER ENTRAR A LA WEB», que está hecho de caracteres. 1 vuelta. ✅ Publicado el 16/12 (PR #18).
 Comprobado: paradas de noche y de día en 1440 px (retina) y en el iPhone 13, y la web con la frase formándose; sin errores.
 Aprendido: «textos pequeños» quiere decir todos, también los del viaje.
 Cambios: PR #18
 
 ## 16/12 · El botón para volver al viaje, abajo en el centro
 Petición: «El botó de tornar a fer el viatge hauria de ser... hauria d'estar, jo crec, al centre. O sigui, a baix, al centre, i entre... que estigui alineat amb els altres dos elements que hi ha a baix. I si pots, el que faria jo és que tingui, jo què sé, una caixa negra amb el border radius perquè sigui com un botó que crida més l'atenció.»
-Criterio: INSTRUCTIONS · 16/12 «El botón para volver al viaje, abajo en el centro». «Torna a fer el viatge ↺» deja la cabecera (arriba a la derecha) y el final (debajo de «Gràcies per quedar-te.»): ahora es un solo botón, siempre a la vista, abajo en el centro, con su centro a la altura de la línea de la barra y de «Portes … aquí». Es una caja negra con los cantos redondeados (`--radio-boton`), el texto blanco en Helvetica con −5 %, y al pasar el ratón se invierte. En el móvil no cabe entre los dos y va encima de ellos, en el centro. «Gràcies per quedar-te.» sale encima del botón. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #18).
+Criterio: INSTRUCTIONS · 16/12 «El botón para volver al viaje, abajo en el centro». «Torna a fer el viatge ↺» deja la cabecera (arriba a la derecha) y el final (debajo de «Gràcies per quedar-te.»): ahora es un solo botón, siempre a la vista, abajo en el centro, con su centro a la altura de la línea de la barra y de «Portes … aquí». Es una caja negra con los cantos redondeados (`--radio-boton`), el texto blanco en Helvetica con −5 %, y al pasar el ratón se invierte. En el móvil no cabe entre los dos y va encima de ellos, en el centro. «Gràcies per quedar-te.» sale encima del botón. 1 vuelta. ✅ Publicado el 16/12 (PR #18).
 Comprobado: la web en 1440 px y en el iPhone 13, al principio y con las ocho frases acabadas; el viaje hasta la web en el ordenador y en el móvil, sin errores.
+Cambios: PR #18
+
+## 16/12 · Publicado el PR #18
+Petición: en la tarjeta «¿Publico el PR 18 (textos en Helvetica y el botón) en la web?», «Sí, fusiónala tú».
+Criterio: se fusiona el PR #18 en main (sin conflictos) y GitHub Pages lo publica: los textos pequeños en Helvetica en minúscula y el botón «Torna a fer el viatge» abajo en el centro.
+Comprobado: la publicación de GitHub Pages del commit de la fusión acabó bien.
 Cambios: PR #18

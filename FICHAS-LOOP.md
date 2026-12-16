@@ -271,8 +271,8 @@
 | 40 · 15/12 | Joan pide la mitad de las horas, en total y en cada programa | — | `data-horas` a la mitad; las cifras escritas a mano también (3.243,24 h, 135 dies). ✅ PR #17 |
 | 41 · 15/12 | Joan pide que el viaje pueda ser de noche o de día | Una variable de la paleta (`P`) chocaba con la del polvo | Paleta de noche y de día; botón «Dia / Nit»; por defecto, la hora de quien mira. ✅ PR #17 |
 | 42 · 15/12 | Joan pide un torbellino mucho más espectacular y con más movimiento | Los brazos no se veían: demasiados sueltos y brazos anchos | Más giro, estelas que siguen los brazos, ondas, ratón que remueve; se apaga solo junto a las letras. ✅ PR #17 |
-| 43 · 16/12 | Joan pregunta si los textos pequeños van en Helvetica, en minúscula y con −5 % | Solo los de la web, y en mayúsculas | Todos los textos pequeños (viaje y web) en Helvetica regular, minúscula y −5 %. 🟡 PR #18 |
-| 44 · 16/12 | Joan pide el botón para volver al viaje abajo en el centro, negro y redondeado | En el móvil no cabe entre los dos textos | Un solo botón negro, abajo en el centro y alineado; en el móvil, encima. 🟡 PR #18 |
+| 43 · 16/12 | Joan pregunta si los textos pequeños van en Helvetica, en minúscula y con −5 % | Solo los de la web, y en mayúsculas | Todos los textos pequeños (viaje y web) en Helvetica regular, minúscula y −5 %. ✅ PR #18 |
+| 44 · 16/12 | Joan pide el botón para volver al viaje abajo en el centro, negro y redondeado | En el móvil no cabe entre los dos textos | Un solo botón negro, abajo en el centro y alineado; en el móvil, encima. ✅ PR #18 |
 
 **Dónde decides tú**
 - Cambiar la historia por un viaje como el de Mesh 3D, y que al final se entre en la web.
