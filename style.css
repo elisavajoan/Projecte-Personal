@@ -225,8 +225,7 @@ body {
 
 .viatge { display: none; }
 .en-viatge .viatge { display: block; }
-.en-viatge .web,
-.en-viatge .cabecera__menu--web { display: none; }
+.en-viatge .web { display: none; }
 
 /* =========================================================
    EL VIATGE · un valle de humo hecho de caracteres, como el de Mesh 3D, que se recorre con el scroll
@@ -463,7 +462,7 @@ body {
 .temps__final {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--margen) + 2.6rem);
+  bottom: calc(var(--margen) + 3.4rem);             /* encima del botón */
   transform: translate(-50%, .8rem);
   display: flex;
   flex-direction: column;
@@ -486,21 +485,32 @@ body {
   transform: translate(-50%, 0);
   transition: opacity .9s ease, transform .9s var(--ease-out), visibility 0s;
 }
+/* «Torna a fer el viatge»: desde el 16/12, siempre a la vista, abajo en el centro y alineado con la barra y con
+   «Portes … aquí» (su centro, a la altura de la línea de esos textos). Una caja negra con los cantos redondeados,
+   para que se vea que es un botón (lo pidió Joan). Al pasar el ratón, se invierte. */
 .temps__boto {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--margen) + .58rem);             /* .58rem: media línea de los textos de las esquinas */
+  z-index: 2;
+  transform: translate(-50%, 50%);
   display: inline-block;
-  padding: .55em 1.15em;
-  border: 1px solid currentColor;
+  padding: .75em 1.5em;
+  border: 1px solid var(--negro);
   border-radius: var(--radio-boton);
-  font-size: clamp(.85rem, 1.1vw, 1rem);
+  background: var(--negro);
+  color: var(--blanco);
+  font-family: var(--fuente-petita);
+  font-size: clamp(.85rem, 1vw, .95rem);
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: var(--t-s);
-  color: var(--negro);
+  letter-spacing: -0.05em;
   text-decoration: none;
   white-space: nowrap;
   transition: background-color .25s var(--ease-out), color .25s var(--ease-out);
 }
 .temps__boto:hover,
-.temps__boto:focus-visible { background: var(--negro); color: var(--blanco); }
+.temps__boto:focus-visible { background: var(--blanco); color: var(--negro); }
 
 /* =========================================================
    EL VIATGE Y LA WEB EN EL MÓVIL
@@ -526,7 +536,9 @@ body {
   .temps__progres,
   .temps__pressa { font-size: .72rem; }
   .temps__avis { white-space: normal; max-width: 15rem; }
-  .temps__final { bottom: calc(var(--margen) + 2.2rem); }
+  /* En el móvil no cabe entre los dos: va encima de ellos, en el centro */
+  .temps__boto { bottom: calc(var(--margen) + 2.2rem); transform: translate(-50%, 0); }
+  .temps__final { bottom: calc(var(--margen) + 5.4rem); }
 }
 
 /* =========================================================
