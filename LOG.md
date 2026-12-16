@@ -335,3 +335,10 @@ Petición: «pasame el link de la eeb ya subida» y, en la tarjeta «¿Publico e
 Criterio: se fusiona el PR #17 en main (sin conflictos) y GitHub Pages lo publica: el viaje calcado de Mesh 3D, los comentarios, la web de una sola pantalla con la arena, la mitad de las horas, el viaje de noche o de día y el torbellino nuevo.
 Comprobado: la publicación de GitHub Pages del commit de la fusión acabó bien.
 Cambios: PR #17
+
+## 16/12 · Todos los textos pequeños, en Helvetica y en minúscula
+Petición: «Vale, ¿estás usando la tipografía? O sea, ¿estás usando la helvética para los textos pequeños en minúscula y con el letter spacing a -5%?».
+Criterio: INSTRUCTIONS · 16/12 «Todos los textos pequeños, en Helvetica y en minúscula». En el viaje, el texto de encima de cada parada («El que ens diuen», «Descodificat», «Tram 1 de 7», «Tot seguit»…) y la frase pequeña de abajo pasan de Bricolage en mayúsculas con +8 % a Helvetica regular en minúscula con −5 %, un poco más grandes (de 0,8 a 0,9 rem como máximo) porque en minúscula se ven más pequeños. En la web, las esquinas dejan las mayúsculas: «Només es forma si et quedes.», «Més a poc a poc.» y «Portes 00:00 aquí». Quedan igual la cabecera («Dia / Nit» y «Torna a fer el viatge», con la letra del Figma), las cifras de los programas y «CLICA PER ENTRAR A LA WEB», que está hecho de caracteres. 1 vuelta. 🟡 Pendiente de que Joan lo vea (PR #18).
+Comprobado: paradas de noche y de día en 1440 px (retina) y en el iPhone 13, y la web con la frase formándose; sin errores.
+Aprendido: «textos pequeños» quiere decir todos, también los del viaje.
+Cambios: PR #18

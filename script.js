@@ -2347,7 +2347,7 @@
      torna al torbellí, i comença la següent. L'última es queda. No hi ha drecera:
        · el temps només compta mentre l'escena es veu (més de la meitat) i la pestanya és oberta;
        · amb pressa (moure el ratolí o el dit de pressa, o la roda), el torbellí s'accelera i el que
-         s'estava formant es desfà («MÉS A POC A POC»).
+         s'estava formant es desfà («Més a poc a poc»).
      Es dibuixa en una rejilla de caràcters petits (com el mosaic dels textos), amb quatre grisos.
      Amb «reduir moviment», el torbellí està quiet i les frases apareixen al mateix ritme, sense volar. */
   function iniciarTemps() {

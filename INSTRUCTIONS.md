@@ -161,6 +161,19 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 16/12 · Todos los textos pequeños, en Helvetica y en minúscula
+
+QUIERO: «Vale, ¿estás usando la tipografía? O sea, ¿estás usando la helvética para los textos pequeños en minúscula y con el letter spacing a -5%?».
+
+SERÁ BUENO SI:
+- Todos los textos pequeños, en el viaje y en la web, van en Helvetica regular, en minúscula (escritos normal, con la primera letra en mayúscula) y con −5 % de espaciado.
+- Se leen igual de bien de noche y de día, en el ordenador y en el móvil.
+
+NO SIRVE SI:
+- Queda algún texto pequeño en mayúsculas o con la otra letra, o en minúscula quedan demasiado pequeños para leerse.
+
+LO SABRÉ PORQUE: capturo las paradas del viaje (de noche y de día) y la web en 1440 px y en el iPhone 13.
+
 ## 15/12 · Un torbellino espectacular
 
 QUIERO: «haz el espiral del tiempo de la pagina interior mucho más espectacular que genere mucho más movimiento».
