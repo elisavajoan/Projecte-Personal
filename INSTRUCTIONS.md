@@ -161,6 +161,32 @@ NO SIRVE SI:
 
 LO SABRÉ PORQUE: mido las dos versiones con el mismo script de fps y miro capturas de cada capítulo en 1440 px, en el iPhone 13 y con «reducir movimiento».
 
+## 16/12 · El botón para volver al viaje, abajo en el centro
+
+QUIERO: «El botó de tornar a fer el viatge hauria de ser... hauria d'estar, jo crec, al centre. O sigui, a baix, al centre, i entre... que estigui alineat amb els altres dos elements que hi ha a baix. I si pots, el que faria jo és que tingui, jo què sé, una caixa negra amb el border radius perquè sigui com un botó que crida més l'atenció.»
+
+SERÁ BUENO SI:
+- «Torna a fer el viatge» está abajo en el centro, entre la barra y «Portes … aquí», con su centro a la misma altura que ellos.
+- Es una caja negra con los cantos redondeados, con el texto blanco, y se ve que es un botón (al pasar el ratón, se invierte).
+
+NO SIRVE SI:
+- Pisa la barra, el contador o «Gràcies per quedar-te.», o sigue habiendo otro «Torna a fer el viatge» arriba.
+
+LO SABRÉ PORQUE: capturo la web en 1440 px y en el iPhone 13, al principio y al final, y pruebo el viaje hasta la web.
+
+## 16/12 · Todos los textos pequeños, en Helvetica y en minúscula
+
+QUIERO: «Vale, ¿estás usando la tipografía? O sea, ¿estás usando la helvética para los textos pequeños en minúscula y con el letter spacing a -5%?».
+
+SERÁ BUENO SI:
+- Todos los textos pequeños, en el viaje y en la web, van en Helvetica regular, en minúscula (escritos normal, con la primera letra en mayúscula) y con −5 % de espaciado.
+- Se leen igual de bien de noche y de día, en el ordenador y en el móvil.
+
+NO SIRVE SI:
+- Queda algún texto pequeño en mayúsculas o con la otra letra, o en minúscula quedan demasiado pequeños para leerse.
+
+LO SABRÉ PORQUE: capturo las paradas del viaje (de noche y de día) y la web en 1440 px y en el iPhone 13.
+
 ## 15/12 · Un torbellino espectacular
 
 QUIERO: «haz el espiral del tiempo de la pagina interior mucho más espectacular que genere mucho más movimiento».

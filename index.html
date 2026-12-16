@@ -10,7 +10,7 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- El nombre tiene que coincidir con el del archivo: style.css -->
-  <link rel="stylesheet" href="style.css?v=20261216e">
+  <link rel="stylesheet" href="style.css?v=20261216g">
 
   <!-- Avisa al CSS de que hay JavaScript y de qué se enseña primero: el viaje o, si el enlace
        lleva a la web (#web o #el-temps), la web directamente. Y si el viaje es de día o de noche
@@ -37,16 +37,13 @@
 
   <!-- ============ Cabecera ============
        Durante el viaje, solo «Dia / Nit» (desde el 15/12; sin «Salta el viatge»: el viaje se hace entero).
-       En la web: las tres fases, cada una lleva a su sección (como en el prototipo de Figma).
-       Al pasar el ratón cambian a oblicua. El texto se ve blanco sobre negro y negro sobre blanco. -->
+       En la web, vacía: desde el 16/12, «Torna a fer el viatge» es un botón negro abajo en el centro (en #el-temps).
+       Al pasar el ratón cambia a oblicua. El texto se ve blanco sobre negro y negro sobre blanco. -->
   <header class="cabecera">
     <!-- Desde el 15/12, durante el viaje: de día o de noche (al llegar, según la hora de quien mira) -->
     <div class="cabecera__menu cabecera__menu--viatge">
       <button class="cabecera__modo" type="button" aria-pressed="false" aria-label="Viatge de dia"><span class="cabecera__dia">Dia</span> / <span class="cabecera__nit">Nit</span></button>
     </div>
-    <nav class="cabecera__menu cabecera__menu--web" aria-label="La web">
-      <a href="./" data-decode data-velocidad="14" data-duracion="700">Torna a fer el viatge</a>
-    </nav>
   </header>
 
   <!-- ============ EL VIATGE ============
@@ -189,13 +186,15 @@
         <li data-reflexio data-forma="pluja">Valora el temps que no es veu.</li>
         <li data-reflexio data-forma="remoli">El que val la pena necessita temps.</li>
       </ol>
-      <p class="temps__avis" aria-hidden="true">NOMÉS ES FORMA SI ET QUEDES.</p>
-      <p class="temps__pressa" aria-hidden="true">MÉS A POC A POC.</p>
-      <p class="temps__compte" aria-hidden="true">PORTES <span data-temps-aqui>00:00</span> AQUÍ</p>
+      <p class="temps__avis" aria-hidden="true">Només es forma si et quedes.</p>
+      <p class="temps__pressa" aria-hidden="true">Més a poc a poc.</p>
+      <p class="temps__compte" aria-hidden="true">Portes <span data-temps-aqui>00:00</span> aquí</p>
       <p class="temps__progres" aria-hidden="true"><span data-temps-barra>[····················]</span> <span data-temps-n>0</span>/<span data-temps-total>8</span></p>
+      <!-- Desde el 16/12, el botón para volver al viaje está siempre, abajo en el centro, alineado con la barra
+           y con «Portes … aquí» (antes, arriba a la derecha y, al final, debajo de «Gràcies per quedar-te.») -->
+      <a class="temps__boto" href="./">Torna a fer el viatge ↺</a>
       <div class="temps__final">
         <p>Gràcies per quedar-te.</p>
-        <a class="temps__boto" href="./">Torna a fer el viatge ↺</a>
       </div>
     </section>
 
@@ -216,6 +215,6 @@
 
 
   <!-- El JavaScript va al final, cuando la página ya está cargada -->
-  <script src="script.js?v=20261216e"></script>
+  <script src="script.js?v=20261216g"></script>
 </body>
 </html>
